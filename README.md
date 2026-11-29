@@ -6,6 +6,8 @@
 
 **The Next-Gen, Zero-Bloat, Ultra-Fast Windows Uninstaller & System Cleaner**
 
+[![Release](https://img.shields.io/badge/Download-ZeroTrace%20Portable%20EXE-00c853?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/resanul/ZeroTrace/releases/latest)
+
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?logo=windows&logoColor=white)](#)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](#)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](#)
@@ -16,6 +18,19 @@
 *Zero telemetry. Zero advertisements. Zero hidden upsells. Pure performance.*
 
 </div>
+
+---
+
+## ⚡ 1-Click Download & Run (No Setup or Dependencies Required)
+
+**For clients and users:** You do **NOT** need to install Node.js, npm, or any .NET SDKs! ZeroTrace is packaged as a standalone, self-contained Windows application.
+
+1. **[👉 Download ZeroTrace (Latest Windows Release)](https://github.com/resanul/ZeroTrace/releases/latest)** — grab `ZeroTrace-win-x64.zip`.
+2. Extract the downloaded folder anywhere on your PC (e.g., Desktop or Downloads).
+3. Double-click **`ZeroTrace.exe`** to start cleaning immediately!
+
+> [!NOTE]
+> ZeroTrace is 100% portable: no installer required, zero bloat, and it leaves no unwanted registry footprint behind. You can even run it directly from a USB flash drive.
 
 ---
 
@@ -139,43 +154,43 @@ ZeroTrace is engineered with a modular, decoupling pattern combining the raw pow
 
 ---
 
-## 🛠️ Build & Installation Guide
+<details>
+<summary>🛠️ <b>For Developers & Contributors: Building from Source (Optional)</b></summary>
+
+<br />
+
+If you are a developer looking to inspect or contribute to the ZeroTrace codebase:
 
 ### Prerequisites
 1. **Windows 10 / 11 (64-bit)**
-2. **[.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)** or later
+2. **[.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)**
 3. **[Node.js 18+](https://nodejs.org/)** and **npm**
-4. **WebView2 Runtime** (installed by default on modern Windows 10/11)
 
-### Step 1: Clone Repository
+### Quick Build & Test Commands
 ```bash
+# 1. Clone repository
 git clone https://github.com/resanul/ZeroTrace.git
 cd ZeroTrace
-```
 
-### Step 2: Build the Frontend (UI)
-```bash
+# 2. Build Web UI
 cd src/ZeroTrace.UI
 npm install
 npm run build
 cd ../..
-```
 
-### Step 3: Run Unit Tests
-```bash
+# 3. Run Automated Tests
 dotnet test
-```
 
-### Step 4: Build and Run Application
-```bash
-dotnet build
+# 4. Run Desktop App
 dotnet run --project src/ZeroTrace.App
 ```
 
-### Step 5: Publish Standalone Executable (Optional)
+### Self-Contained Publishing
 ```bash
-dotnet publish src/ZeroTrace.App/ZeroTrace.App.csproj -c Release -r win-x64 --self-contained false -o publish/
+dotnet publish src/ZeroTrace.App/ZeroTrace.App.csproj -c Release -r win-x64 --self-contained true -o publish/
 ```
+
+</details>
 
 ---
 
