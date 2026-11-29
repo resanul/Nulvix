@@ -67,7 +67,11 @@ function formatDate(iso?: string | null): string {
 }
 
 export default function App() {
-  const [tab, setTab] = useState<NavTab>('programs');
+  const [tab, setTab] = useState<NavTab>(() => {
+    const param = new URLSearchParams(window.location.search).get('tab') as NavTab;
+    const validTabs: NavTab[] = ['programs', 'windows-apps', 'extensions', 'monitor', 'force', 'rollback', 'settings'];
+    return validTabs.includes(param) ? param : 'programs';
+  });
   const [apps, setApps] = useState<InstalledApp[]>([]);
   const [loadingApps, setLoadingApps] = useState(true);
   const [query, setQuery] = useState('');

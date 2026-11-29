@@ -178,7 +178,73 @@ async function mockPreviewHandler<T>(method: string, params?: unknown): Promise<
     case 'pickFolder':
       return null as T;
     case 'getBrowserExtensions':
-      return [] as T;
+      return [
+        {
+          id: 'cjpalhdlnbpafiamejdnhcphjbkeiagm',
+          name: 'uBlock Origin',
+          version: '1.58.0',
+          browser: 'Google Chrome',
+          browserFamily: 'Chromium',
+          profileName: 'Default',
+          extensionPath: 'C:\\Users\\USER\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Extensions\\cjpalhdlnbpafiamejdnhcphjbkeiagm',
+          sizeBytes: 15420000,
+          description: 'An efficient, wide-spectrum content blocker that is easy on CPU and memory.',
+          enabled: true,
+          iconBase64: null
+        },
+        {
+          id: 'eimadpbcbfnmbkopoojfekhnkhdbieeh',
+          name: 'Dark Reader',
+          version: '4.9.86',
+          browser: 'Microsoft Edge',
+          browserFamily: 'Chromium',
+          profileName: 'Default',
+          extensionPath: 'C:\\Users\\USER\\AppData\\Local\\Microsoft\\Edge\\User Data\\Default\\Extensions\\eimadpbcbfnmbkopoojfekhnkhdbieeh',
+          sizeBytes: 8320000,
+          description: 'Dark mode for every website. Take care of your eyes, use dark theme for night and daily browsing.',
+          enabled: true,
+          iconBase64: null
+        },
+        {
+          id: 'nngceckbapebfimnlniiiahkandclblb',
+          name: 'Bitwarden - Free Password Manager',
+          version: '2024.4.1',
+          browser: 'Google Chrome',
+          browserFamily: 'Chromium',
+          profileName: 'Default',
+          extensionPath: 'C:\\Users\\USER\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Extensions\\nngceckbapebfimnlniiiahkandclblb',
+          sizeBytes: 24600000,
+          description: 'A secure and free password manager for all of your devices.',
+          enabled: true,
+          iconBase64: null
+        },
+        {
+          id: 'fmkadmapgofadopljbjfkapdkoienihi',
+          name: 'React Developer Tools',
+          version: '5.2.0',
+          browser: 'Brave Browser',
+          browserFamily: 'Chromium',
+          profileName: 'Default',
+          extensionPath: 'C:\\Users\\USER\\AppData\\Local\\BraveSoftware\\Brave-Browser\\User Data\\Default\\Extensions\\fmkadmapgofadopljbjfkapdkoienihi',
+          sizeBytes: 18900000,
+          description: 'Adds React debugging tools to the browser developer tools.',
+          enabled: true,
+          iconBase64: null
+        },
+        {
+          id: 'uBlock0@raymondhill.net',
+          name: 'uBlock Origin',
+          version: '1.58.0',
+          browser: 'Mozilla Firefox',
+          browserFamily: 'Firefox',
+          profileName: 'default-release',
+          extensionPath: 'C:\\Users\\USER\\AppData\\Roaming\\Mozilla\\Firefox\\Profiles\\default-release\\extensions\\uBlock0@raymondhill.net.xpi',
+          sizeBytes: 12100000,
+          description: 'Finally, an efficient blocker. Easy on CPU and memory.',
+          enabled: true,
+          iconBase64: null
+        }
+      ] as T;
     case 'removeBrowserExtension':
       return true as T;
     case 'batchRemoveBrowserExtensions':

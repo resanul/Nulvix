@@ -41,12 +41,6 @@ Unlike bloated commercial uninstallers that spam upgrade promotions or hog syste
 
 ---
 
-### 3. Integrated Browser Extensions Manager
-*Inspect and batch-uninstall extensions across Google Chrome, Microsoft Edge, Brave, and Mozilla Firefox.*
-![Browser Extensions](docs/images/browser-extensions.png)
-
----
-
 ## 🚀 Key Features
 
 ### 🖥️ 1. Separate Programs & Windows Apps Management
