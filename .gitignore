@@ -4,6 +4,7 @@ obj/
 publish/
 src/ZeroTrace.UI/dist/
 website/dist/
+website/dist-ssr/
 
 # Visual Studio / IDE
 .vs/

@@ -1,0 +1,25 @@
+{
+  "name": "zerotrace-website-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Isolated opaque-box 4-tier E2E test suite for the ZeroTrace website",
+  "scripts": {
+    "test": "node --test specs/*.test.mjs",
+    "test:all": "npm run test:syntax && npm test",
+    "test:syntax": "node scripts/check-syntax.mjs",
+    "test:tier1": "node --test specs/tier1-features.test.mjs",
+    "test:tier2": "node --test specs/tier2-boundaries.test.mjs",
+    "test:tier3": "node --test specs/tier3-cross-feature.test.mjs",
+    "test:tier4": "node --test specs/tier4-e2e-lighthouse-live.test.mjs",
+    "test:static": "node --test specs/tier1-features.test.mjs specs/tier2-boundaries.test.mjs",
+    "test:browser": "node --test specs/tier3-cross-feature.test.mjs specs/tier4-e2e-lighthouse-live.test.mjs",
+    "test:lighthouse": "node scripts/run-lighthouse.mjs",
+    "test:live": "node --test --test-name-pattern=\"T4-06|T4-07|T2-F7-05\" specs/tier2-boundaries.test.mjs specs/tier4-e2e-lighthouse-live.test.mjs"
+  },
+  "devDependencies": {
+    "chrome-launcher": "^1.2.3",
+    "lighthouse": "^13.6.0",
+    "node-html-parser": "^9.0.7",
+    "playwright-core": "^1.65.1"
+  }
+}
