@@ -1,0 +1,419 @@
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+using ZeroTrace.App.Services;
+using ZeroTrace.Core.Abstractions;
+using ZeroTrace.Core.Discovery;
+using ZeroTrace.Core.Ipc;
+using ZeroTrace.Core.Models;
+using ZeroTrace.Core.Platform;
+using ZeroTrace.Core.Queue;
+using ZeroTrace.Core.Rollback;
+using ZeroTrace.Core.Safety;
+using ZeroTrace.Core.Scanner;
+using ZeroTrace.Core.Storage;
+using ZeroTrace.Core.Unlocker;
+
+namespace ZeroTrace.App;
+
+public sealed class MainForm : Form
+{
+    private static readonly JsonSerializerOptions JsonOpts = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNameCaseInsensitive = true
+    };
+
+    private readonly WebView2 _webView = new() { Dock = DockStyle.Fill };
+    private readonly WindowsFileSystem _fs = new();
+    private readonly WindowsRegistryStore _reg = new();
+    private readonly WindowsServiceInspector _svc = new();
+    private readonly WindowsScheduledTaskInspector _tasks = new();
+    private readonly WindowsSignatureVerifier _sig = new();
+    private readonly WindowsRestorePointProvider _rp = new();
+    private readonly WindowsProcessRunner _procRunner = new();
+    private readonly ManifestStore _manifestStore = new();
+    private readonly SafetyGuard _safety;
+    private readonly AppDiscoveryService _discovery;
+    private readonly LeftoverScanner _scanner;
+    private readonly RollbackEngine _rollback;
+    private readonly WindowsLockedFileUnlocker _unlocker;
+    private readonly ElevatedHelperClient _helper;
+    private readonly BrowserExtensionService _browserExt;
+    private readonly bool _smokeTestMode;
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
+    public MainForm(bool smokeTestMode = false)
+    {
+        _smokeTestMode = smokeTestMode;
+        Text = "ZeroTrace Uninstaller";
+        Width = 1240;
+        Height = 800;
+        MinimumSize = new Size(920, 620);
+        StartPosition = FormStartPosition.CenterScreen;
+        BackColor = Color.FromArgb(17, 19, 24);
+        _webView.DefaultBackgroundColor = Color.FromArgb(17, 19, 24);
+
+        var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "zerotrace.ico");
+        if (File.Exists(iconPath))
+        {
+            try { Icon = new Icon(iconPath); } catch { }
+        }
+
+        _safety = new SafetyGuard(_sig, _fs);
+        _discovery = new AppDiscoveryService(_reg, _fs, _procRunner);
+        _browserExt = new BrowserExtensionService(_fs);
+        _scanner = new LeftoverScanner(_fs, _reg, _svc, _tasks, _safety);
+        _rollback = new RollbackEngine(_fs, _reg, _svc, _tasks, _rp, _safety);
+        _unlocker = new WindowsLockedFileUnlocker(_fs, _safety);
+
+        var helperPath = Path.Combine(AppContext.BaseDirectory, "ZeroTrace.Helper.exe");
+        _helper = new ElevatedHelperClient(helperPath);
+
+        Controls.Add(_webView);
+        Load += OnFormLoad;
+    }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        // Enable immersive dark titlebar on Windows 10/11 when OS uses dark mode
+        int useDark = 1;
+        _ = DwmSetWindowAttribute(Handle, 20, ref useDark, sizeof(int));
+    }
+
+    internal static void Log(string msg)
+    {
+        try
+        {
+            var logPath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "ZeroTrace",
+                "app.log");
+            Directory.CreateDirectory(Path.GetDirectoryName(logPath)!);
+            File.AppendAllText(logPath, $"[{DateTimeOffset.Now:HH:mm:ss.fff}] {msg}{Environment.NewLine}");
+        }
+        catch { }
+    }
+
+    private async void OnFormLoad(object? sender, EventArgs e)
+    {
+        Log($"OnFormLoad started (PID={Environment.ProcessId})");
+        try
+        {
+            await InitializeWebViewAsync();
+
+            _webView.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
+            _webView.CoreWebView2.Settings.IsStatusBarEnabled = false;
+            _webView.CoreWebView2.WebMessageReceived += OnWebMessageReceived;
+            _webView.CoreWebView2.NavigationCompleted += (_, navArgs) =>
+            {
+                Log($"NavigationCompleted: IsSuccess={navArgs.IsSuccess}, Status={navArgs.WebErrorStatus}");
+            };
+
+            var uiDir = Path.Combine(AppContext.BaseDirectory, "ui");
+            Log($"UI dir={uiDir}, exists={Directory.Exists(uiDir)}");
+            if (Directory.Exists(uiDir) && File.Exists(Path.Combine(uiDir, "index.html")))
+            {
+                _webView.CoreWebView2.SetVirtualHostNameToFolderMapping(
+                    "app.zerotrace.local",
+                    uiDir,
+                    CoreWebView2HostResourceAccessKind.Allow);
+                _webView.CoreWebView2.Navigate("https://app.zerotrace.local/index.html");
+            }
+            else
+            {
+                _webView.CoreWebView2.Navigate("http://localhost:5173/");
+            }
+        }
+        catch (Exception ex)
+        {
+            Log($"OnFormLoad ERROR: {ex}");
+            MessageBox.Show(
+                $"Failed to initialize WebView2 runtime:\n\n{ex.Message}",
+                "ZeroTrace Uninstaller",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
+    }
+
+    private async Task InitializeWebViewAsync()
+    {
+        var baseUserData = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "ZeroTrace",
+            "WebView2");
+        Directory.CreateDirectory(baseUserData);
+
+        try
+        {
+            var env = await CoreWebView2Environment.CreateAsync(null, baseUserData);
+            await _webView.EnsureCoreWebView2Async(env);
+            return;
+        }
+        catch (Exception ex) when (IsFolderInUseException(ex))
+        {
+            Log($"Primary WebView2 user data folder in use ({ex.Message}), falling back to isolated session folder.");
+        }
+
+        var sessionDir = Path.Combine(baseUserData, $"session_{Environment.ProcessId}");
+        try
+        {
+            if (Directory.Exists(sessionDir))
+            {
+                try { Directory.Delete(sessionDir, recursive: true); } catch { }
+            }
+        }
+        catch { }
+        Directory.CreateDirectory(sessionDir);
+        var sessionEnv = await CoreWebView2Environment.CreateAsync(null, sessionDir);
+        await _webView.EnsureCoreWebView2Async(sessionEnv);
+    }
+
+    private static bool IsFolderInUseException(Exception ex)
+    {
+        if (ex.HResult == unchecked((int)0x800700AA)) return true;
+        if (ex.InnerException != null && IsFolderInUseException(ex.InnerException)) return true;
+        var msg = ex.Message ?? string.Empty;
+        return msg.Contains("0x800700AA", StringComparison.OrdinalIgnoreCase) ||
+               msg.Contains("resource is in use", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private async void OnWebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs args)
+    {
+        string? id = null;
+        string method = string.Empty;
+        try
+        {
+            using var rawDoc = JsonDocument.Parse(args.WebMessageAsJson);
+            using var doc = rawDoc.RootElement.ValueKind == JsonValueKind.String
+                ? JsonDocument.Parse(rawDoc.RootElement.GetString() ?? "{}")
+                : null;
+            var root = doc is not null ? doc.RootElement : rawDoc.RootElement;
+
+            id = root.GetProperty("id").GetString();
+            method = root.GetProperty("method").GetString() ?? string.Empty;
+            var hasParams = root.TryGetProperty("params", out var pElem);
+            Log($"IPC <- {method}");
+
+            object? result = method switch
+            {
+                "getApps" => await HandleGetAppsAsync(hasParams ? pElem : default),
+                "scanLeftovers" => HandleScanLeftovers(pElem),
+                "runBatchUninstall" => await HandleRunBatchUninstallAsync(pElem),
+                "cleanLeftovers" => await HandleCleanLeftoversAsync(pElem),
+                "forceUninstall" => await HandleForceUninstallAsync(pElem),
+                "findLocks" => HandleFindLocks(pElem),
+                "unlockAndDelete" => await HandleUnlockAndDeleteAsync(pElem),
+                "monitorInstall" => await HandleMonitorInstallAsync(pElem),
+                "listManifests" => _manifestStore.ListAll(),
+                "listTransactions" => _rollback.ListTransactions(),
+                "getBrowserExtensions" => await HandleGetBrowserExtensionsAsync(),
+                "removeBrowserExtension" => await HandleRemoveBrowserExtensionAsync(pElem),
+                "batchRemoveBrowserExtensions" => await HandleBatchRemoveBrowserExtensionsAsync(pElem),
+                "restoreTransaction" => await HandleRestoreTransactionAsync(pElem),
+                "purgeTransaction" => HandlePurgeTransaction(pElem),
+                "pickFile" => HandlePickFile(hasParams ? pElem : default),
+                "pickFolder" => HandlePickFolder(),
+                "saveSettings" => true,
+                _ => throw new InvalidOperationException($"Unknown host method '{method}'.")
+            };
+
+            if (result is IReadOnlyCollection<InstalledApp> appList)
+            {
+                Log($"IPC -> {method} returned {appList.Count} apps");
+            }
+            else
+            {
+                Log($"IPC -> {method} OK");
+            }
+
+            PostReply(id, ok: true, result: result, error: null);
+
+            if (_smokeTestMode && method == "getApps")
+            {
+                Log("Smoke test passed (React + WebView2 + getApps). Exiting.");
+                BeginInvoke(Close);
+            }
+        }
+        catch (Exception ex)
+        {
+            Log($"IPC -> {method} ERROR: {ex}");
+            PostReply(id, ok: false, result: null, error: ex.Message);
+        }
+    }
+
+    private async Task<IReadOnlyList<InstalledApp>> HandleGetAppsAsync(JsonElement p)
+    {
+        var includeSys = p.ValueKind == JsonValueKind.Object
+            && p.TryGetProperty("includeSystemComponents", out var v)
+            && v.GetBoolean();
+
+        var apps = await _discovery.DiscoverAllAsync(includeSys, includeWingetEnrichment: true);
+        var monitoredNames = _manifestStore.ListAll()
+            .Select(m => m.AppName)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var marked = apps.Select(a => monitoredNames.Contains(a.DisplayName)
+            ? a with { HasInstallMonitorManifest = true }
+            : a).ToList();
+
+        return AppIconExtractor.EnrichWithIcons(marked);
+    }
+
+    private IReadOnlyList<LeftoverItem> HandleScanLeftovers(JsonElement p)
+    {
+        var app = p.GetProperty("app").Deserialize<InstalledApp>(JsonOpts)!;
+        var allApps = p.GetProperty("allApps").Deserialize<List<InstalledApp>>(JsonOpts) ?? [];
+        var manifest = _manifestStore.FindByAppName(app.DisplayName);
+        return _scanner.Scan(app, allApps, manifest);
+    }
+
+    private async Task<IReadOnlyList<AppUninstallOutcome>> HandleRunBatchUninstallAsync(JsonElement p)
+    {
+        var targets = p.GetProperty("targets").Deserialize<List<InstalledApp>>(JsonOpts) ?? [];
+        var allApps = p.GetProperty("allApps").Deserialize<List<InstalledApp>>(JsonOpts) ?? [];
+        var opts = p.GetProperty("options").Deserialize<UninstallQueueOptions>(JsonOpts) ?? new UninstallQueueOptions();
+        return await _helper.InvokeElevatedAsync<RunUninstallBatchPayload, List<AppUninstallOutcome>>(
+            "RunUninstallBatch",
+            new RunUninstallBatchPayload(targets, allApps, opts));
+    }
+
+    private async Task<RollbackTransaction> HandleCleanLeftoversAsync(JsonElement p)
+    {
+        var app = p.GetProperty("app").Deserialize<InstalledApp>(JsonOpts)!;
+        var items = p.GetProperty("items").Deserialize<List<LeftoverItem>>(JsonOpts) ?? [];
+        var rp = p.GetProperty("createRestorePoint").GetBoolean();
+        var term = p.GetProperty("terminateLockingProcesses").GetBoolean();
+        return await _helper.InvokeElevatedAsync<CleanLeftoversPayload, RollbackTransaction>(
+            "CleanLeftovers",
+            new CleanLeftoversPayload(app, items, rp, term));
+    }
+
+    private async Task<AppUninstallOutcome> HandleForceUninstallAsync(JsonElement p)
+    {
+        var targetPath = p.GetProperty("targetPath").GetString() ?? string.Empty;
+        var appName = p.GetProperty("appName").GetString() ?? "Stubborn App";
+        var allApps = p.GetProperty("allApps").Deserialize<List<InstalledApp>>(JsonOpts) ?? [];
+        var term = p.GetProperty("terminateLockingProcesses").GetBoolean();
+        var rp = p.GetProperty("createRestorePoint").GetBoolean();
+
+        var syntheticApp = new InstalledApp
+        {
+            Id = $"Force:{Guid.NewGuid():N}",
+            DisplayName = appName,
+            InstallLocation = Directory.Exists(targetPath) ? targetPath : Path.GetDirectoryName(targetPath),
+            Source = AppSource.Win32Registry64
+        };
+
+        var leftovers = _scanner.Scan(syntheticApp, allApps, _manifestStore.FindByAppName(appName))
+            .Where(l => l.Risk == RiskTier.Safe)
+            .ToList();
+
+        var tx = await _helper.InvokeElevatedAsync<CleanLeftoversPayload, RollbackTransaction>(
+            "CleanLeftovers",
+            new CleanLeftoversPayload(syntheticApp, leftovers, rp, term));
+
+        return new AppUninstallOutcome(
+            syntheticApp.Id,
+            appName,
+            true,
+            "Force uninstall executed.",
+            leftovers.Count,
+            tx.Entries.Count,
+            tx.Status == TransactionStatus.CompletedRebootRequired,
+            tx.TransactionId,
+            tx.Errors);
+    }
+
+    private IReadOnlyList<LockingProcessInfo> HandleFindLocks(JsonElement p)
+    {
+        var path = p.GetProperty("path").GetString() ?? string.Empty;
+        return _unlocker.FindLockingProcesses([path]);
+    }
+
+    private async Task<UnlockAndDeleteResult> HandleUnlockAndDeleteAsync(JsonElement p)
+    {
+        var path = p.GetProperty("path").GetString() ?? string.Empty;
+        var term = p.GetProperty("terminateLockingProcesses").GetBoolean();
+        return await _helper.InvokeElevatedAsync<UnlockDeletePayload, UnlockAndDeleteResult>(
+            "UnlockAndDelete",
+            new UnlockDeletePayload(path, term, true));
+    }
+
+    private async Task<UninstallManifest> HandleMonitorInstallAsync(JsonElement p)
+    {
+        var installerPath = p.GetProperty("installerPath").GetString() ?? string.Empty;
+        var hint = p.TryGetProperty("appNameHint", out var h) ? h.GetString() : null;
+        return await _helper.InvokeElevatedAsync<MonitorInstallPayload, UninstallManifest>(
+            "MonitorInstall",
+            new MonitorInstallPayload(installerPath, null, hint));
+    }
+
+    private async Task<IReadOnlyList<BrowserExtension>> HandleGetBrowserExtensionsAsync()
+    {
+        return await _browserExt.DiscoverAllExtensionsAsync();
+    }
+
+    private async Task<bool> HandleRemoveBrowserExtensionAsync(JsonElement p)
+    {
+        var ext = JsonSerializer.Deserialize<BrowserExtension>(p.GetRawText(), JsonOpts)
+            ?? throw new ArgumentException("Invalid BrowserExtension payload.");
+        return await _browserExt.UninstallExtensionAsync(ext);
+    }
+
+    private async Task<int> HandleBatchRemoveBrowserExtensionsAsync(JsonElement p)
+    {
+        var list = JsonSerializer.Deserialize<List<BrowserExtension>>(p.GetRawText(), JsonOpts)
+            ?? throw new ArgumentException("Invalid BrowserExtension list.");
+        int removed = 0;
+        foreach (var ext in list)
+        {
+            if (await _browserExt.UninstallExtensionAsync(ext))
+            {
+                removed++;
+            }
+        }
+        return removed;
+    }
+
+    private async Task<RollbackTransaction> HandleRestoreTransactionAsync(JsonElement p)
+    {
+        var txId = p.GetProperty("transactionId").GetString() ?? string.Empty;
+        return await _helper.InvokeElevatedAsync<string, RollbackTransaction>("RollbackTransaction", txId);
+    }
+
+    private bool HandlePurgeTransaction(JsonElement p)
+    {
+        var txId = p.GetProperty("transactionId").GetString() ?? string.Empty;
+        _rollback.PurgeTransaction(txId);
+        return true;
+    }
+
+    private string? HandlePickFile(JsonElement p)
+    {
+        using var dlg = new OpenFileDialog
+        {
+            Filter = p.ValueKind == JsonValueKind.Object && p.TryGetProperty("filter", out var f)
+                ? f.GetString() ?? "All files (*.*)|*.*"
+                : "All files (*.*)|*.*"
+        };
+        return dlg.ShowDialog(this) == DialogResult.OK ? dlg.FileName : null;
+    }
+
+    private string? HandlePickFolder()
+    {
+        using var dlg = new FolderBrowserDialog();
+        return dlg.ShowDialog(this) == DialogResult.OK ? dlg.SelectedPath : null;
+    }
+
+    private void PostReply(string? id, bool ok, object? result, string? error)
+    {
+        if (id is null) return;
+        var payload = JsonSerializer.Serialize(new { id, ok, result, error }, JsonOpts);
+        BeginInvoke(() => _webView.CoreWebView2.PostWebMessageAsJson(payload));
+    }
+}

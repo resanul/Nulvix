@@ -1,0 +1,1353 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Activity,
+  ArchiveRestore,
+  Flame,
+  FolderSearch,
+  Grid2X2,
+  Package,
+  Puzzle,
+  RefreshCw,
+  Search,
+  Settings as SettingsIcon,
+  Trash2,
+  Unlock
+} from 'lucide-react';
+import { api, hasNativeHost } from './bridge';
+import { UninstallDialog } from './UninstallDialog';
+import { ResidualCleanedModal } from './ResidualCleanedModal';
+import { ResidualPromptModal } from './ResidualPromptModal';
+import { BrowserExtensionsView } from './BrowserExtensionsView';
+import { ZeroTraceLogo } from './ZeroTraceLogo';
+import type {
+  AppSettings,
+  BrowserExtension,
+  InstalledApp,
+  LeftoverItem,
+  LockingProcessInfo,
+  QuarantinedEntry,
+  RollbackTransaction,
+  UninstallManifest
+} from './types';
+
+type ColKey = 'name' | 'publisher' | 'source' | 'size' | 'date';
+
+const defaultColWidths: Record<ColKey, number> = {
+  name: 330,
+  publisher: 190,
+  source: 100,
+  size: 90,
+  date: 110
+};
+
+type NavTab = 'programs' | 'windows-apps' | 'extensions' | 'monitor' | 'force' | 'rollback' | 'settings';
+type QuickFilter = 'all' | 'large' | 'recent' | 'rarely' | 'monitored' | 'third-party' | 'system';
+type SortColumn = 'name' | 'publisher' | 'size' | 'date';
+type SortDir = 'ascending' | 'descending';
+type ThemeChoice = 'system' | 'light' | 'dark';
+
+const textCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+function formatBytes(bytes: number): string {
+  if (!bytes || bytes <= 0) return '—';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let val = bytes;
+  let i = 0;
+  while (val >= 1024 && i < units.length - 1) {
+    val /= 1024;
+    i++;
+  }
+  return `${val.toFixed(i >= 2 ? 1 : 0)} ${units[i]}`;
+}
+
+function formatDate(iso?: string | null): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString();
+}
+
+export default function App() {
+  const [tab, setTab] = useState<NavTab>('programs');
+  const [apps, setApps] = useState<InstalledApp[]>([]);
+  const [loadingApps, setLoadingApps] = useState(true);
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<QuickFilter>('all');
+  const [sortCol, setSortCol] = useState<SortColumn>('name');
+  const [sortDir, setSortDir] = useState<SortDir>('ascending');
+  const [sortStatusText, setSortStatusText] = useState('');
+  const [selectedAppIds, setSelectedAppIds] = useState<Set<string>>(new Set());
+  const [extensions, setExtensions] = useState<BrowserExtension[]>([]);
+  const [loadingExtensions, setLoadingExtensions] = useState(false);
+  const [banner, setBanner] = useState<{ kind: 'info' | 'error'; text: string } | null>(null);
+
+  // Resizable column widths with localStorage persistence
+  const [colWidths, setColWidths] = useState<Record<ColKey, number>>(() => {
+    try {
+      const saved = localStorage.getItem('zerotrace_col_widths');
+      if (saved) return { ...defaultColWidths, ...JSON.parse(saved) };
+    } catch { }
+    return defaultColWidths;
+  });
+
+  const resizingCol = useRef<{ col: ColKey; startX: number; startWidth: number } | null>(null);
+
+  const startResize = (col: ColKey, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    resizingCol.current = { col, startX: e.clientX, startWidth: colWidths[col] };
+
+    const onMouseMove = (moveEvent: MouseEvent) => {
+      if (!resizingCol.current) return;
+      const diff = moveEvent.clientX - resizingCol.current.startX;
+      const minW = resizingCol.current.col === 'name' ? 180 : 70;
+      const newWidth = Math.max(minW, Math.min(800, resizingCol.current.startWidth + diff));
+      setColWidths((prev) => {
+        const updated = { ...prev, [resizingCol.current!.col]: newWidth };
+        try { localStorage.setItem('zerotrace_col_widths', JSON.stringify(updated)); } catch { }
+        return updated;
+      });
+    };
+
+    const onMouseUp = () => {
+      resizingCol.current = null;
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+    };
+
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+  };
+
+  const [settings, setSettings] = useState<AppSettings>({
+    createRestorePointByDefault: true,
+    showSystemComponents: false,
+    silentBatchByDefault: true,
+    terminateLockingProcesses: true
+  });
+
+  const [theme, setTheme] = useState<ThemeChoice>(() => {
+    try {
+      const saved = localStorage.getItem('color-scheme');
+      return saved === 'light' || saved === 'dark' ? saved : 'system';
+    } catch {
+      return 'system';
+    }
+  });
+
+  // Uninstall / leftover dialog state
+  const [dialogApp, setDialogApp] = useState<InstalledApp | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [leftovers, setLeftovers] = useState<LeftoverItem[]>([]);
+  const [scanningLeftovers, setScanningLeftovers] = useState(false);
+  const [cleaningLeftovers, setCleaningLeftovers] = useState(false);
+
+  // Residual Cleaned completion modal & external detection
+  const [residualModal, setResidualModal] = useState<{
+    open: boolean;
+    appName: string;
+    appIcon?: string | null;
+    totalBytes: number;
+    items: QuarantinedEntry[];
+    transactionId?: string;
+  }>({
+    open: false,
+    appName: '',
+    totalBytes: 0,
+    items: []
+  });
+
+  const [residualPrompt, setResidualPrompt] = useState<{
+    open: boolean;
+    app: InstalledApp | null;
+    items: LeftoverItem[];
+    totalBytes: number;
+  }>({
+    open: false,
+    app: null,
+    items: [],
+    totalBytes: 0
+  });
+
+  // Monitor / Force / Rollback state
+  const [manifests, setManifests] = useState<UninstallManifest[]>([]);
+  const [transactions, setTransactions] = useState<RollbackTransaction[]>([]);
+  const [installerPath, setInstallerPath] = useState('');
+  const [installerHint, setInstallerHint] = useState('');
+  const [monitoring, setMonitoring] = useState(false);
+
+  const [forcePath, setForcePath] = useState('');
+  const [forceLocks, setForceLocks] = useState<LockingProcessInfo[]>([]);
+  const [busyAction, setBusyAction] = useState(false);
+
+  const applyTheme = useCallback((choice: ThemeChoice) => {
+    setTheme(choice);
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (choice === 'system') {
+      try { localStorage.removeItem('color-scheme'); } catch { }
+      if (meta) meta.setAttribute('content', 'light dark');
+    } else {
+      try { localStorage.setItem('color-scheme', choice); } catch { }
+      if (meta) meta.setAttribute('content', choice);
+    }
+  }, []);
+
+  const refreshApps = useCallback(async () => {
+    setLoadingApps(true);
+    try {
+      const data = await api.getApps(settings.showSystemComponents);
+      setApps(data ?? []);
+    } catch (e) {
+      setBanner({ kind: 'error', text: (e as Error).message });
+    } finally {
+      setLoadingApps(false);
+    }
+  }, [settings.showSystemComponents]);
+
+  const refreshSecondaryData = useCallback(async () => {
+    try {
+      const [m, t] = await Promise.all([api.listManifests(), api.listTransactions()]);
+      setManifests(m ?? []);
+      setTransactions(t ?? []);
+    } catch { }
+  }, []);
+
+  const refreshExtensions = useCallback(async () => {
+    setLoadingExtensions(true);
+    try {
+      const data = await api.getBrowserExtensions();
+      setExtensions(data ?? []);
+    } catch (e) {
+      setBanner({ kind: 'error', text: `Failed to load browser extensions: ${(e as Error).message}` });
+    } finally {
+      setLoadingExtensions(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshApps();
+    void refreshSecondaryData();
+    void refreshExtensions();
+  }, [refreshApps, refreshSecondaryData, refreshExtensions]);
+
+  const isAppTab = tab === 'programs' || tab === 'windows-apps';
+
+  const programsCount = useMemo(() => apps.filter((a) => !a.isWindowsStoreApp).length, [apps]);
+  const windowsAppsCount = useMemo(() => apps.filter((a) => a.isWindowsStoreApp).length, [apps]);
+
+  const filteredAndSortedApps = useMemo(() => {
+    const now = Date.now();
+    const q = query.trim().toLowerCase();
+
+    const filtered = apps.filter((a) => {
+      // Partition by category: Desktop Programs vs Windows Store/UWP Apps
+      if (tab === 'programs' && a.isWindowsStoreApp) return false;
+      if (tab === 'windows-apps' && !a.isWindowsStoreApp) return false;
+
+      if (q) {
+        const hay = `${a.displayName} ${a.publisher} ${a.version}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+
+      if (tab === 'programs') {
+        if (filter === 'large') return a.estimatedSizeBytes >= 500 * 1024 * 1024;
+        if (filter === 'recent') {
+          if (!a.installDate) return false;
+          return now - new Date(a.installDate).getTime() <= 30 * 86400_000;
+        }
+        if (filter === 'rarely') {
+          if (!a.lastUsedDate) return false;
+          return now - new Date(a.lastUsedDate).getTime() >= 60 * 86400_000;
+        }
+        if (filter === 'monitored') return a.hasInstallMonitorManifest;
+      } else if (tab === 'windows-apps') {
+        if (filter === 'third-party') return !a.isSystemComponent;
+        if (filter === 'system') return a.isSystemComponent;
+        if (filter === 'large') return a.estimatedSizeBytes >= 100 * 1024 * 1024;
+      }
+      return true;
+    });
+
+    const factor = sortDir === 'ascending' ? 1 : -1;
+    return [...filtered].sort((a, b) => {
+      switch (sortCol) {
+        case 'name':
+          return factor * textCollator.compare(a.displayName, b.displayName);
+        case 'publisher':
+          return factor * textCollator.compare(a.publisher || '', b.publisher || '');
+        case 'size':
+          return factor * ((a.estimatedSizeBytes || 0) - (b.estimatedSizeBytes || 0));
+        case 'date': {
+          const da = a.installDate ? new Date(a.installDate).getTime() : 0;
+          const db = b.installDate ? new Date(b.installDate).getTime() : 0;
+          return factor * (da - db);
+        }
+      }
+    });
+  }, [apps, tab, query, filter, sortCol, sortDir]);
+
+  const handleSort = (col: SortColumn, label: string) => {
+    const nextDir: SortDir =
+      sortCol === col && sortDir === 'ascending' ? 'descending' : 'ascending';
+    setSortCol(col);
+    setSortDir(nextDir);
+    setSortStatusText(`Sorted by ${label}, ${nextDir}, ${filteredAndSortedApps.length} applications`);
+  };
+
+  const openUninstallModal = async (app: InstalledApp) => {
+    setDialogApp(app);
+    setDialogOpen(true);
+    setScanningLeftovers(true);
+    setLeftovers([]);
+    try {
+      const items = await api.scanLeftovers(app, apps);
+      setLeftovers(items ?? []);
+    } catch (e) {
+      setBanner({ kind: 'error', text: (e as Error).message });
+    } finally {
+      setScanningLeftovers(false);
+    }
+  };
+
+  const handleConfirmSingleUninstall = async (selectedItems: LeftoverItem[], runNativeFirst: boolean) => {
+    if (!dialogApp) return;
+    setCleaningLeftovers(true);
+    const targetApp = dialogApp;
+    setDialogOpen(false);
+
+    try {
+      if (runNativeFirst) {
+        const res = await api.runBatchUninstall([targetApp], apps, {
+          silentMode: settings.silentBatchByDefault,
+          createRestorePointBeforeBatch: settings.createRestorePointByDefault,
+          autoCleanSafeLeftovers: false,
+          terminateLockingProcesses: settings.terminateLockingProcesses
+        });
+        const first = res?.[0];
+        if (first && !first.nativeUninstallSucceeded) {
+          setBanner({ kind: 'error', text: `${targetApp.displayName}: ${first.nativeMessage}` });
+        }
+
+        // Post-uninstall: Scan for residual data left behind by the uninstaller
+        const freshScan = await api.scanLeftovers(targetApp, apps);
+        const safeFresh = (freshScan ?? []).filter((i) => i.risk !== 'Protected');
+
+        if (safeFresh.length > 0) {
+          // Pop up asking whether the user wants to clean the remaining data too!
+          const bytes = safeFresh.reduce((acc, i) => acc + (i.sizeBytes || 0), 0);
+          setResidualPrompt({
+            open: true,
+            app: targetApp,
+            items: safeFresh,
+            totalBytes: bytes
+          });
+          return;
+        }
+      } else if (selectedItems.length > 0) {
+        // Direct clean without native uninstaller
+        const tx = await api.cleanLeftovers(
+          targetApp,
+          selectedItems,
+          settings.createRestorePointByDefault,
+          settings.terminateLockingProcesses
+        );
+
+        setResidualModal({
+          open: true,
+          appName: targetApp.displayName,
+          appIcon: targetApp.iconBase64,
+          totalBytes: tx.entries.reduce((acc, e) => acc + (e.sizeBytes || 0), 0),
+          items: tx.entries,
+          transactionId: tx.transactionId
+        });
+        await Promise.all([refreshApps(), refreshSecondaryData()]);
+        return;
+      }
+
+      // If official uninstaller left 0 residuals
+      setResidualModal({
+        open: true,
+        appName: targetApp.displayName,
+        appIcon: targetApp.iconBase64,
+        totalBytes: 0,
+        items: [],
+        transactionId: ''
+      });
+      await Promise.all([refreshApps(), refreshSecondaryData()]);
+    } catch (e) {
+      setBanner({ kind: 'error', text: (e as Error).message });
+    } finally {
+      setCleaningLeftovers(false);
+    }
+  };
+
+  const handleConfirmResidualClean = async () => {
+    if (!residualPrompt.app || residualPrompt.items.length === 0) return;
+    setCleaningLeftovers(true);
+    const targetApp = residualPrompt.app;
+    const items = residualPrompt.items;
+    try {
+      const tx = await api.cleanLeftovers(
+        targetApp,
+        items,
+        settings.createRestorePointByDefault,
+        settings.terminateLockingProcesses
+      );
+
+      setResidualPrompt({ open: false, app: null, items: [], totalBytes: 0 });
+      setResidualModal({
+        open: true,
+        appName: targetApp.displayName,
+        appIcon: targetApp.iconBase64,
+        totalBytes: tx.entries.reduce((acc, e) => acc + (e.sizeBytes || 0), 0),
+        items: tx.entries,
+        transactionId: tx.transactionId
+      });
+      await Promise.all([refreshApps(), refreshSecondaryData()]);
+    } catch (e) {
+      setBanner({ kind: 'error', text: (e as Error).message });
+    } finally {
+      setCleaningLeftovers(false);
+    }
+  };
+
+  const handleBatchUninstall = async () => {
+    const targets = apps.filter((a) => selectedAppIds.has(a.id));
+    if (targets.length === 0) return;
+    setBusyAction(true);
+    try {
+      const outcomes = await api.runBatchUninstall(targets, apps, {
+        silentMode: settings.silentBatchByDefault,
+        createRestorePointBeforeBatch: settings.createRestorePointByDefault,
+        autoCleanSafeLeftovers: true,
+        terminateLockingProcesses: settings.terminateLockingProcesses
+      });
+      const cleaned = outcomes.reduce((acc, o) => acc + o.leftoversCleaned, 0);
+      const reboot = outcomes.some((o) => o.rebootRequired);
+      setBanner({
+        kind: 'info',
+        text: `Batch finished: ${outcomes.length} app(s) processed, ${cleaned} safe leftover(s) quarantined.${reboot ? ' System reboot required to finish locked removals.' : ''}`
+      });
+      setSelectedAppIds(new Set());
+      await Promise.all([refreshApps(), refreshSecondaryData()]);
+    } catch (e) {
+      setBanner({ kind: 'error', text: (e as Error).message });
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const handleStartMonitor = async () => {
+    if (!installerPath.trim()) return;
+    setMonitoring(true);
+    try {
+      const manifest = await api.monitorInstall(installerPath.trim(), installerHint.trim() || undefined);
+      setBanner({
+        kind: 'info',
+        text: `Saved manifest for '${manifest.appName}' (${manifest.createdFiles.length} files, ${manifest.createdRegistryKeys.length} registry keys).`
+      });
+      setInstallerPath('');
+      setInstallerHint('');
+      await Promise.all([refreshApps(), refreshSecondaryData()]);
+    } catch (e) {
+      setBanner({ kind: 'error', text: (e as Error).message });
+    } finally {
+      setMonitoring(false);
+    }
+  };
+
+  const handleInspectLocks = async () => {
+    if (!forcePath.trim()) return;
+    setBusyAction(true);
+    try {
+      const locks = await api.findLocks(forcePath.trim());
+      setForceLocks(locks ?? []);
+    } catch (e) {
+      setBanner({ kind: 'error', text: (e as Error).message });
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const handleForceUninstall = async () => {
+    if (!forcePath.trim()) return;
+    setBusyAction(true);
+    try {
+      const name = forcePath.split(/[/\\]/).filter(Boolean).pop() || 'Stubborn App';
+      const outcome = await api.forceUninstall(
+        forcePath.trim(),
+        name,
+        apps,
+        settings.terminateLockingProcesses,
+        settings.createRestorePointByDefault
+      );
+      setBanner({
+        kind: 'info',
+        text: `Force Uninstall cleaned ${outcome.leftoversCleaned} item(s).${outcome.rebootRequired ? ' Reboot required for boot-time deletion.' : ''}`
+      });
+      await Promise.all([refreshApps(), refreshSecondaryData()]);
+    } catch (e) {
+      setBanner({ kind: 'error', text: (e as Error).message });
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const handleUnlockDelete = async () => {
+    if (!forcePath.trim()) return;
+    setBusyAction(true);
+    try {
+      const res = await api.unlockAndDelete(forcePath.trim(), settings.terminateLockingProcesses);
+      if (res.error) setBanner({ kind: 'error', text: res.error });
+      else if (res.queuedForReboot)
+        setBanner({ kind: 'info', text: 'File is locked by kernel/OS; queued for boot-time deletion via MoveFileExW.' });
+      else
+        setBanner({ kind: 'info', text: 'Target unlocked and deleted immediately.' });
+    } catch (e) {
+      setBanner({ kind: 'error', text: (e as Error).message });
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const handleRestoreTx = async (txId: string) => {
+    setBusyAction(true);
+    try {
+      const tx = await api.restoreTransaction(txId);
+      setBanner({ kind: 'info', text: `Restored transaction ${tx.transactionId} (${tx.appName}).` });
+      await refreshSecondaryData();
+    } catch (e) {
+      setBanner({ kind: 'error', text: (e as Error).message });
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const navItems: { id: NavTab; label: string; icon: typeof Package; count?: number }[] = [
+    { id: 'programs', label: 'Programs', icon: Package, count: programsCount },
+    { id: 'windows-apps', label: 'Windows Apps', icon: Grid2X2, count: windowsAppsCount },
+    { id: 'extensions', label: 'Browser Extensions', icon: Puzzle, count: extensions.length },
+    { id: 'monitor', label: 'Install Monitor', icon: Activity },
+    { id: 'force', label: 'Force & Unlocker', icon: Flame },
+    { id: 'rollback', label: 'Quarantine & Undo', icon: ArchiveRestore },
+    { id: 'settings', label: 'Settings', icon: SettingsIcon }
+  ];
+
+  return (
+    <div className="h-screen w-screen flex overflow-hidden" style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}>
+      <aside
+        className="w-60 shrink-0 border-r flex flex-col justify-between p-4 h-full select-none"
+        style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}
+      >
+        <div>
+          <div className="flex items-center gap-3 px-2 py-2 mb-5">
+            <ZeroTraceLogo className="w-9 h-9 shrink-0 drop-shadow-md" />
+            <div>
+              <div className="text-base font-bold tracking-tight leading-tight">ZeroTrace</div>
+              <div className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+                Clean Windows Uninstaller
+              </div>
+            </div>
+          </div>
+
+          <nav aria-label="Primary" className="space-y-1">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setTab(item.id);
+                    if (item.id === 'programs' || item.id === 'windows-apps') {
+                      setFilter('all');
+                      setSelectedAppIds(new Set());
+                    }
+                  }}
+                  aria-current={active ? 'page' : undefined}
+                  className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors min-h-9"
+                  style={{
+                    backgroundColor: active ? 'var(--bg-subtle)' : 'transparent',
+                    color: active ? 'var(--accent)' : 'var(--text-primary)'
+                  }}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{item.label}</span>
+                  </div>
+                  {item.count !== undefined && (
+                    <span
+                      className="text-[11px] px-2 py-0.5 rounded-full font-semibold border tabular-nums shrink-0 ml-2"
+                      style={{
+                        borderColor: active ? 'var(--accent)' : 'var(--border-color)',
+                        backgroundColor: active ? 'var(--bg-canvas)' : 'var(--bg-subtle)',
+                        color: active ? 'var(--accent)' : 'var(--text-secondary)'
+                      }}
+                    >
+                      {item.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="text-[11px] px-2 pt-4 border-t" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
+          <div>{hasNativeHost() ? 'Native Win32 Host Active' : 'Browser Preview Mode'}</div>
+          <div>Zero ads • Zero telemetry</div>
+        </div>
+      </aside>
+
+      <main className="flex-1 min-w-0 h-full p-6 pb-24 overflow-y-auto">
+        {banner && (
+          <div
+            role={banner.kind === 'error' ? 'alert' : 'status'}
+            className={`mb-4 px-4 py-3 rounded-lg border text-sm flex items-center justify-between ${
+              banner.kind === 'error' ? 'border-rose-500/40 bg-rose-500/10 text-rose-400' : 'border-emerald-500/40 bg-emerald-500/10'
+            }`}
+          >
+            <span>{banner.text}</span>
+            <button type="button" onClick={() => setBanner(null)} className="text-xs underline ml-4">
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        {isAppTab && (
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 className="text-xl font-semibold">
+                  {tab === 'programs' ? 'Installed Programs' : 'Windows Apps'}
+                </h1>
+                <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                  {tab === 'programs'
+                    ? 'Win32 Registry, MSI, and desktop application software'
+                    : 'Microsoft Store, Universal Windows Platform (UWP), and MSIX packages'}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setColWidths(defaultColWidths);
+                    try { localStorage.removeItem('zerotrace_col_widths'); } catch { }
+                  }}
+                  title="Reset column widths to fit screen"
+                  className="px-2.5 py-2 rounded-lg border text-xs font-medium min-h-9 hover:opacity-80"
+                  style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}
+                >
+                  Auto-Fit Columns
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void refreshApps()}
+                  className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium min-h-9"
+                  style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${loadingApps ? 'animate-spin' : ''}`} aria-hidden="true" />
+                  <span>Refresh</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative flex-1 min-w-60">
+                <label htmlFor="app-search" className="visually-hidden">
+                  Search {tab === 'programs' ? 'installed programs' : 'Windows apps'}
+                </label>
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-secondary)' }} aria-hidden="true" />
+                <input
+                  id="app-search"
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={tab === 'programs' ? "Search desktop programs by name, publisher..." : "Search Windows Store & UWP apps..."}
+                  className="w-full pl-9 pr-3 py-2 rounded-lg border text-sm"
+                  style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}
+                />
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {(tab === 'programs'
+                  ? (
+                      [
+                        ['all', `All (${programsCount})`],
+                        ['large', 'Large (>500 MB)'],
+                        ['recent', 'Recent (30d)'],
+                        ['rarely', 'Rarely Used'],
+                        ['monitored', 'Monitored']
+                      ] as const
+                    )
+                  : (
+                      [
+                        ['all', `All (${windowsAppsCount})`],
+                        ['third-party', 'Store Apps'],
+                        ['system', 'System Components'],
+                        ['large', 'Large (>100 MB)']
+                      ] as const
+                    )
+                ).map(([id, label]) => {
+                  const active = filter === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setFilter(id as QuickFilter)}
+                      aria-pressed={active}
+                      className="px-3 py-1.5 rounded-lg border text-xs font-medium min-h-8"
+                      style={{
+                        borderColor: active ? 'var(--accent)' : 'var(--border-color)',
+                        backgroundColor: active ? 'var(--accent)' : 'var(--bg-surface)',
+                        color: active ? 'var(--accent-text)' : 'var(--text-primary)'
+                      }}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div role="status" className="visually-hidden">
+              {sortStatusText}
+            </div>
+
+            <div
+              role="region"
+              aria-labelledby="apps-table-caption"
+              tabIndex={0}
+              className="rounded-xl border overflow-x-auto"
+              style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}
+            >
+              <table className="w-full text-left border-collapse table-fixed text-sm">
+                <caption id="apps-table-caption" className="visually-hidden">
+                  Installed Windows applications ({filteredAndSortedApps.length} shown)
+                </caption>
+                <colgroup>
+                  <col style={{ width: 44 }} />
+                  <col style={{ width: colWidths.name }} />
+                  <col style={{ width: colWidths.publisher }} />
+                  <col style={{ width: colWidths.source }} />
+                  <col style={{ width: colWidths.size }} />
+                  <col style={{ width: colWidths.date }} />
+                  <col style={{ width: 96 }} />
+                </colgroup>
+                <thead>
+                  <tr className="border-b text-xs select-none" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
+                    <th scope="col" className="w-11 px-3 py-2.5">
+                      <input
+                        type="checkbox"
+                        aria-label="Select all visible applications"
+                        checked={
+                          filteredAndSortedApps.length > 0 &&
+                          filteredAndSortedApps.every((a) => selectedAppIds.has(a.id))
+                        }
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedAppIds(new Set(filteredAndSortedApps.map((a) => a.id)));
+                          } else {
+                            setSelectedAppIds(new Set());
+                          }
+                        }}
+                      />
+                    </th>
+
+                    <th scope="col" aria-sort={sortCol === 'name' ? sortDir : undefined} className="p-0 relative group">
+                      <button
+                        type="button"
+                        onClick={() => handleSort('name', 'Name')}
+                        className="w-full text-left px-3 py-2.5 font-semibold min-h-9 hover:opacity-80 truncate pr-4"
+                      >
+                        Application {sortCol === 'name' ? (sortDir === 'ascending' ? '↑' : '↓') : ''}
+                      </button>
+                      <div
+                        onMouseDown={(e) => startResize('name', e)}
+                        className="absolute right-0 top-0 bottom-0 w-2.5 cursor-col-resize hover:bg-sky-500/50 active:bg-sky-500 transition-colors z-20 flex items-center justify-center"
+                        title="Drag bar to resize column"
+                      >
+                        <div className="w-[1.5px] h-3.5 bg-gray-600/40 group-hover:bg-sky-400 rounded" />
+                      </div>
+                    </th>
+
+                    <th scope="col" aria-sort={sortCol === 'publisher' ? sortDir : undefined} className="p-0 relative group">
+                      <button
+                        type="button"
+                        onClick={() => handleSort('publisher', 'Publisher')}
+                        className="w-full text-left px-3 py-2.5 font-semibold min-h-9 hover:opacity-80 truncate pr-4"
+                      >
+                        Publisher {sortCol === 'publisher' ? (sortDir === 'ascending' ? '↑' : '↓') : ''}
+                      </button>
+                      <div
+                        onMouseDown={(e) => startResize('publisher', e)}
+                        className="absolute right-0 top-0 bottom-0 w-2.5 cursor-col-resize hover:bg-sky-500/50 active:bg-sky-500 transition-colors z-20 flex items-center justify-center"
+                        title="Drag bar to resize column"
+                      >
+                        <div className="w-[1.5px] h-3.5 bg-gray-600/40 group-hover:bg-sky-400 rounded" />
+                      </div>
+                    </th>
+
+                    <th scope="col" className="px-3 py-2.5 font-semibold relative group">
+                      <span>{tab === 'programs' ? 'Framework' : 'Package Type'}</span>
+                      <div
+                        onMouseDown={(e) => startResize('source', e)}
+                        className="absolute right-0 top-0 bottom-0 w-2.5 cursor-col-resize hover:bg-sky-500/50 active:bg-sky-500 transition-colors z-20 flex items-center justify-center"
+                        title="Drag bar to resize column"
+                      >
+                        <div className="w-[1.5px] h-3.5 bg-gray-600/40 group-hover:bg-sky-400 rounded" />
+                      </div>
+                    </th>
+
+                    <th scope="col" aria-sort={sortCol === 'size' ? sortDir : undefined} className="p-0 relative group">
+                      <button
+                        type="button"
+                        onClick={() => handleSort('size', 'Size')}
+                        className="w-full text-left px-3 py-2.5 font-semibold min-h-9 hover:opacity-80 truncate pr-4"
+                      >
+                        Size {sortCol === 'size' ? (sortDir === 'ascending' ? '↑' : '↓') : ''}
+                      </button>
+                      <div
+                        onMouseDown={(e) => startResize('size', e)}
+                        className="absolute right-0 top-0 bottom-0 w-2.5 cursor-col-resize hover:bg-sky-500/50 active:bg-sky-500 transition-colors z-20 flex items-center justify-center"
+                        title="Drag bar to resize column"
+                      >
+                        <div className="w-[1.5px] h-3.5 bg-gray-600/40 group-hover:bg-sky-400 rounded" />
+                      </div>
+                    </th>
+
+                    <th scope="col" aria-sort={sortCol === 'date' ? sortDir : undefined} className="p-0 relative group">
+                      <button
+                        type="button"
+                        onClick={() => handleSort('date', 'Installed')}
+                        className="w-full text-left px-3 py-2.5 font-semibold min-h-9 hover:opacity-80 truncate pr-4"
+                      >
+                        Installed {sortCol === 'date' ? (sortDir === 'ascending' ? '↑' : '↓') : ''}
+                      </button>
+                      <div
+                        onMouseDown={(e) => startResize('date', e)}
+                        className="absolute right-0 top-0 bottom-0 w-2.5 cursor-col-resize hover:bg-sky-500/50 active:bg-sky-500 transition-colors z-20 flex items-center justify-center"
+                        title="Drag bar to resize column"
+                      >
+                        <div className="w-[1.5px] h-3.5 bg-gray-600/40 group-hover:bg-sky-400 rounded" />
+                      </div>
+                    </th>
+
+                    <th scope="col" className="px-3 py-2.5 font-semibold text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {loadingApps ? (
+                    <tr>
+                      <td colSpan={7} className="px-4 py-10 text-center text-sm" style={{ color: 'var(--text-secondary)' }}>
+                        Enumerating Win32, MSI, UWP/MSIX, and Winget packages...
+                      </td>
+                    </tr>
+                  ) : filteredAndSortedApps.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="px-4 py-10 text-center text-sm" style={{ color: 'var(--text-secondary)' }}>
+                        No applications match your filter.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredAndSortedApps.map((app) => (
+                      <tr
+                        key={app.id}
+                        className="border-b last:border-b-0 hover:opacity-95"
+                        style={{ borderColor: 'var(--border-color)' }}
+                      >
+                        <td className="px-3 py-2.5">
+                          <input
+                            type="checkbox"
+                            aria-label={`Select ${app.displayName}`}
+                            checked={selectedAppIds.has(app.id)}
+                            onChange={(e) => {
+                              setSelectedAppIds((prev) => {
+                                const next = new Set(prev);
+                                if (e.target.checked) next.add(app.id);
+                                else next.delete(app.id);
+                                return next;
+                              });
+                            }}
+                          />
+                        </td>
+                        <td className="px-3 py-2.5 overflow-hidden">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            {app.iconBase64 ? (
+                              <img
+                                src={app.iconBase64}
+                                alt=""
+                                className="w-5 h-5 rounded shrink-0 object-contain"
+                                loading="lazy"
+                              />
+                            ) : (
+                              <div
+                                className="w-5 h-5 rounded flex items-center justify-center shrink-0 text-xs font-semibold"
+                                style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}
+                              >
+                                {app.displayName.charAt(0).toUpperCase()}
+                              </div>
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <div className="font-medium flex items-center gap-1.5 truncate">
+                                <span className="truncate" title={app.displayName}>{app.displayName}</span>
+                                {app.hasInstallMonitorManifest && (
+                                  <span
+                                    className="text-[9px] px-1.5 py-0.5 rounded font-semibold shrink-0"
+                                    style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--accent)' }}
+                                  >
+                                    MONITORED
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-xs truncate" style={{ color: 'var(--text-secondary)' }}>
+                                {app.version || '—'} {app.wingetId ? `• ${app.wingetId}` : ''}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-3 py-2.5 text-xs truncate overflow-hidden" title={app.publisher || undefined}>
+                          {app.publisher || '—'}
+                        </td>
+                        <td className="px-3 py-2.5 truncate overflow-hidden">
+                          {tab === 'windows-apps' ? (
+                            app.isSystemComponent ? (
+                              <span className="text-xs px-2 py-0.5 rounded border inline-block max-w-full truncate border-amber-500/30 text-amber-500 bg-amber-500/10 font-medium">
+                                System App
+                              </span>
+                            ) : (
+                              <span className="text-xs px-2 py-0.5 rounded border inline-block max-w-full truncate border-sky-500/30 text-sky-400 bg-sky-500/10 font-medium">
+                                Store / UWP
+                              </span>
+                            )
+                          ) : (
+                            <span className="text-xs px-2 py-0.5 rounded border inline-block max-w-full truncate" style={{ borderColor: 'var(--border-color)' }}>
+                              {app.framework !== 'Unknown' ? app.framework : app.source}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-3 py-2.5 text-xs tabular-nums truncate overflow-hidden" data-value={app.estimatedSizeBytes}>
+                          {formatBytes(app.estimatedSizeBytes)}
+                        </td>
+                        <td className="px-3 py-2.5 text-xs tabular-nums truncate overflow-hidden">
+                          {formatDate(app.installDate)}
+                        </td>
+                        <td className="px-3 py-2.5 text-right">
+                          <button
+                            type="button"
+                            onClick={() => void openUninstallModal(app)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium min-h-8 border hover:opacity-85"
+                            style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)' }}
+                          >
+                            <Trash2 className="w-3.5 h-3.5 text-rose-500" aria-hidden="true" />
+                            <span>Uninstall</span>
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {tab === 'extensions' && (
+          <BrowserExtensionsView
+            extensions={extensions}
+            loading={loadingExtensions}
+            onRefresh={refreshExtensions}
+            onUninstall={async (ext) => {
+              const ok = await api.removeBrowserExtension(ext);
+              if (ok) {
+                setBanner({ kind: 'info', text: `Successfully uninstalled extension "${ext.name}" from ${ext.browser} (${ext.profileName}).` });
+                await refreshExtensions();
+              } else {
+                setBanner({ kind: 'error', text: `Failed to remove "${ext.name}". Please ensure ${ext.browser} is closed and try again.` });
+              }
+            }}
+            onBatchUninstall={async (exts) => {
+              const removed = await api.batchRemoveBrowserExtensions(exts);
+              setBanner({ kind: 'info', text: `Successfully uninstalled ${removed} of ${exts.length} browser extension(s).` });
+              await refreshExtensions();
+            }}
+          />
+        )}
+
+        {tab === 'monitor' && (
+          <section className="space-y-6 max-w-4xl">
+            <div>
+              <h1 className="text-xl font-semibold">Live Install Monitor</h1>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                Zero-driver ETW + snapshot diffing records every file, registry key, service, and task created by an installer.
+              </p>
+            </div>
+
+            <div className="p-5 rounded-xl border space-y-4" style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}>
+              <div className="space-y-1.5">
+                <label htmlFor="installer-path" className="text-xs font-medium">
+                  Installer Executable (.exe / .msi)
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    id="installer-path"
+                    type="text"
+                    value={installerPath}
+                    onChange={(e) => setInstallerPath(e.target.value)}
+                    placeholder="C:\Users\...\Downloads\setup.exe"
+                    className="flex-1 px-3 py-2 rounded-lg border text-sm font-mono"
+                    style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-canvas)' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const p = await api.pickFile('Installers (*.exe;*.msi)|*.exe;*.msi|All files (*.*)|*.*');
+                      if (p) setInstallerPath(p);
+                    }}
+                    className="px-3 py-2 rounded-lg border text-xs font-medium min-h-9"
+                    style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)' }}
+                  >
+                    Browse...
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="installer-hint" className="text-xs font-medium">
+                  Application Name Hint (optional)
+                </label>
+                <input
+                  id="installer-hint"
+                  type="text"
+                  value={installerHint}
+                  onChange={(e) => setInstallerHint(e.target.value)}
+                  placeholder="Auto-detected from Uninstall key if left blank"
+                  className="w-full px-3 py-2 rounded-lg border text-sm"
+                  style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-canvas)' }}
+                />
+              </div>
+
+              <button
+                type="button"
+                disabled={monitoring || !installerPath.trim()}
+                onClick={() => void handleStartMonitor()}
+                className="px-4 py-2 rounded-lg text-sm font-medium min-h-9 disabled:opacity-50"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
+              >
+                {monitoring ? 'Monitoring Installer (Elevated ETW)...' : 'Launch & Monitor Installer'}
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <h2 className="text-sm font-semibold">Saved Install Manifests ({manifests.length})</h2>
+              {manifests.length === 0 ? (
+                <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  No monitored installs recorded yet.
+                </p>
+              ) : (
+                <ul className="space-y-2">
+                  {manifests.map((m) => (
+                    <li
+                      key={m.manifestId}
+                      className="p-4 rounded-xl border text-sm flex items-center justify-between"
+                      style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}
+                    >
+                      <div>
+                        <div className="font-medium">{m.appName}</div>
+                        <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                          {m.createdFiles.length} files • {m.createdDirectories.length} dirs • {m.createdRegistryKeys.length} registry keys • {formatDate(m.recordedAtUtc)}
+                        </div>
+                      </div>
+                      <span className="font-mono text-xs" style={{ color: 'var(--text-secondary)' }}>
+                        {m.manifestId}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
+        )}
+
+        {tab === 'force' && (
+          <section className="space-y-5 max-w-4xl">
+            <div>
+              <h1 className="text-xl font-semibold">Force Uninstaller & Lock Hunter</h1>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                Identify locking processes with the Windows Restart Manager API or queue kernel-locked files for boot-time deletion.
+              </p>
+            </div>
+
+            <div className="p-5 rounded-xl border space-y-4" style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}>
+              <div className="space-y-1.5">
+                <label htmlFor="force-path" className="text-xs font-medium">
+                  Target Folder or Locked File Path
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    id="force-path"
+                    type="text"
+                    value={forcePath}
+                    onChange={(e) => setForcePath(e.target.value)}
+                    placeholder="C:\Program Files\StubbornApp"
+                    className="flex-1 px-3 py-2 rounded-lg border text-sm font-mono"
+                    style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-canvas)' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const p = await api.pickFolder();
+                      if (p) setForcePath(p);
+                    }}
+                    className="px-3 py-2 rounded-lg border text-xs font-medium min-h-9 inline-flex items-center gap-1.5"
+                    style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)' }}
+                  >
+                    <FolderSearch className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Folder</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={busyAction || !forcePath.trim()}
+                  onClick={() => void handleInspectLocks()}
+                  className="px-3.5 py-2 rounded-lg border text-xs font-medium min-h-9"
+                  style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)' }}
+                >
+                  Inspect Locking Processes
+                </button>
+                <button
+                  type="button"
+                  disabled={busyAction || !forcePath.trim()}
+                  onClick={() => void handleUnlockDelete()}
+                  className="px-3.5 py-2 rounded-lg border text-xs font-medium min-h-9 inline-flex items-center gap-1.5"
+                  style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)' }}
+                >
+                  <Unlock className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Unlock & Delete</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={busyAction || !forcePath.trim()}
+                  onClick={() => void handleForceUninstall()}
+                  className="px-4 py-2 rounded-lg text-xs font-medium min-h-9 bg-rose-600 text-white hover:bg-rose-700"
+                >
+                  Force Uninstall Target
+                </button>
+              </div>
+
+              {forceLocks.length > 0 && (
+                <div className="pt-2 border-t space-y-2" style={{ borderColor: 'var(--border-color)' }}>
+                  <h2 className="text-xs font-semibold">Processes Locking Target ({forceLocks.length})</h2>
+                  <ul className="space-y-1.5 text-xs">
+                    {forceLocks.map((l) => (
+                      <li key={l.processId} className="flex items-center justify-between p-2 rounded border" style={{ borderColor: 'var(--border-color)' }}>
+                        <span>
+                          <strong>{l.processName}</strong> (PID {l.processId}) — {l.appTitle}
+                        </span>
+                        <span className={l.isCriticalSystemProcess ? 'text-rose-500 font-medium' : 'text-emerald-500'}>
+                          {l.isCriticalSystemProcess ? 'Critical OS Process (Protected)' : 'Safe to terminate'}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {tab === 'rollback' && (
+          <section className="space-y-4 max-w-4xl">
+            <div>
+              <h1 className="text-xl font-semibold">Quarantine & Rollback History</h1>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                Every deleted file and registry key is backed up prior to removal for one-click recovery.
+              </p>
+            </div>
+
+            {transactions.length === 0 ? (
+              <div className="p-8 rounded-xl border text-center text-sm" style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-secondary)' }}>
+                No quarantine transactions recorded yet.
+              </div>
+            ) : (
+              <ul className="space-y-3">
+                {transactions.map((tx) => (
+                  <li
+                    key={tx.transactionId}
+                    className="p-4 rounded-xl border flex flex-wrap items-center justify-between gap-3"
+                    style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}
+                  >
+                    <div>
+                      <div className="font-medium text-sm">{tx.appName}</div>
+                      <div className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                        {tx.entries.length} item(s) • Status: <strong>{tx.status}</strong> • {formatDate(tx.createdAtUtc)}
+                      </div>
+                      <div className="font-mono text-[11px] mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                        {tx.transactionId}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {tx.status !== 'Restored' && (
+                        <button
+                          type="button"
+                          disabled={busyAction}
+                          onClick={() => void handleRestoreTx(tx.transactionId)}
+                          className="px-3 py-1.5 rounded-lg text-xs font-medium min-h-8"
+                          style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
+                        >
+                          Undo / Restore
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={busyAction}
+                        onClick={async () => {
+                          await api.purgeTransaction(tx.transactionId);
+                          await refreshSecondaryData();
+                        }}
+                        className="px-3 py-1.5 rounded-lg border text-xs font-medium min-h-8"
+                        style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)' }}
+                      >
+                        Purge
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+
+        {tab === 'settings' && (
+          <section className="space-y-5 max-w-2xl">
+            <div>
+              <h1 className="text-xl font-semibold">Settings</h1>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                ZeroTrace runs with standard privileges and elevates only when you approve an uninstall or cleanup.
+              </p>
+            </div>
+
+            <div className="p-5 rounded-xl border space-y-4" style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}>
+              <div>
+                <h2 className="text-sm font-semibold mb-2">Appearance</h2>
+                <div className="flex gap-2">
+                  {(['system', 'light', 'dark'] as const).map((choice) => {
+                    const active = theme === choice;
+                    return (
+                      <button
+                        key={choice}
+                        type="button"
+                        onClick={() => applyTheme(choice)}
+                        aria-pressed={active}
+                        className="px-3.5 py-2 rounded-lg border text-xs font-medium capitalize min-h-9"
+                        style={{
+                          borderColor: active ? 'var(--accent)' : 'var(--border-color)',
+                          backgroundColor: active ? 'var(--accent)' : 'var(--bg-subtle)',
+                          color: active ? 'var(--accent-text)' : 'var(--text-primary)'
+                        }}
+                      >
+                        {choice === 'system' ? 'System Default' : choice}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="pt-3 border-t space-y-3 text-sm" style={{ borderColor: 'var(--border-color)' }}>
+                {(
+                  [
+                    ['createRestorePointByDefault', 'Create a Windows System Restore Point before uninstalling'],
+                    ['silentBatchByDefault', 'Use silent/unattended flags during batch uninstall'],
+                    ['terminateLockingProcesses', 'Offer/terminate non-critical locking processes via Restart Manager'],
+                    ['showSystemComponents', 'Show hidden Windows system components in Applications list']
+                  ] as const
+                ).map(([key, label]) => (
+                  <label key={key} className="flex items-center justify-between gap-4 cursor-pointer">
+                    <span>{label}</span>
+                    <input
+                      type="checkbox"
+                      checked={settings[key]}
+                      onChange={(e) => {
+                        const updated = { ...settings, [key]: e.target.checked };
+                        setSettings(updated);
+                        void api.saveSettings(updated);
+                      }}
+                    />
+                  </label>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+      </main>
+
+      {selectedAppIds.size > 0 && isAppTab && (
+        <div
+          className="fixed bottom-4 left-64 right-6 px-5 py-3 rounded-xl border shadow-xl flex items-center justify-between"
+          style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}
+        >
+          <span className="text-sm font-medium">
+            {selectedAppIds.size} application(s) selected for batch uninstall
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSelectedAppIds(new Set())}
+              className="px-3 py-1.5 rounded-lg border text-xs font-medium min-h-8"
+              style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)' }}
+            >
+              Clear
+            </button>
+            <button
+              type="button"
+              disabled={busyAction}
+              onClick={() => void handleBatchUninstall()}
+              className="px-4 py-1.5 rounded-lg text-xs font-medium min-h-8 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-50"
+            >
+              {busyAction ? 'Processing Batch...' : `Uninstall Selected (${selectedAppIds.size})`}
+            </button>
+          </div>
+        </div>
+      )}
+
+      <UninstallDialog
+        open={dialogOpen}
+        app={dialogApp}
+        leftovers={leftovers}
+        scanning={scanningLeftovers}
+        cleaning={cleaningLeftovers}
+        createRestorePoint={settings.createRestorePointByDefault}
+        onToggleRestorePoint={(v) => setSettings((s) => ({ ...s, createRestorePointByDefault: v }))}
+        onClose={() => setDialogOpen(false)}
+        onConfirmUninstallAndClean={handleConfirmSingleUninstall}
+      />
+
+      <ResidualPromptModal
+        open={residualPrompt.open}
+        app={residualPrompt.app}
+        items={residualPrompt.items}
+        totalBytes={residualPrompt.totalBytes}
+        cleaning={cleaningLeftovers}
+        onCancelKeep={() => {
+          setResidualPrompt({ open: false, app: null, items: [], totalBytes: 0 });
+          void refreshApps();
+        }}
+        onConfirmClean={handleConfirmResidualClean}
+      />
+
+      <ResidualCleanedModal
+        open={residualModal.open}
+        appName={residualModal.appName}
+        appIcon={residualModal.appIcon}
+        totalBytes={residualModal.totalBytes}
+        items={residualModal.items}
+        transactionId={residualModal.transactionId}
+        onClose={() => setResidualModal((prev) => ({ ...prev, open: false }))}
+        onGoToHistory={() => setTab('rollback')}
+      />
+    </div>
+  );
+}

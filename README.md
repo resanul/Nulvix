@@ -1,0 +1,182 @@
+<div align="center">
+
+<img src="docs/images/logo.png" alt="ZeroTrace Logo" width="128" height="128" />
+
+# ZeroTrace
+
+**The Next-Gen, Zero-Bloat, Ultra-Fast Windows Uninstaller & System Cleaner**
+
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?logo=windows&logoColor=white)](#)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](#)
+[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](#)
+[![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)](#)
+[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)](#)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](#)
+
+*Zero telemetry. Zero advertisements. Zero hidden upsells. Pure performance.*
+
+</div>
+
+---
+
+## 📌 Overview
+
+**ZeroTrace** is a modern, high-performance uninstaller engineered for Windows power users and professionals. Standard Windows uninstallation routines frequently leave behind gigabytes of leftover files, registry hives, scheduled tasks, and orphaned services. 
+
+Unlike bloated commercial uninstallers that spam upgrade promotions or hog system resources with unnecessary background processes, **ZeroTrace** provides surgical, deep-clean removal with instant undo/quarantine rollback capabilities, a real-time installation monitor, and full browser extension management.
+
+---
+
+## 📸 Screenshots
+
+### 1. Applications & Windows Store Apps Dashboard
+*Clean dark interface with auto-fitting/resizable columns, instant search, and real-time category filtering.*
+![ZeroTrace Dashboard](docs/images/dashboard.png)
+
+---
+
+### 2. Surgical Residual Scanner & One-Click Cleanup
+*Deep scanning across AppData, ProgramData, and Registry with movable dialog and select-all control.*
+![Residual Clean Modal](docs/images/uninstall-modal.jpg)
+
+---
+
+### 3. Integrated Browser Extensions Manager
+*Inspect and batch-uninstall extensions across Google Chrome, Microsoft Edge, Brave, and Mozilla Firefox.*
+![Browser Extensions](docs/images/browser-extensions.png)
+
+---
+
+## 🚀 Key Features
+
+### 🖥️ 1. Separate Programs & Windows Apps Management
+- **Win32 & Desktop Programs:** Enumerate 32-bit and 64-bit software from Windows Installer (MSI), Registry ARP keys, and Winget.
+- **Windows Store / UWP / MSIX:** Dedicated section for modern UWP and MSIX applications with explicit tags distinguishing Store apps from critical system components.
+- **Auto-Fit & Resizable Columns:** Custom column sizing tailored to any display resolution.
+
+### 🧹 2. Deep Residual Scanner & Heuristic Engine
+- **Filesystem Traversal:** Scans `AppData\Local`, `AppData\Roaming`, `AppData\LocalLow`, `ProgramData`, `Common Files`, and temporary directories for leftover application traces.
+- **Registry Sweep:** Detects orphaned keys in `HKLM` and `HKCU` (`Software`, `CurrentVersion\Uninstall`, `App Paths`, `Run` keys).
+- **Shortcut & Start Menu Cleaner:** Resolves and purges broken `.lnk` shortcuts on the Desktop and Start Menu.
+- **Safety Categorization:** Residual items are graded into *Safe (0)*, *Review (1)*, and *Protected (2)* to prevent accidental deletion of critical dependencies.
+- **Movable & Non-intrusive Modals:** Dialogs can be dragged and repositioned smoothly across multi-monitor setups.
+
+### 🧩 3. Multi-Browser Extensions Manager
+- Complete support for Chromium and Gecko-based browsers:
+  - **Google Chrome**
+  - **Microsoft Edge**
+  - **Brave Browser**
+  - **Mozilla Firefox**
+- Scans all user profiles (`Default`, `Profile 1`, etc.).
+- Computes on-disk extension footprints, resolves localized manifests (`_locales`), and extracts icons.
+- Single and batch extension uninstallation with safe quarantine backups.
+
+### 🛡️ 4. Quarantine & 1-Click Rollback (Zero-Risk Guarantee)
+- Every file, folder, and registry entry removed during uninstallation is safely archived into a compressed quarantine store.
+- If anything ever breaks, restore it with a single click from the **Quarantine & Undo** manager.
+- Integrates with native Windows System Restore Point creation prior to uninstallation.
+
+### ⚡ 5. Real-Time Installation Monitor (ETW)
+- Leverages kernel-level **Event Tracing for Windows (ETW)** to log all file creations, registry modifications, and service registrations during fresh software setups.
+- Enables 100% complete, bit-for-bit uninstallation by replaying the exact changes captured during installation.
+
+### 🔓 6. Force & Process Unlocker
+- Powered by the Windows **Restart Manager API** (`rstrtmgr.dll`).
+- Identifies and terminates stubborn locking handles, background processes, and loaded DLLs holding locks on files targeted for deletion.
+
+---
+
+## 🏗️ Architecture & Technology Stack
+
+ZeroTrace is engineered with a modular, decoupling pattern combining the raw power of native Windows C# APIs with the flexibility of a modern web interface:
+
+```
+┌────────────────────────────────────────────────────────┐
+│               ZeroTrace.UI (React 18 + TS)             │
+│        Vite • Tailwind CSS • Lucide Icons • Web        │
+└───────────────────────────▲────────────────────────────┘
+                            │  JSON IPC (window.chrome.webview)
+┌───────────────────────────▼────────────────────────────┐
+│              ZeroTrace.App (WinForms Host)             │
+│       Microsoft Edge WebView2 Embedded Web Runtime     │
+├────────────────────────────────────────────────────────┤
+│                     ZeroTrace.Core                     │
+│  • DiscoveryService (ARP Registry, MSI, UWP, Winget)   │
+│  • ResidualScanner (FileSystem + Registry Heuristics)  │
+│  • BrowserExtensionService (Chrome, Edge, Brave, FF)   │
+│  • QuarantineManager (Safe Backup & Rollback Engine)   │
+│  • InstallMonitor (Event Tracing for Windows - ETW)    │
+│  • ProcessUnlocker (Windows Restart Manager)           │
+├────────────────────────────────────────────────────────┤
+│                 ZeroTrace.ElevatedHelper               │
+│        Out-of-Process UAC Elevation Worker & Service   │
+└────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 🛠️ Build & Installation Guide
+
+### Prerequisites
+1. **Windows 10 / 11 (64-bit)**
+2. **[.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)** or later
+3. **[Node.js 18+](https://nodejs.org/)** and **npm**
+4. **WebView2 Runtime** (installed by default on modern Windows 10/11)
+
+### Step 1: Clone Repository
+```bash
+git clone https://github.com/resanul/ZeroTrace.git
+cd ZeroTrace
+```
+
+### Step 2: Build the Frontend (UI)
+```bash
+cd src/ZeroTrace.UI
+npm install
+npm run build
+cd ../..
+```
+
+### Step 3: Run Unit Tests
+```bash
+dotnet test
+```
+
+### Step 4: Build and Run Application
+```bash
+dotnet build
+dotnet run --project src/ZeroTrace.App
+```
+
+### Step 5: Publish Standalone Executable (Optional)
+```bash
+dotnet publish src/ZeroTrace.App/ZeroTrace.App.csproj -c Release -r win-x64 --self-contained false -o publish/
+```
+
+---
+
+## 🧪 Unit Testing
+
+ZeroTrace includes an automated test suite verifying:
+- ARP Registry parsing & duplicate deduplication
+- UWP Package enumeration & system app boundary safety
+- Heuristic residual scoring & protected path filtering
+- Browser extension manifest parsing & localized metadata extraction
+- Quarantine backup integrity & restoration paths
+
+Run the tests anytime using:
+```bash
+dotnet test --logger "console;verbosity=detailed"
+```
+
+---
+
+## 📜 License
+
+This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
+
+---
+
+<div align="center">
+<sub>Crafted with ❤️ for a cleaner, faster Windows experience.</sub>
+</div>
