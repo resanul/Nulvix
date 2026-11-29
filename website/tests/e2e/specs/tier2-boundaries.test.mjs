@@ -681,8 +681,51 @@ describe('Tier 2 — Boundary & Corner Cases (37 Tests across F1–F7)', () => {
         await page.goto(`${session.baseUrl}/`, { waitUntil: 'networkidle' });
         const failures = await page.evaluate(() => {
           function parseRgba(str) {
-            const m = String(str || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)/i);
-            return m ? { r: +m[1], g: +m[2], b: +m[3], a: m[4] !== undefined ? +m[4] : 1 } : null;
+            if (!str) return null;
+            const m = String(str).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)/i);
+            if (m) return { r: +m[1], g: +m[2], b: +m[3], a: m[4] !== undefined ? +m[4] : 1 };
+            const oklch = String(str).match(/oklch\(\s*([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)(?:\s*\/\s*([0-9.]+))?\s*\)/i);
+            if (oklch) {
+              const l = parseFloat(oklch[1]);
+              const c = parseFloat(oklch[2]);
+              const h = parseFloat(oklch[3]);
+              const a = oklch[4] !== undefined ? parseFloat(oklch[4]) : 1;
+              const hr = (h * Math.PI) / 180;
+              const a_ = c * Math.cos(hr);
+              const b_ = c * Math.sin(hr);
+              const l_ = l + 0.3963377774 * a_ + 0.2158037573 * b_;
+              const m_ = l - 0.1055613458 * a_ - 0.0638541728 * b_;
+              const s_ = l - 0.0894841775 * a_ - 1.2914855480 * b_;
+              const l3 = l_ * l_ * l_;
+              const m3 = m_ * m_ * m_;
+              const s3 = s_ * s_ * s_;
+              const rLin = +4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3;
+              const gLin = -1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3;
+              const bLin = -0.0041960863 * l3 - 0.7034186147 * m3 + 1.7076147010 * s3;
+              const toGamma = (x) => {
+                const clamped = Math.max(0, Math.min(1, x));
+                return clamped <= 0.0031308 ? 12.92 * clamped : 1.055 * Math.pow(clamped, 1 / 2.4) - 0.055;
+              };
+              return {
+                r: Math.round(toGamma(rLin) * 255),
+                g: Math.round(toGamma(gLin) * 255),
+                b: Math.round(toGamma(bLin) * 255),
+                a,
+              };
+            }
+            try {
+              const canvas = document.createElement('canvas');
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = str;
+              const normalized = ctx.fillStyle;
+              const hexMatch = String(normalized).match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+              if (hexMatch) {
+                return { r: parseInt(hexMatch[1], 16), g: parseInt(hexMatch[2], 16), b: parseInt(hexMatch[3], 16), a: 1 };
+              }
+              const rm = String(normalized).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)/i);
+              if (rm) return { r: +rm[1], g: +rm[2], b: +rm[3], a: rm[4] !== undefined ? +rm[4] : 1 };
+            } catch {}
+            return null;
           }
           function lum({ r, g, b }) {
             const c = [r, g, b].map((v) => {

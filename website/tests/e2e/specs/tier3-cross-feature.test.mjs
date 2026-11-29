@@ -193,6 +193,14 @@ describe('Tier 3 — Cross-Feature Pairwise Combinations (10 Tests)', () => {
         const tabs = page.locator('[role="tablist"]').first().locator('[role="tab"]');
         for (let i = 0; i < 7; i += 1) {
           await tabs.nth(i).click();
+          await page.evaluate(() => {
+            const img = document.querySelector('[role="tabpanel"] img');
+            if (!img || img.complete) return true;
+            return new Promise((res) => {
+              img.onload = () => res(true);
+              img.onerror = () => res(false);
+            });
+          });
           const state = await page.evaluate(() => {
             const img = document.querySelector('[role="tabpanel"] img');
             return {

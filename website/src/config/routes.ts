@@ -28,7 +28,7 @@ export const ROUTES: readonly RouteMeta[] = [
     path: '/',
     title: 'ZeroTrace — Best Free, Open-Source Windows Uninstaller (v1.0.0)',
     description:
-      'Free, open-source, clean Windows 10 & 11 x64 uninstaller without bloat. Portable ZIP with Win32 & UWP separation, browser extension manager, ETW install monitor, and 1-click rollback.',
+      'Free, open-source Windows 10 & 11 uninstaller without bloat. Portable ZIP with browser extension manager, ETW install monitor, and 1-click rollback.',
     keywords: [
       'best windows uninstaller',
       'free windows uninstaller',
@@ -47,9 +47,9 @@ export const ROUTES: readonly RouteMeta[] = [
   {
     id: 'revo-alternative',
     path: '/revo-uninstaller-alternative',
-    title: 'Best Free Revo Uninstaller Alternative (Open-Source, No Upsells) — ZeroTrace',
+    title: 'Free Open-Source Revo Uninstaller Alternative (No Upsells) — ZeroTrace',
     description:
-      'Looking for a free, open-source Revo Uninstaller alternative? ZeroTrace delivers portable Windows x64 uninstallation, browser extension removal, live ETW install monitoring, and 1-click rollback with zero ads.',
+      'Free, open-source Revo Uninstaller alternative. Portable Windows x64 software removal, browser extension manager, live ETW install monitor, and 1-click rollback.',
     keywords: [
       'revo uninstaller alternative',
       'free windows uninstaller',
@@ -71,7 +71,7 @@ export const ROUTES: readonly RouteMeta[] = [
     path: '/iobit-uninstaller-alternative',
     title: 'Clean IObit Uninstaller Alternative Without Ads or Bloat — ZeroTrace',
     description:
-      'Switch to a clean IObit Uninstaller alternative without popups, bundleware, or background services. ZeroTrace is a free MIT-licensed portable Windows uninstaller with ETW monitoring and Quarantine rollback.',
+      'Switch to a clean IObit Uninstaller alternative without ads, popups, or background services. MIT-licensed portable Windows uninstaller with 1-click rollback.',
     keywords: [
       'iobit uninstaller alternative',
       'clean uninstaller without bloat',
@@ -91,9 +91,9 @@ export const ROUTES: readonly RouteMeta[] = [
   {
     id: 'uninstall-guide',
     path: '/how-to-completely-uninstall-programs-windows',
-    title: 'How to Completely Uninstall Programs on Windows 10 & 11 (No Leftovers) — ZeroTrace',
+    title: 'How to Completely Uninstall Programs on Windows (No Leftovers) — ZeroTrace',
     description:
-      'Step-by-step guide to completely uninstall programs on Windows 10 and 11, scan AppData/ProgramData/Registry leftovers safely with 3-tier SafetyGuard, unlock locked files, and keep 1-click rollback.',
+      'Step-by-step guide to completely uninstall programs on Windows 10 & 11, clean AppData & Registry leftovers safely, unlock locked files, and keep 1-click rollback.',
     keywords: [
       'how to completely uninstall programs windows',
       'remove leftover files and registry keys windows',
@@ -115,9 +115,9 @@ export const ROUTES: readonly RouteMeta[] = [
   {
     id: 'extensions-guide',
     path: '/how-to-remove-browser-extensions-windows',
-    title: 'How to Remove Browser Extensions on Windows (Chrome, Edge, Brave, Firefox) — ZeroTrace',
+    title: 'How to Remove Browser Extensions on Windows (Chrome, Edge) — ZeroTrace',
     description:
-      'Learn how to audit disk footprint and completely remove stubborn browser extensions across Chrome, Edge, Brave, and Firefox profiles on Windows using ZeroTrace with quarantine backup.',
+      'Learn how to completely remove stubborn browser extensions across Chrome, Edge, Brave, and Firefox profiles on Windows using ZeroTrace with quarantine backup.',
     keywords: [
       'how to remove browser extensions windows',
       'remove chrome edge brave firefox extensions',

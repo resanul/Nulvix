@@ -7,12 +7,30 @@
 
 @layer base {
   :root {
+    --color-bg-oled: #060910;
     --color-bg-base: #090D16;
     --color-surface-card: #111726;
     --color-surface-hover: #172033;
     --color-border: rgba(255, 255, 255, 0.08);
     --color-accent-cyan: #06B6D4;
     --color-accent-emerald: #10B981;
+    color-scheme: dark;
+  }
+
+  html {
+    background-color: #060910;
+    color: #F1F5F9;
+  }
+
+  body {
+    background-color: #090D16;
+    color: #F1F5F9;
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid #22D3EE;
+    outline-offset: 2px;
   }
 }
 
@@ -22,7 +40,7 @@
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #090D16;
+  background: #060910;
 }
 ::-webkit-scrollbar-thumb {
   background: #1E293B;
@@ -32,30 +50,43 @@
   background: #334155;
 }
 
-/* Glowing background grid */
+/* Dark cyber OLED utilities */
 .cyber-grid {
   background-size: 40px 40px;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-image:
+    linear-gradient(to right, rgba(6, 182, 212, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(6, 182, 212, 0.045) 1px, transparent 1px);
 }
 
 .glow-cyan {
-  box-shadow: 0 0 50px -10px rgba(6, 182, 212, 0.25);
+  box-shadow: 0 0 48px -12px rgba(6, 182, 212, 0.32);
 }
 
 .glow-emerald {
-  box-shadow: 0 0 50px -10px rgba(16, 185, 129, 0.25);
+  box-shadow: 0 0 48px -12px rgba(16, 185, 129, 0.32);
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, #FFFFFF 0%, #E2E8F0 50%, #94A3B8 100%);
+  background: linear-gradient(135deg, #FFFFFF 0%, #E2E8F0 55%, #CBD5E1 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .text-gradient-cyan {
-  background: linear-gradient(135deg, #38BDF8 0%, #06B6D4 50%, #10B981 100%);
+  background: linear-gradient(135deg, #67E8F9 0%, #22D3EE 45%, #34D399 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
