@@ -7,6 +7,7 @@
 **The Next-Gen, Zero-Bloat, Ultra-Fast Windows Uninstaller & System Cleaner**
 
 [![Release](https://img.shields.io/badge/Download-ZeroTrace%20Portable%20EXE-00c853?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/resanul/ZeroTrace/releases/latest)
+[![Vercel](https://img.shields.io/badge/Deploy%20Website-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fresanul%2FZeroTrace)
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?logo=windows&logoColor=white)](#)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](#)

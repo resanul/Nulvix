@@ -3,6 +3,7 @@ bin/
 obj/
 publish/
 src/ZeroTrace.UI/dist/
+website/dist/
 
 # Visual Studio / IDE
 .vs/
