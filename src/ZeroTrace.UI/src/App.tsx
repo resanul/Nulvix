@@ -13,7 +13,7 @@ import {
   Trash2,
   Unlock
 } from 'lucide-react';
-import { api, hasNativeHost } from './bridge';
+import { api, hasNativeHost, mockApps } from './bridge';
 import { UninstallDialog } from './UninstallDialog';
 import { ResidualCleanedModal } from './ResidualCleanedModal';
 import { ResidualPromptModal } from './ResidualPromptModal';
@@ -72,8 +72,8 @@ export default function App() {
     const validTabs: NavTab[] = ['programs', 'windows-apps', 'extensions', 'monitor', 'force', 'rollback', 'settings'];
     return validTabs.includes(param) ? param : 'programs';
   });
-  const [apps, setApps] = useState<InstalledApp[]>([]);
-  const [loadingApps, setLoadingApps] = useState(true);
+  const [apps, setApps] = useState<InstalledApp[]>(() => (!hasNativeHost() ? mockApps : []));
+  const [loadingApps, setLoadingApps] = useState(!hasNativeHost() ? false : true);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<QuickFilter>('all');
   const [sortCol, setSortCol] = useState<SortColumn>('name');
@@ -138,10 +138,61 @@ export default function App() {
     }
   });
 
+  const isUninstallModal = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('modal') === 'uninstall';
+
   // Uninstall / leftover dialog state
-  const [dialogApp, setDialogApp] = useState<InstalledApp | null>(null);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [leftovers, setLeftovers] = useState<LeftoverItem[]>([]);
+  const [dialogApp, setDialogApp] = useState<InstalledApp | null>(() => (isUninstallModal ? mockApps[2] : null));
+  const [dialogOpen, setDialogOpen] = useState<boolean>(() => isUninstallModal);
+  const [leftovers, setLeftovers] = useState<LeftoverItem[]>(() =>
+    isUninstallModal
+      ? [
+          {
+            id: 'l1',
+            kind: 'Directory',
+            targetPath: 'C:\\Program Files\\Blender Foundation\\Blender 4.1',
+            sizeBytes: 12400000,
+            confidenceScore: 95,
+            risk: 'Safe',
+            reason: 'Remaining installation directory.',
+            fromInstallMonitor: true,
+            isSelectedByDefault: true
+          },
+          {
+            id: 'l2',
+            kind: 'RegistryKey',
+            targetPath: 'HKLM\\SOFTWARE\\Blender Foundation',
+            sizeBytes: 0,
+            confidenceScore: 90,
+            risk: 'Safe',
+            reason: 'Orphaned uninstall registry key.',
+            fromInstallMonitor: true,
+            isSelectedByDefault: true
+          },
+          {
+            id: 'l3',
+            kind: 'Shortcut',
+            targetPath: 'C:\\Users\\User\\Desktop\\Blender.lnk',
+            sizeBytes: 1540,
+            confidenceScore: 98,
+            risk: 'Safe',
+            reason: 'Shortcut points to target executable.',
+            fromInstallMonitor: false,
+            isSelectedByDefault: true
+          },
+          {
+            id: 'l4',
+            kind: 'Directory',
+            targetPath: 'C:\\Users\\User\\AppData\\Roaming\\Blender Foundation',
+            sizeBytes: 4200000,
+            confidenceScore: 50,
+            risk: 'Review',
+            reason: 'Shared publisher configuration folder.',
+            fromInstallMonitor: false,
+            isSelectedByDefault: false
+          }
+        ]
+      : []
+  );
   const [scanningLeftovers, setScanningLeftovers] = useState(false);
   const [cleaningLeftovers, setCleaningLeftovers] = useState(false);
 
@@ -231,6 +282,23 @@ export default function App() {
     void refreshApps();
     void refreshSecondaryData();
     void refreshExtensions();
+
+    const params = new URLSearchParams(window.location.search);
+    const modalParam = params.get('modal');
+    if (modalParam === 'uninstall') {
+      setTimeout(async () => {
+        try {
+          const loadedApps = await api.getApps(false);
+          const target = loadedApps[0];
+          if (target) {
+            setDialogApp(target);
+            setDialogOpen(true);
+            const items = await api.scanLeftovers(target, loadedApps);
+            setLeftovers(items ?? []);
+          }
+        } catch { }
+      }, 100);
+    }
   }, [refreshApps, refreshSecondaryData, refreshExtensions]);
 
   const isAppTab = tab === 'programs' || tab === 'windows-apps';

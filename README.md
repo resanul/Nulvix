@@ -27,17 +27,47 @@ Unlike bloated commercial uninstallers that spam upgrade promotions or hog syste
 
 ---
 
-## 📸 Screenshots
+## 📸 Live Application Screenshots
 
-### 1. Applications & Windows Store Apps Dashboard
-*Clean dark interface with auto-fitting/resizable columns, instant search, and real-time category filtering.*
-![ZeroTrace Dashboard](docs/images/dashboard.png)
+### 1. Installed Desktop Programs (Win32 & MSI)
+*Clean dark interface with auto-fitting and resizable columns, instant search, and real-time category filtering.*
+![Desktop Programs](docs/images/01-programs.png)
 
 ---
 
-### 2. Surgical Residual Scanner & One-Click Cleanup
-*Deep scanning across AppData, ProgramData, and Registry with movable dialog and select-all control.*
-![Residual Clean Modal](docs/images/uninstall-modal.jpg)
+### 2. Windows Apps (Microsoft Store, UWP & MSIX)
+*Dedicated view for modern UWP and MSIX apps with clear Store/UWP tags and system protection boundaries.*
+![Windows Apps](docs/images/02-windows-apps.png)
+
+---
+
+### 3. Integrated Browser Extensions Manager
+*Inspect and batch-uninstall extensions across Google Chrome, Microsoft Edge, Brave, and Mozilla Firefox with size calculation.*
+![Browser Extensions](docs/images/03-browser-extensions.png)
+
+---
+
+### 4. Surgical Residual Scanner & One-Click Cleanup
+*Deep scanning across AppData, ProgramData, and Registry with movable dialog, category filtering, and select-all control.*
+![Residual Clean Modal](docs/images/04-residual-cleanup-modal.png)
+
+---
+
+### 5. Live Installation Monitor (ETW)
+*Zero-driver kernel tracing logging every created file, folder, registry entry, and scheduled task during installation.*
+![Install Monitor](docs/images/05-install-monitor.png)
+
+---
+
+### 6. Quarantine & 1-Click Rollback History
+*Compressed backup repository ensuring 100% reversible removals with native System Restore Point integration.*
+![Quarantine & Undo](docs/images/06-quarantine-undo.png)
+
+---
+
+### 7. Force & Process Unlocker
+*Powered by Windows Restart Manager API to detect and release stubborn locking file handles and DLLs.*
+![Force Unlocker](docs/images/07-force-unlocker.png)
 
 ---
 

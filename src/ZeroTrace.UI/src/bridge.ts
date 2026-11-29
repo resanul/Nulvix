@@ -82,21 +82,133 @@ async function invokeHost<T>(method: string, params?: unknown): Promise<T> {
   return mockPreviewHandler<T>(method, params);
 }
 
-const mockApps: InstalledApp[] = [
+export const mockApps: InstalledApp[] = [
   {
-    id: 'Win32Registry64:DemoStudio',
-    displayName: 'Demo Studio Pro',
-    publisher: 'Acme Software',
-    version: '4.2.1',
+    id: 'Win32Registry64:VSCode',
+    displayName: 'Visual Studio Code',
+    publisher: 'Microsoft Corporation',
+    version: '1.89.1',
     source: 'Win32Registry64',
     framework: 'InnoSetup',
-    installLocation: 'C:\\Program Files\\Acme Software\\Demo Studio',
-    estimatedSizeBytes: 845_000_000,
-    installDate: new Date(Date.now() - 4 * 86400_000).toISOString(),
+    installLocation: 'C:\\Users\\User\\AppData\\Local\\Programs\\Microsoft VS Code',
+    estimatedSizeBytes: 412_000_000,
+    installDate: new Date(Date.now() - 14 * 86400_000).toISOString(),
     lastUsedDate: new Date(Date.now() - 1 * 86400_000).toISOString(),
     isSystemComponent: false,
     isWindowsStoreApp: false,
     hasInstallMonitorManifest: true,
+    supportsSilentUninstall: true
+  },
+  {
+    id: 'Win32Registry64:Git',
+    displayName: 'Git',
+    publisher: 'The Git Development Community',
+    version: '2.44.0',
+    source: 'Win32Registry64',
+    framework: 'InnoSetup',
+    installLocation: 'C:\\Program Files\\Git',
+    estimatedSizeBytes: 325_000_000,
+    installDate: new Date(Date.now() - 30 * 86400_000).toISOString(),
+    lastUsedDate: new Date(Date.now() - 1 * 86400_000).toISOString(),
+    isSystemComponent: false,
+    isWindowsStoreApp: false,
+    hasInstallMonitorManifest: false,
+    supportsSilentUninstall: true
+  },
+  {
+    id: 'Win32Registry64:Blender',
+    displayName: 'Blender 4.1',
+    publisher: 'Blender Foundation',
+    version: '4.1.1',
+    source: 'MsiProduct',
+    framework: 'Msi',
+    installLocation: 'C:\\Program Files\\Blender Foundation\\Blender 4.1',
+    estimatedSizeBytes: 1_280_000_000,
+    installDate: new Date(Date.now() - 5 * 86400_000).toISOString(),
+    lastUsedDate: new Date(Date.now() - 2 * 86400_000).toISOString(),
+    isSystemComponent: false,
+    isWindowsStoreApp: false,
+    hasInstallMonitorManifest: true,
+    supportsSilentUninstall: true
+  },
+  {
+    id: 'Win32Registry64:OBSStudio',
+    displayName: 'OBS Studio',
+    publisher: 'OBS Project',
+    version: '30.1.2',
+    source: 'Win32Registry64',
+    framework: 'Nsis',
+    installLocation: 'C:\\Program Files\\obs-studio',
+    estimatedSizeBytes: 490_000_000,
+    installDate: new Date(Date.now() - 45 * 86400_000).toISOString(),
+    lastUsedDate: new Date(Date.now() - 3 * 86400_000).toISOString(),
+    isSystemComponent: false,
+    isWindowsStoreApp: false,
+    hasInstallMonitorManifest: false,
+    supportsSilentUninstall: true
+  },
+  {
+    id: 'Win32Registry64:Discord',
+    displayName: 'Discord',
+    publisher: 'Discord Inc.',
+    version: '1.0.9142',
+    source: 'Win32Registry32',
+    framework: 'InnoSetup',
+    installLocation: 'C:\\Users\\User\\AppData\\Local\\Discord',
+    estimatedSizeBytes: 280_000_000,
+    installDate: new Date(Date.now() - 60 * 86400_000).toISOString(),
+    lastUsedDate: new Date(Date.now() - 1 * 86400_000).toISOString(),
+    isSystemComponent: false,
+    isWindowsStoreApp: false,
+    hasInstallMonitorManifest: false,
+    supportsSilentUninstall: true
+  },
+  {
+    id: 'Win32Registry64:VLC',
+    displayName: 'VLC media player',
+    publisher: 'VideoLAN',
+    version: '3.0.20',
+    source: 'Win32Registry64',
+    framework: 'Nsis',
+    installLocation: 'C:\\Program Files\\VideoLAN\\VLC',
+    estimatedSizeBytes: 168_000_000,
+    installDate: new Date(Date.now() - 120 * 86400_000).toISOString(),
+    lastUsedDate: new Date(Date.now() - 7 * 86400_000).toISOString(),
+    isSystemComponent: false,
+    isWindowsStoreApp: false,
+    hasInstallMonitorManifest: false,
+    supportsSilentUninstall: true
+  },
+  {
+    id: 'Appx:Microsoft.PowerToys',
+    displayName: 'Microsoft PowerToys',
+    publisher: 'Microsoft Corporation',
+    version: '0.81.0',
+    source: 'AppxUwp',
+    framework: 'Appx',
+    installLocation: 'C:\\Program Files\\PowerToys',
+    estimatedSizeBytes: 210_000_000,
+    installDate: new Date(Date.now() - 20 * 86400_000).toISOString(),
+    lastUsedDate: new Date(Date.now() - 1 * 86400_000).toISOString(),
+    isSystemComponent: false,
+    isWindowsStoreApp: true,
+    hasInstallMonitorManifest: false,
+    supportsSilentUninstall: true
+  },
+  {
+    id: 'Appx:Microsoft.WindowsTerminal',
+    displayName: 'Windows Terminal',
+    publisher: 'Microsoft Corporation',
+    version: '1.19.10573.0',
+    source: 'AppxUwp',
+    framework: 'Appx',
+    installLocation: 'C:\\Program Files\\WindowsApps\\Microsoft.WindowsTerminal',
+    estimatedSizeBytes: 85_000_000,
+    installDate: new Date(Date.now() - 50 * 86400_000).toISOString(),
+    lastUsedDate: new Date(Date.now() - 1 * 86400_000).toISOString(),
+    isSystemComponent: false,
+    isWindowsStoreApp: true,
+    hasInstallMonitorManifest: false,
     supportsSilentUninstall: true
   },
   {
@@ -110,6 +222,22 @@ const mockApps: InstalledApp[] = [
     estimatedSizeBytes: 62_400_000,
     installDate: new Date(Date.now() - 90 * 86400_000).toISOString(),
     lastUsedDate: new Date(Date.now() - 2 * 86400_000).toISOString(),
+    isSystemComponent: false,
+    isWindowsStoreApp: true,
+    hasInstallMonitorManifest: false,
+    supportsSilentUninstall: true
+  },
+  {
+    id: 'Appx:WhatsApp',
+    displayName: 'WhatsApp',
+    publisher: 'Meta Platforms, Inc.',
+    version: '2.2415.5.0',
+    source: 'AppxUwp',
+    framework: 'Appx',
+    installLocation: 'C:\\Program Files\\WindowsApps\\5319275A.WhatsAppDesktop',
+    estimatedSizeBytes: 195_000_000,
+    installDate: new Date(Date.now() - 40 * 86400_000).toISOString(),
+    lastUsedDate: new Date(Date.now() - 1 * 86400_000).toISOString(),
     isSystemComponent: false,
     isWindowsStoreApp: true,
     hasInstallMonitorManifest: false,
@@ -169,9 +297,62 @@ async function mockPreviewHandler<T>(method: string, params?: unknown): Promise<
         }
       ] as T;
     case 'listManifests':
-      return [] as T;
+      return [
+        {
+          manifestId: 'manifest-01',
+          appName: 'Blender 4.1',
+          publisher: 'Blender Foundation',
+          installerPath: 'C:\\Users\\User\\Downloads\\blender-4.1.1-windows-x64.msi',
+          recordedAtUtc: new Date(Date.now() - 3 * 86400_000).toISOString(),
+          createdFiles: [
+            'C:\\Program Files\\Blender Foundation\\Blender 4.1\\blender.exe',
+            'C:\\Program Files\\Blender Foundation\\Blender 4.1\\blender.crt',
+            'C:\\Program Files\\Blender Foundation\\Blender 4.1\\python\\python.exe'
+          ],
+          createdDirectories: [
+            'C:\\Program Files\\Blender Foundation\\Blender 4.1',
+            'C:\\Users\\User\\AppData\\Roaming\\Blender Foundation\\Blender\\4.1'
+          ],
+          createdRegistryKeys: [
+            'HKLM\\SOFTWARE\\Blender Foundation',
+            'HKCU\\SOFTWARE\\Blender Foundation'
+          ],
+          createdServices: [],
+          createdScheduledTasks: []
+        }
+      ] as T;
     case 'listTransactions':
-      return [] as T;
+      return [
+        {
+          transactionId: 'tx-20261128-001',
+          appId: 'Win32Registry64:DemoStudio',
+          appName: 'Demo Studio Pro',
+          createdAtUtc: new Date(Date.now() - 2 * 3600_000).toISOString(),
+          status: 'Completed',
+          restorePointDescription: 'ZeroTrace_RestorePoint_Demo_Studio_Pro',
+          registryBackupFile: 'C:\\ProgramData\\ZeroTrace\\Quarantine\\tx-20261128-001\\registry_backup.reg',
+          quarantineDirectory: 'C:\\ProgramData\\ZeroTrace\\Quarantine\\tx-20261128-001',
+          entries: [
+            {
+              id: 'e1',
+              originalPath: 'C:\\Program Files\\Acme Software\\Demo Studio',
+              quarantinePath: 'C:\\ProgramData\\ZeroTrace\\Quarantine\\tx-20261128-001\\files\\Demo Studio',
+              kind: 'Directory',
+              sizeBytes: 12400000,
+              timestampUtc: new Date().toISOString()
+            },
+            {
+              id: 'e2',
+              originalPath: 'HKCU\\SOFTWARE\\Acme Software\\Demo Studio',
+              quarantinePath: 'C:\\ProgramData\\ZeroTrace\\Quarantine\\tx-20261128-001\\reg\\reg_0.reg',
+              kind: 'RegistryKey',
+              sizeBytes: 0,
+              timestampUtc: new Date().toISOString()
+            }
+          ],
+          errors: []
+        }
+      ] as T;
     case 'findLocks':
       return [] as T;
     case 'pickFile':
@@ -180,69 +361,89 @@ async function mockPreviewHandler<T>(method: string, params?: unknown): Promise<
     case 'getBrowserExtensions':
       return [
         {
-          id: 'cjpalhdlnbpafiamejdnhcphjbkeiagm',
+          id: 'chrome-Default-cjpalhdlnbpafiamejdnhcphjbkeiagm',
+          extensionId: 'cjpalhdlnbpafiamejdnhcphjbkeiagm',
+          browser: 'Google Chrome',
+          browserKey: 'chrome',
+          profileName: 'Default',
+          profilePath: 'C:\\Users\\USER\\AppData\\Local\\Google\\Chrome\\User Data\\Default',
           name: 'uBlock Origin',
           version: '1.58.0',
-          browser: 'Google Chrome',
-          browserFamily: 'Chromium',
-          profileName: 'Default',
-          extensionPath: 'C:\\Users\\USER\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Extensions\\cjpalhdlnbpafiamejdnhcphjbkeiagm',
-          sizeBytes: 15420000,
           description: 'An efficient, wide-spectrum content blocker that is easy on CPU and memory.',
-          enabled: true,
-          iconBase64: null
+          iconBase64: null,
+          installPath: 'C:\\Users\\USER\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Extensions\\cjpalhdlnbpafiamejdnhcphjbkeiagm',
+          dataPath: null,
+          estimatedSizeBytes: 15420000,
+          isEnabled: true,
+          isSystemOrBuiltin: false
         },
         {
-          id: 'eimadpbcbfnmbkopoojfekhnkhdbieeh',
+          id: 'edge-Default-eimadpbcbfnmbkopoojfekhnkhdbieeh',
+          extensionId: 'eimadpbcbfnmbkopoojfekhnkhdbieeh',
+          browser: 'Microsoft Edge',
+          browserKey: 'edge',
+          profileName: 'Default',
+          profilePath: 'C:\\Users\\USER\\AppData\\Local\\Microsoft\\Edge\\User Data\\Default',
           name: 'Dark Reader',
           version: '4.9.86',
-          browser: 'Microsoft Edge',
-          browserFamily: 'Chromium',
-          profileName: 'Default',
-          extensionPath: 'C:\\Users\\USER\\AppData\\Local\\Microsoft\\Edge\\User Data\\Default\\Extensions\\eimadpbcbfnmbkopoojfekhnkhdbieeh',
-          sizeBytes: 8320000,
           description: 'Dark mode for every website. Take care of your eyes, use dark theme for night and daily browsing.',
-          enabled: true,
-          iconBase64: null
+          iconBase64: null,
+          installPath: 'C:\\Users\\USER\\AppData\\Local\\Microsoft\\Edge\\User Data\\Default\\Extensions\\eimadpbcbfnmbkopoojfekhnkhdbieeh',
+          dataPath: null,
+          estimatedSizeBytes: 8320000,
+          isEnabled: true,
+          isSystemOrBuiltin: false
         },
         {
-          id: 'nngceckbapebfimnlniiiahkandclblb',
+          id: 'chrome-Default-nngceckbapebfimnlniiiahkandclblb',
+          extensionId: 'nngceckbapebfimnlniiiahkandclblb',
+          browser: 'Google Chrome',
+          browserKey: 'chrome',
+          profileName: 'Default',
+          profilePath: 'C:\\Users\\USER\\AppData\\Local\\Google\\Chrome\\User Data\\Default',
           name: 'Bitwarden - Free Password Manager',
           version: '2024.4.1',
-          browser: 'Google Chrome',
-          browserFamily: 'Chromium',
-          profileName: 'Default',
-          extensionPath: 'C:\\Users\\USER\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Extensions\\nngceckbapebfimnlniiiahkandclblb',
-          sizeBytes: 24600000,
           description: 'A secure and free password manager for all of your devices.',
-          enabled: true,
-          iconBase64: null
+          iconBase64: null,
+          installPath: 'C:\\Users\\USER\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Extensions\\nngceckbapebfimnlniiiahkandclblb',
+          dataPath: null,
+          estimatedSizeBytes: 24600000,
+          isEnabled: true,
+          isSystemOrBuiltin: false
         },
         {
-          id: 'fmkadmapgofadopljbjfkapdkoienihi',
+          id: 'brave-Default-fmkadmapgofadopljbjfkapdkoienihi',
+          extensionId: 'fmkadmapgofadopljbjfkapdkoienihi',
+          browser: 'Brave Browser',
+          browserKey: 'brave',
+          profileName: 'Default',
+          profilePath: 'C:\\Users\\USER\\AppData\\Local\\BraveSoftware\\Brave-Browser\\User Data\\Default',
           name: 'React Developer Tools',
           version: '5.2.0',
-          browser: 'Brave Browser',
-          browserFamily: 'Chromium',
-          profileName: 'Default',
-          extensionPath: 'C:\\Users\\USER\\AppData\\Local\\BraveSoftware\\Brave-Browser\\User Data\\Default\\Extensions\\fmkadmapgofadopljbjfkapdkoienihi',
-          sizeBytes: 18900000,
           description: 'Adds React debugging tools to the browser developer tools.',
-          enabled: true,
-          iconBase64: null
+          iconBase64: null,
+          installPath: 'C:\\Users\\USER\\AppData\\Local\\BraveSoftware\\Brave-Browser\\User Data\\Default\\Extensions\\fmkadmapgofadopljbjfkapdkoienihi',
+          dataPath: null,
+          estimatedSizeBytes: 18900000,
+          isEnabled: true,
+          isSystemOrBuiltin: false
         },
         {
-          id: 'uBlock0@raymondhill.net',
+          id: 'firefox-default-uBlock0@raymondhill.net',
+          extensionId: 'uBlock0@raymondhill.net',
+          browser: 'Mozilla Firefox',
+          browserKey: 'firefox',
+          profileName: 'default-release',
+          profilePath: 'C:\\Users\\USER\\AppData\\Roaming\\Mozilla\\Firefox\\Profiles\\default-release',
           name: 'uBlock Origin',
           version: '1.58.0',
-          browser: 'Mozilla Firefox',
-          browserFamily: 'Firefox',
-          profileName: 'default-release',
-          extensionPath: 'C:\\Users\\USER\\AppData\\Roaming\\Mozilla\\Firefox\\Profiles\\default-release\\extensions\\uBlock0@raymondhill.net.xpi',
-          sizeBytes: 12100000,
           description: 'Finally, an efficient blocker. Easy on CPU and memory.',
-          enabled: true,
-          iconBase64: null
+          iconBase64: null,
+          installPath: 'C:\\Users\\USER\\AppData\\Roaming\\Mozilla\\Firefox\\Profiles\\default-release\\extensions\\uBlock0@raymondhill.net.xpi',
+          dataPath: null,
+          estimatedSizeBytes: 12100000,
+          isEnabled: true,
+          isSystemOrBuiltin: false
         }
       ] as T;
     case 'removeBrowserExtension':
