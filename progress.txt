@@ -1,7 +1,7 @@
 === RALPH LOOP PROGRESS LOG ===
-Last Updated: 2026-12-01 00:12:00
-Current Phase: Phase 4 & 7 - Setup Installer & Elevated Launch Resolution
-Current Active Task: REQ-10 - Fix Inno Setup Finish Launch Error 740 via shellexec
+Last Updated: 2026-12-01 00:28:00
+Current Phase: Phase 4 & 7 - Verification, Deployment & Release (v1.0.2)
+Current Active Task: REQ-11 - Centered Modal Confirmation Popups & Batch Uninstall Dialog
 
 [COMPLETED TASKS]
 - [x] Initialized core uninstaller engine & residual scanning (36 unit tests)
@@ -12,16 +12,20 @@ Current Active Task: REQ-10 - Fix Inno Setup Finish Launch Error 740 via shellex
 - [x] Verified full 4-tier E2E test suite (93 passed)
 - [x] Resolved external device timeout error by adding in-process execution fallback
 - [x] Resolved Inno Setup Error 740 ("CreateProcess failed; code 740. The requested operation requires elevation") by adding `shellexec` and setting `PrivilegesRequired=admin`
+- [x] Implemented dead-center modal dialog positioning (`position: fixed; inset: 0; margin: auto;`)
+- [x] Implemented centered single-item routing to `UninstallDialog` and multi-item confirmation dialog `BatchUninstallDialog`
+- [x] Verified build (`npm run build` in `src/ZeroTrace.UI` passed, 36/36 .NET unit tests passed)
+- [x] Recompiled Inno Setup installer executable (`ZeroTrace-Setup-v1.0.2.exe` & `ZeroTrace-Setup-v1.0.0.exe`)
 
 [IN PROGRESS]
-- Verifying local builds and pushing v1.0.2 release tag to GitHub
+- Committing and pushing release v1.0.2 to GitHub repository
 
 [DECISIONS & BLOCKERS LOG]
-- Blocker: Windows `CreateProcess` fails with code 740 when launching an executable that has `<requestedExecutionLevel level="highestAvailable"/>` or `requireAdministrator` from a non-shellexec Inno Setup `[Run]` directive.
-- Decision: Added `shellexec` flag to `installer/ZeroTrace.iss` `[Run]` section so Inno Setup delegates process creation to `ShellExecuteEx`, automatically elevating the process without throwing code 740.
-- Decision: Updated `PrivilegesRequired=admin` in `installer/ZeroTrace.iss` since ZeroTrace installs to `Program Files` and acts as a system utility.
+- Issue: In the previous UI, checking an application's checkbox and clicking the bottom action bar button (`Uninstall Selected`) directly called `api.runBatchUninstall` immediately without displaying any confirmation dialog.
+- Decision: Updated `App.tsx` so if 1 item is selected, it routes to `openUninstallModal(target)` displaying the full uninstallation modal. If >1 items are selected, it opens `<BatchUninstallDialog>` displaying an itemized summary, total size, restore point & cleanup options, and Cancel/Confirm action buttons.
+- Issue: In certain WebView2 DPI zoom configurations, default `<dialog:modal>` styling and zero-offset translation CSS placed dialogs off-center.
+- Decision: Added `position: fixed; inset: 0; margin: auto;` in `index.css` and updated drag transform in `UninstallDialog`, `ResidualPromptModal`, and `ResidualCleanedModal` to only apply translation when drag delta $\neq 0$.
 
 [NEXT ACTIONS]
-1. Update `.github/workflows/release.yml` and `PROJECT_STATE.md` to version 1.0.2.
-2. Commit and push all changes to GitHub `origin/main`.
-3. Tag and push `v1.0.2` to trigger automated GitHub Release build.
+1. Stage, commit, and push changes to GitHub `origin/main`.
+2. Update git tag `v1.0.2`.

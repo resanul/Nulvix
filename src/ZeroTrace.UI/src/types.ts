@@ -134,6 +134,13 @@ export interface AppSettings {
   terminateLockingProcesses: boolean;
 }
 
+export interface UninstallQueueOptions {
+  silentMode: boolean;
+  createRestorePointBeforeBatch: boolean;
+  autoCleanSafeLeftovers: boolean;
+  terminateLockingProcesses: boolean;
+}
+
 export interface BrowserExtension {
   id: string;
   extensionId: string;

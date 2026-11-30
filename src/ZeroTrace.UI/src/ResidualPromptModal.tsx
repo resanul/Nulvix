@@ -59,7 +59,7 @@ export function ResidualPromptModal({
         backgroundColor: 'var(--bg-surface)',
         borderColor: 'var(--border-color)',
         color: 'var(--text-primary)',
-        transform: `translate(${dragOffset.x}px, ${dragOffset.y}px)`
+        transform: (dragOffset.x !== 0 || dragOffset.y !== 0) ? `translate(${dragOffset.x}px, ${dragOffset.y}px)` : undefined
       }}
     >
       <div className="flex flex-col max-h-[85vh]">

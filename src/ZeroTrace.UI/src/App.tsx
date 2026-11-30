@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { api, hasNativeHost, mockApps } from './bridge';
 import { UninstallDialog } from './UninstallDialog';
+import { BatchUninstallDialog } from './BatchUninstallDialog';
 import { ResidualCleanedModal } from './ResidualCleanedModal';
 import { ResidualPromptModal } from './ResidualPromptModal';
 import { BrowserExtensionsView } from './BrowserExtensionsView';
@@ -27,7 +28,8 @@ import type {
   LockingProcessInfo,
   QuarantinedEntry,
   RollbackTransaction,
-  UninstallManifest
+  UninstallManifest,
+  UninstallQueueOptions
 } from './types';
 
 type ColKey = 'name' | 'publisher' | 'source' | 'size' | 'date';
@@ -221,6 +223,15 @@ export default function App() {
     app: null,
     items: [],
     totalBytes: 0
+  });
+
+  // Batch uninstall modal state
+  const [batchDialogOpen, setBatchDialogOpen] = useState(false);
+  const [batchOptions, setBatchOptions] = useState<UninstallQueueOptions>({
+    silentMode: false,
+    createRestorePointBeforeBatch: true,
+    autoCleanSafeLeftovers: true,
+    terminateLockingProcesses: true
   });
 
   // Monitor / Force / Rollback state
@@ -482,17 +493,30 @@ export default function App() {
     }
   };
 
-  const handleBatchUninstall = async () => {
+  const handleBatchButtonClick = () => {
     const targets = apps.filter((a) => selectedAppIds.has(a.id));
     if (targets.length === 0) return;
-    setBusyAction(true);
-    try {
-      const outcomes = await api.runBatchUninstall(targets, apps, {
+    if (targets.length === 1) {
+      // If 1 program is selected, open the official UninstallDialog popup for that program!
+      void openUninstallModal(targets[0]);
+    } else {
+      // If multiple programs are selected, open the Batch Confirmation Dialog popup!
+      setBatchOptions({
         silentMode: settings.silentBatchByDefault,
         createRestorePointBeforeBatch: settings.createRestorePointByDefault,
         autoCleanSafeLeftovers: true,
         terminateLockingProcesses: settings.terminateLockingProcesses
       });
+      setBatchDialogOpen(true);
+    }
+  };
+
+  const handleConfirmBatchUninstall = async () => {
+    const targets = apps.filter((a) => selectedAppIds.has(a.id));
+    if (targets.length === 0) return;
+    setBusyAction(true);
+    try {
+      const outcomes = await api.runBatchUninstall(targets, apps, batchOptions);
       const cleaned = outcomes.reduce((acc, o) => acc + o.leftoversCleaned, 0);
       const reboot = outcomes.some((o) => o.rebootRequired);
       setBanner({
@@ -500,6 +524,7 @@ export default function App() {
         text: `Batch finished: ${outcomes.length} app(s) processed, ${cleaned} safe leftover(s) quarantined.${reboot ? ' System reboot required to finish locked removals.' : ''}`
       });
       setSelectedAppIds(new Set());
+      setBatchDialogOpen(false);
       await Promise.all([refreshApps(), refreshSecondaryData()]);
     } catch (e) {
       setBanner({ kind: 'error', text: (e as Error).message });
@@ -1376,10 +1401,10 @@ export default function App() {
             <button
               type="button"
               disabled={busyAction}
-              onClick={() => void handleBatchUninstall()}
+              onClick={handleBatchButtonClick}
               className="px-4 py-1.5 rounded-lg text-xs font-medium min-h-8 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-50"
             >
-              {busyAction ? 'Processing Batch...' : `Uninstall Selected (${selectedAppIds.size})`}
+              {busyAction ? 'Processing...' : `Uninstall Selected (${selectedAppIds.size})`}
             </button>
           </div>
         </div>
@@ -1395,6 +1420,16 @@ export default function App() {
         onToggleRestorePoint={(v) => setSettings((s) => ({ ...s, createRestorePointByDefault: v }))}
         onClose={() => setDialogOpen(false)}
         onConfirmUninstallAndClean={handleConfirmSingleUninstall}
+      />
+
+      <BatchUninstallDialog
+        open={batchDialogOpen}
+        targets={apps.filter((a) => selectedAppIds.has(a.id))}
+        options={batchOptions}
+        busy={busyAction}
+        onChangeOptions={setBatchOptions}
+        onClose={() => setBatchDialogOpen(false)}
+        onConfirm={() => void handleConfirmBatchUninstall()}
       />
 
       <ResidualPromptModal

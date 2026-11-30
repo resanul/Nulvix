@@ -14,6 +14,7 @@ ZeroTrace Uninstaller is an open-source, production-grade Windows 10/11 applicat
 - [x] **REQ-8:** One-Click Windows Setup Installer (.exe) with Inno Setup, Start Menu / Desktop shortcuts, and registered Windows uninstaller (`unins000.exe`).
 - [x] **REQ-9:** In-Process Direct Execution & Graceful Fallback eliminating IPC pipe timeouts on external client devices.
 - [x] **REQ-10:** Seamless Setup Finish Launch (`shellexec` & `PrivilegesRequired=admin`) eliminating Win32 CreateProcess Error 740 elevation failure.
+- [x] **REQ-11:** Centered Uninstall & Batch Confirmation Popups. Single program selection routes to the full `UninstallDialog`; multi-program selections route to the dedicated `BatchUninstallDialog`. All modal dialogs are forced to the viewport center (`position: fixed; inset: 0; margin: auto;`) with smooth drag support.
 
 ## 3. Technical Architecture & Constraints
 - Platform: Windows 10 (1903+) & Windows 11 (x64)
