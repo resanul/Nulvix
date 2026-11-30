@@ -15,6 +15,7 @@ ZeroTrace Uninstaller is an open-source, production-grade Windows 10/11 applicat
 - [x] **REQ-9:** In-Process Direct Execution & Graceful Fallback eliminating IPC pipe timeouts on external client devices.
 - [x] **REQ-10:** Seamless Setup Finish Launch (`shellexec` & `PrivilegesRequired=admin`) eliminating Win32 CreateProcess Error 740 elevation failure.
 - [x] **REQ-11:** Centered Uninstall & Batch Confirmation Popups. Single program selection routes to the full `UninstallDialog`; multi-program selections route to the dedicated `BatchUninstallDialog`. All modal dialogs are forced to the viewport center (`position: fixed; inset: 0; margin: auto;`) with smooth drag support.
+- [x] **REQ-12:** Creator Signature, Immutable Binary Attribution & Anti-Tamper Security Guard. Embedded PE metadata (Company: Mir Resanul Karim, Copyright: Copyright © 2026 Mir Resanul Karim), Inno Setup binary publisher info, UI Creator & Cryptographic Integrity Card in Settings, sidebar attribution, and runtime SHA-256 assembly integrity validation in `ZeroTrace.Core.Security.IntegrityGuard` (39/39 tests passing).
 
 ## 3. Technical Architecture & Constraints
 - Platform: Windows 10 (1903+) & Windows 11 (x64)

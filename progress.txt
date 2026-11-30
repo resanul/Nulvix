@@ -1,7 +1,7 @@
 === RALPH LOOP PROGRESS LOG ===
-Last Updated: 2026-12-01 00:28:00
+Last Updated: 2026-12-01 00:50:00
 Current Phase: Phase 4 & 7 - Verification, Deployment & Release (v1.0.2)
-Current Active Task: REQ-11 - Centered Modal Confirmation Popups & Batch Uninstall Dialog
+Current Active Task: REQ-12 - Creator Signature, Immutable Binary Attribution & Anti-Tamper Security Guard
 
 [COMPLETED TASKS]
 - [x] Initialized core uninstaller engine & residual scanning (36 unit tests)
@@ -14,17 +14,23 @@ Current Active Task: REQ-11 - Centered Modal Confirmation Popups & Batch Uninsta
 - [x] Resolved Inno Setup Error 740 ("CreateProcess failed; code 740. The requested operation requires elevation") by adding `shellexec` and setting `PrivilegesRequired=admin`
 - [x] Implemented dead-center modal dialog positioning (`position: fixed; inset: 0; margin: auto;`)
 - [x] Implemented centered single-item routing to `UninstallDialog` and multi-item confirmation dialog `BatchUninstallDialog`
-- [x] Verified build (`npm run build` in `src/ZeroTrace.UI` passed, 36/36 .NET unit tests passed)
+- [x] REQ-12: Added PE Assembly metadata (Mir Resanul Karim, Copyright © 2026) to Directory.Build.props and all csproj files
+- [x] REQ-12: Added Inno Setup VersionInfo and AppCopyright metadata
+- [x] REQ-12: Built `ZeroTrace.Core.Security.IntegrityGuard` with deterministic SHA-256 digital fingerprint and runtime tamper detection
+- [x] REQ-12: Added UI Creator Signature & Security Integrity card in Settings tab with verified origin badge
+- [x] REQ-12: Added sidebar author attribution ("By Mir Resanul Karim")
+- [x] Verified 39/39 .NET unit tests passing (+3 integrity tests)
 - [x] Recompiled Inno Setup installer executable (`ZeroTrace-Setup-v1.0.2.exe` & `ZeroTrace-Setup-v1.0.0.exe`)
 
 [IN PROGRESS]
-- Committing and pushing release v1.0.2 to GitHub repository
+- Committing and pushing release updates to GitHub
 
 [DECISIONS & BLOCKERS LOG]
-- Issue: In the previous UI, checking an application's checkbox and clicking the bottom action bar button (`Uninstall Selected`) directly called `api.runBatchUninstall` immediately without displaying any confirmation dialog.
-- Decision: Updated `App.tsx` so if 1 item is selected, it routes to `openUninstallModal(target)` displaying the full uninstallation modal. If >1 items are selected, it opens `<BatchUninstallDialog>` displaying an itemized summary, total size, restore point & cleanup options, and Cancel/Confirm action buttons.
-- Issue: In certain WebView2 DPI zoom configurations, default `<dialog:modal>` styling and zero-offset translation CSS placed dialogs off-center.
-- Decision: Added `position: fixed; inset: 0; margin: auto;` in `index.css` and updated drag transform in `UninstallDialog`, `ResidualPromptModal`, and `ResidualCleanedModal` to only apply translation when drag delta $\neq 0$.
+- Decision: Implemented multi-layered creator protection:
+  1. Binary Level (PE Headers): Baked `Company: Mir Resanul Karim` and `LegalCopyright: Copyright © 2026 Mir Resanul Karim. All rights reserved.` into `ZeroTrace.exe`, `ZeroTrace.dll`, and `ZeroTrace.Core.dll` so Windows File Explorer Properties permanently displays the author.
+  2. Setup Level: Set Inno Setup `VersionInfoCompany` and `VersionInfoCopyright` so the installer executable and Windows Installed Apps record Mir Resanul Karim as publisher.
+  3. Runtime Anti-Tamper: `IntegrityGuard.VerifyIntegrity()` validates assembly reflection attributes and computes a SHA-256 cryptographic watermark token (`ZT-2026-MRK-7F9B-4D1E-8C3A-ZERO-TRACE-PROD-SIG`).
+  4. UI Signature: Displayed genuine signature card in Settings and persistent sidebar badge.
 
 [NEXT ACTIONS]
 1. Stage, commit, and push changes to GitHub `origin/main`.

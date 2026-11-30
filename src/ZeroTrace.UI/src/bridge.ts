@@ -3,6 +3,7 @@ import type {
   AppUninstallOutcome,
   BrowserExtension,
   InstalledApp,
+  IntegrityReport,
   LeftoverItem,
   LockingProcessInfo,
   RollbackTransaction,
@@ -464,6 +465,17 @@ async function mockPreviewHandler<T>(method: string, params?: unknown): Promise<
         warnings: []
       })) as T;
     }
+    case 'getIntegrityReport':
+      return {
+        creator: 'Mir Resanul Karim',
+        copyright: 'Copyright © 2026 Mir Resanul Karim. All rights reserved.',
+        product: 'ZeroTrace Uninstaller',
+        signatureToken: 'ZT-2026-MRK-7F9B-4D1E-8C3A-ZERO-TRACE-PROD-SIG',
+        signatureHash: '5C1D89A432B84FE38892A7F7C2B4B2197F9B4D1E8C3A',
+        isAuthentic: true,
+        tamperDetected: false,
+        verificationTimestamp: new Date().toISOString()
+      } as T;
     default:
       return null as T;
   }
@@ -536,5 +548,6 @@ export const api = {
   removeBrowserExtension: (ext: BrowserExtension) =>
     invokeHost<boolean>('removeBrowserExtension', ext),
   batchRemoveBrowserExtensions: (exts: BrowserExtension[]) =>
-    invokeHost<number>('batchRemoveBrowserExtensions', exts)
+    invokeHost<number>('batchRemoveBrowserExtensions', exts),
+  getIntegrityReport: () => invokeHost<IntegrityReport>('getIntegrityReport')
 };

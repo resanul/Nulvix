@@ -141,6 +141,18 @@ export interface UninstallQueueOptions {
   terminateLockingProcesses: boolean;
 }
 
+export interface IntegrityReport {
+  creator: string;
+  copyright: string;
+  product: string;
+  signatureToken: string;
+  signatureHash: string;
+  isAuthentic: boolean;
+  tamperDetected: boolean;
+  verificationTimestamp: string;
+}
+
+
 export interface BrowserExtension {
   id: string;
   extensionId: string;

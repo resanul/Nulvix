@@ -221,6 +221,7 @@ public sealed class MainForm : Form
                 "pickFile" => HandlePickFile(hasParams ? pElem : default),
                 "pickFolder" => HandlePickFolder(),
                 "saveSettings" => true,
+                "getIntegrityReport" => ZeroTrace.Core.Security.IntegrityGuard.VerifyIntegrity(),
                 _ => throw new InvalidOperationException($"Unknown host method '{method}'.")
             };
 

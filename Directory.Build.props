@@ -1,9 +1,14 @@
 <Project>
   <PropertyGroup>
-    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
-    <Deterministic>true</Deterministic>
-    <Company>ZeroTrace</Company>
+    <Authors>Mir Resanul Karim</Authors>
+    <Company>Mir Resanul Karim</Company>
     <Product>ZeroTrace Uninstaller</Product>
-    <Version>1.0.0</Version>
+    <Description>ZeroTrace Clean Windows Uninstaller, Residual Cleaner &amp; System Sanitizer</Description>
+    <Copyright>Copyright © 2026 Mir Resanul Karim. All rights reserved.</Copyright>
+    <Version>1.0.2</Version>
+    <AssemblyVersion>1.0.2.0</AssemblyVersion>
+    <FileVersion>1.0.2.0</FileVersion>
+    <RepositoryUrl>https://github.com/resanul/ZeroTrace</RepositoryUrl>
+    <NeutralLanguage>en-US</NeutralLanguage>
   </PropertyGroup>
 </Project>
