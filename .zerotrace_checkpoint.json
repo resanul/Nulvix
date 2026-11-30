@@ -33,7 +33,7 @@
       "phase": 4,
       "name": "Standalone Windows Portable Executable & Setup Installer",
       "status": "COMPLETED",
-      "release_tag": "v1.0.0",
+      "release_tag": "v1.0.1",
       "installer_exe": "publish/ZeroTrace-Setup-v1.0.0.exe",
       "installer_size": "55.22 MB (Single-Click Windows Setup with Desktop/Start Menu shortcuts & Uninstaller)",
       "portable_zip": "publish/ZeroTrace-v1.0.0-win-x64.zip",

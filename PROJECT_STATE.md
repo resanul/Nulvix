@@ -9,7 +9,7 @@
 - **Project Name:** ZeroTrace Uninstaller & Residual Cleaner
 - **Repository:** `https://github.com/resanul/ZeroTrace.git`
 - **Current Target Branch:** `main`
-- **Active Release Version:** `v1.0.0` (Tagged on GitHub, Standalone Windows x64 Portable Executable)
+- **Active Release Version:** `v1.0.1` (Tagged on GitHub, One-Click Windows Setup Installer `.exe` + Portable ZIP)
 - **Local Directory:** `I:\AI\Uninstaller`
 - **Author:** Mir Resanul Karim
 - **Vercel Production Domain:** `https://zerotrace.vercel.app`
