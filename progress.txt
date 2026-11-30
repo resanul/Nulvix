@@ -1,0 +1,27 @@
+=== RALPH LOOP PROGRESS LOG ===
+Last Updated: 2026-12-01 00:12:00
+Current Phase: Phase 4 & 7 - Setup Installer & Elevated Launch Resolution
+Current Active Task: REQ-10 - Fix Inno Setup Finish Launch Error 740 via shellexec
+
+[COMPLETED TASKS]
+- [x] Initialized core uninstaller engine & residual scanning (36 unit tests)
+- [x] Built React 19 UI with OLED dark mode & WebView2 integration
+- [x] Implemented multi-browser extension cleaner (Chrome, Edge, Brave, Firefox)
+- [x] Created Inno Setup Windows installer script (ZeroTrace-Setup-v1.0.0.exe, 55 MB)
+- [x] Built static pre-rendered SEO website on Vercel with JSON-LD schemas
+- [x] Verified full 4-tier E2E test suite (93 passed)
+- [x] Resolved external device timeout error by adding in-process execution fallback
+- [x] Resolved Inno Setup Error 740 ("CreateProcess failed; code 740. The requested operation requires elevation") by adding `shellexec` and setting `PrivilegesRequired=admin`
+
+[IN PROGRESS]
+- Verifying local builds and pushing v1.0.2 release tag to GitHub
+
+[DECISIONS & BLOCKERS LOG]
+- Blocker: Windows `CreateProcess` fails with code 740 when launching an executable that has `<requestedExecutionLevel level="highestAvailable"/>` or `requireAdministrator` from a non-shellexec Inno Setup `[Run]` directive.
+- Decision: Added `shellexec` flag to `installer/ZeroTrace.iss` `[Run]` section so Inno Setup delegates process creation to `ShellExecuteEx`, automatically elevating the process without throwing code 740.
+- Decision: Updated `PrivilegesRequired=admin` in `installer/ZeroTrace.iss` since ZeroTrace installs to `Program Files` and acts as a system utility.
+
+[NEXT ACTIONS]
+1. Update `.github/workflows/release.yml` and `PROJECT_STATE.md` to version 1.0.2.
+2. Commit and push all changes to GitHub `origin/main`.
+3. Tag and push `v1.0.2` to trigger automated GitHub Release build.

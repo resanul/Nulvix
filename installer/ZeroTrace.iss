@@ -41,9 +41,9 @@ SolidCompression=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 
-; Permissions: allows installation for all users (Admin) or current user (Non-Admin)
-PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog
+; Permissions: ZeroTrace is a system uninstaller requiring Administrator rights
+PrivilegesRequired=admin
+PrivilegesRequiredOverridesAllowed=commandline
 
 ; Modern UI Style
 WizardStyle=modern
@@ -65,4 +65,4 @@ Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\Assets\zerotrace.ico"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent shellexec
