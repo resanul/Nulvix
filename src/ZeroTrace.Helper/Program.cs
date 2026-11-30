@@ -20,31 +20,50 @@ internal static class Program
 {
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
 
+    internal static void Log(string msg)
+    {
+        try
+        {
+            var logPath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "ZeroTrace",
+                "helper.log");
+            Directory.CreateDirectory(Path.GetDirectoryName(logPath)!);
+            File.AppendAllText(logPath, $"[{DateTimeOffset.Now:HH:mm:ss.fff}] {msg}{Environment.NewLine}");
+        }
+        catch { }
+    }
+
     public static async Task<int> Main(string[] args)
     {
-        var pipeName = GetArg(args, "--pipe");
-        var expectedToken = GetArg(args, "--token");
-        var callerSid = GetArg(args, "--caller-sid");
-
-        if (string.IsNullOrWhiteSpace(pipeName) || string.IsNullOrWhiteSpace(expectedToken))
+        Log($"Helper started with args: {string.Join(" ", args)}");
+        try
         {
-            Console.Error.WriteLine("ZeroTrace.Helper must be launched by ZeroTrace.App with --pipe and --token.");
-            return 2;
-        }
+            var pipeName = GetArg(args, "--pipe");
+            var expectedToken = GetArg(args, "--token");
+            var callerSid = GetArg(args, "--caller-sid");
 
-        var pipeSecurity = IpcPipeSecurityFactory.CreateRestrictedPipeSecurity(callerSid);
-        using var server = NamedPipeServerStreamAcl.Create(
-            pipeName,
-            PipeDirection.InOut,
-            1,
-            PipeTransmissionMode.Byte,
-            PipeOptions.Asynchronous,
-            65536,
-            65536,
-            pipeSecurity);
+            if (string.IsNullOrWhiteSpace(pipeName) || string.IsNullOrWhiteSpace(expectedToken))
+            {
+                Log("ZeroTrace.Helper must be launched with --pipe and --token.");
+                return 2;
+            }
 
-        using var timeoutCts = new CancellationTokenSource(TimeSpan.FromMinutes(15));
-        await server.WaitForConnectionAsync(timeoutCts.Token);
+            var pipeSecurity = IpcPipeSecurityFactory.CreateRestrictedPipeSecurity(callerSid);
+            using var server = NamedPipeServerStreamAcl.Create(
+                pipeName,
+                PipeDirection.InOut,
+                1,
+                PipeTransmissionMode.Byte,
+                PipeOptions.Asynchronous,
+                65536,
+                65536,
+                pipeSecurity);
+
+            Log($"Pipe server created: {pipeName}. Waiting for connection...");
+            using var timeoutCts = new CancellationTokenSource(TimeSpan.FromMinutes(15));
+            await server.WaitForConnectionAsync(timeoutCts.Token);
+            Log("Pipe client connected successfully.");
 
         using var reader = new StreamReader(server, Encoding.UTF8, leaveOpen: true);
         using var writer = new StreamWriter(server, new UTF8Encoding(false), leaveOpen: true) { AutoFlush = true };
@@ -78,6 +97,12 @@ internal static class Program
 
         await writer.WriteLineAsync(JsonSerializer.Serialize(response, JsonOpts));
         return response.Ok ? 0 : 1;
+        }
+        catch (Exception fatalEx)
+        {
+            Log($"Helper fatal error: {fatalEx}");
+            return 1;
+        }
     }
 
     private static async Task<IpcResponse> DispatchAsync(IpcRequest req, CancellationToken ct)

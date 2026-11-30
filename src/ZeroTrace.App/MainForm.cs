@@ -1,10 +1,12 @@
 using System.Runtime.InteropServices;
+using System.Security.Principal;
 using System.Text.Json;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using ZeroTrace.App.Services;
 using ZeroTrace.Core.Abstractions;
 using ZeroTrace.Core.Discovery;
+using ZeroTrace.Core.Installers;
 using ZeroTrace.Core.Ipc;
 using ZeroTrace.Core.Models;
 using ZeroTrace.Core.Platform;
@@ -272,14 +274,70 @@ public sealed class MainForm : Form
         return _scanner.Scan(app, allApps, manifest);
     }
 
+    private static bool IsAdministrator()
+    {
+        try
+        {
+            using var identity = WindowsIdentity.GetCurrent();
+            var principal = new WindowsPrincipal(identity);
+            return principal.IsInRole(WindowsBuiltInRole.Administrator);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private async Task<IReadOnlyList<AppUninstallOutcome>> RunBatchUninstallInProcessAsync(
+        IReadOnlyList<InstalledApp> targets,
+        IReadOnlyList<InstalledApp> allApps,
+        UninstallQueueOptions opts)
+    {
+        var nativeRunner = new NativeUninstallRunner(_procRunner);
+        var queue = new BatchUninstallQueue(nativeRunner, _scanner, _rollback, _unlocker, _rp, _manifestStore);
+        return await queue.ExecuteBatchAsync(targets, allApps, opts);
+    }
+
+    private RollbackTransaction CleanLeftoversInProcess(
+        InstalledApp app,
+        IReadOnlyList<LeftoverItem> items,
+        bool createRestorePoint,
+        bool terminateLockingProcesses)
+    {
+        return _rollback.ExecuteCleanup(
+            app,
+            items,
+            createRestorePoint,
+            onFileLockedFallback: (lockedPath, _) =>
+            {
+                _unlocker.UnlockAndDelete(lockedPath, terminateLockingProcesses, scheduleRebootFallback: true);
+            });
+    }
+
     private async Task<IReadOnlyList<AppUninstallOutcome>> HandleRunBatchUninstallAsync(JsonElement p)
     {
         var targets = p.GetProperty("targets").Deserialize<List<InstalledApp>>(JsonOpts) ?? [];
         var allApps = p.GetProperty("allApps").Deserialize<List<InstalledApp>>(JsonOpts) ?? [];
         var opts = p.GetProperty("options").Deserialize<UninstallQueueOptions>(JsonOpts) ?? new UninstallQueueOptions();
-        return await _helper.InvokeElevatedAsync<RunUninstallBatchPayload, List<AppUninstallOutcome>>(
-            "RunUninstallBatch",
-            new RunUninstallBatchPayload(targets, allApps, opts));
+
+        if (IsAdministrator())
+        {
+            Log("ZeroTrace is running elevated (Administrator): executing batch uninstall in-process.");
+            return await RunBatchUninstallInProcessAsync(targets, allApps, opts);
+        }
+
+        try
+        {
+            Log("ZeroTrace is running as standard user: attempting elevated helper.");
+            return await _helper.InvokeElevatedAsync<RunUninstallBatchPayload, List<AppUninstallOutcome>>(
+                "RunUninstallBatch",
+                new RunUninstallBatchPayload(targets, allApps, opts));
+        }
+        catch (Exception ex)
+        {
+            Log($"Elevated helper failed ({ex.Message}). Falling back to direct in-process execution.");
+            return await RunBatchUninstallInProcessAsync(targets, allApps, opts);
+        }
     }
 
     private async Task<RollbackTransaction> HandleCleanLeftoversAsync(JsonElement p)
@@ -288,9 +346,24 @@ public sealed class MainForm : Form
         var items = p.GetProperty("items").Deserialize<List<LeftoverItem>>(JsonOpts) ?? [];
         var rp = p.GetProperty("createRestorePoint").GetBoolean();
         var term = p.GetProperty("terminateLockingProcesses").GetBoolean();
-        return await _helper.InvokeElevatedAsync<CleanLeftoversPayload, RollbackTransaction>(
-            "CleanLeftovers",
-            new CleanLeftoversPayload(app, items, rp, term));
+
+        if (IsAdministrator())
+        {
+            Log("ZeroTrace is running elevated: executing clean leftovers in-process.");
+            return CleanLeftoversInProcess(app, items, rp, term);
+        }
+
+        try
+        {
+            return await _helper.InvokeElevatedAsync<CleanLeftoversPayload, RollbackTransaction>(
+                "CleanLeftovers",
+                new CleanLeftoversPayload(app, items, rp, term));
+        }
+        catch (Exception ex)
+        {
+            Log($"Elevated helper failed ({ex.Message}), falling back to direct in-process clean.");
+            return CleanLeftoversInProcess(app, items, rp, term);
+        }
     }
 
     private async Task<AppUninstallOutcome> HandleForceUninstallAsync(JsonElement p)
@@ -313,9 +386,25 @@ public sealed class MainForm : Form
             .Where(l => l.Risk == RiskTier.Safe)
             .ToList();
 
-        var tx = await _helper.InvokeElevatedAsync<CleanLeftoversPayload, RollbackTransaction>(
-            "CleanLeftovers",
-            new CleanLeftoversPayload(syntheticApp, leftovers, rp, term));
+        RollbackTransaction tx;
+        if (IsAdministrator())
+        {
+            tx = CleanLeftoversInProcess(syntheticApp, leftovers, rp, term);
+        }
+        else
+        {
+            try
+            {
+                tx = await _helper.InvokeElevatedAsync<CleanLeftoversPayload, RollbackTransaction>(
+                    "CleanLeftovers",
+                    new CleanLeftoversPayload(syntheticApp, leftovers, rp, term));
+            }
+            catch (Exception ex)
+            {
+                Log($"Elevated helper failed for force uninstall ({ex.Message}), falling back to direct in-process clean.");
+                tx = CleanLeftoversInProcess(syntheticApp, leftovers, rp, term);
+            }
+        }
 
         return new AppUninstallOutcome(
             syntheticApp.Id,
@@ -339,9 +428,23 @@ public sealed class MainForm : Form
     {
         var path = p.GetProperty("path").GetString() ?? string.Empty;
         var term = p.GetProperty("terminateLockingProcesses").GetBoolean();
-        return await _helper.InvokeElevatedAsync<UnlockDeletePayload, UnlockAndDeleteResult>(
-            "UnlockAndDelete",
-            new UnlockDeletePayload(path, term, true));
+
+        if (IsAdministrator())
+        {
+            return _unlocker.UnlockAndDelete(path, term, scheduleRebootFallback: true);
+        }
+
+        try
+        {
+            return await _helper.InvokeElevatedAsync<UnlockDeletePayload, UnlockAndDeleteResult>(
+                "UnlockAndDelete",
+                new UnlockDeletePayload(path, term, true));
+        }
+        catch (Exception ex)
+        {
+            Log($"Elevated helper failed for unlock and delete ({ex.Message}), falling back to direct in-process unlock.");
+            return _unlocker.UnlockAndDelete(path, term, scheduleRebootFallback: true);
+        }
     }
 
     private async Task<UninstallManifest> HandleMonitorInstallAsync(JsonElement p)

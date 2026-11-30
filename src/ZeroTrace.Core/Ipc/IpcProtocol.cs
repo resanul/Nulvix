@@ -53,13 +53,21 @@ public static class IpcPipeSecurityFactory
         var admins = new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null);
         ps.AddAccessRule(new PipeAccessRule(admins, PipeAccessRights.FullControl, AccessControlType.Allow));
 
-        var userSid = !string.IsNullOrWhiteSpace(callerSid)
-            ? new SecurityIdentifier(callerSid)
-            : WindowsIdentity.GetCurrent().User;
+        var authUsers = new SecurityIdentifier(WellKnownSidType.AuthenticatedUserSid, null);
+        ps.AddAccessRule(new PipeAccessRule(authUsers, PipeAccessRights.ReadWrite, AccessControlType.Allow));
 
-        if (userSid is not null)
+        if (!string.IsNullOrWhiteSpace(callerSid))
         {
-            ps.AddAccessRule(new PipeAccessRule(userSid, PipeAccessRights.ReadWrite, AccessControlType.Allow));
+            try
+            {
+                var userSid = new SecurityIdentifier(callerSid);
+                ps.AddAccessRule(new PipeAccessRule(userSid, PipeAccessRights.ReadWrite, AccessControlType.Allow));
+            }
+            catch { }
+        }
+        else if (WindowsIdentity.GetCurrent().User is { } currentUser)
+        {
+            ps.AddAccessRule(new PipeAccessRule(currentUser, PipeAccessRights.ReadWrite, AccessControlType.Allow));
         }
 
         return ps;
@@ -102,7 +110,14 @@ public sealed class ElevatedHelperClient
             ?? throw new InvalidOperationException("User cancelled or elevation failed.");
 
         using var client = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
-        await client.ConnectAsync(30_000, ct);
+        try
+        {
+            await client.ConnectAsync(60_000, ct);
+        }
+        catch (TimeoutException)
+        {
+            throw new TimeoutException("The elevated helper did not respond within 60 seconds (UAC prompt was delayed or dismissed).");
+        }
 
         var request = new IpcRequest
         {

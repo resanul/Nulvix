@@ -73,7 +73,15 @@ public sealed class BatchUninstallQueue
             var desc = targets.Count == 1
                 ? $"ZeroTrace: Before uninstalling {targets[0].DisplayName}"
                 : $"ZeroTrace: Before batch uninstall ({targets.Count} apps)";
-            _restorePoints.TryCreateRestorePoint(desc, out _);
+            try
+            {
+                var rpTask = Task.Run(() => _restorePoints.TryCreateRestorePoint(desc, out _), ct);
+                if (!rpTask.Wait(TimeSpan.FromSeconds(10), ct))
+                {
+                    // Timed out creating restore point, continue with uninstallation
+                }
+            }
+            catch { }
         }
 
         for (int i = 0; i < targets.Count; i++)
