@@ -61,7 +61,17 @@ jobs:
         run: |
           $cleanVersion = "${{ github.ref_name }}".TrimStart('v')
           if ([string]::IsNullOrWhiteSpace($cleanVersion)) { $cleanVersion = "1.0.0" }
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyAppVersion="$cleanVersion" installer/ZeroTrace.iss
+          $isccPath = (Get-Command iscc -ErrorAction SilentlyContinue)?.Source
+          if (-not $isccPath) {
+            if (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe") {
+              $isccPath = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+            } elseif (Test-Path "C:\Program Files\Inno Setup 6\ISCC.exe") {
+              $isccPath = "C:\Program Files\Inno Setup 6\ISCC.exe"
+            }
+          }
+          if (-not $isccPath) { throw "Inno Setup compiler (ISCC.exe) not found!" }
+          Write-Host "Compiling with Inno Setup: $isccPath (Version $cleanVersion)"
+          & $isccPath /DMyAppVersion="$cleanVersion" installer/ZeroTrace.iss
 
       - name: Create Zip Package
         run: |
