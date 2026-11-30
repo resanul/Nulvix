@@ -35,6 +35,9 @@ jobs:
           npm ci
           npm run build
 
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress
+
       - name: Publish Self-Contained Windows Executable
         run: |
           $outDir = "publish\ZeroTrace-win-x64"
@@ -48,6 +51,17 @@ jobs:
           
           # Copy executable as ZeroTrace.exe
           Copy-Item "$outDir\ZeroTrace.App.exe" "$outDir\ZeroTrace.exe" -Force
+          
+          # Also populate versioned directory for installer script
+          $verDir = "publish\ZeroTrace-v1.0.0-win-x64"
+          if (-not (Test-Path $verDir)) { New-Item -ItemType Directory -Path $verDir -Force | Out-Null }
+          Copy-Item "$outDir\*" -Destination $verDir -Recurse -Force
+
+      - name: Build Windows Setup Installer (.exe)
+        run: |
+          $cleanVersion = "${{ github.ref_name }}".TrimStart('v')
+          if ([string]::IsNullOrWhiteSpace($cleanVersion)) { $cleanVersion = "1.0.0" }
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyAppVersion="$cleanVersion" installer/ZeroTrace.iss
 
       - name: Create Zip Package
         run: |
@@ -62,4 +76,5 @@ jobs:
           prerelease: false
           generate_release_notes: true
           files: |
+            publish/ZeroTrace-Setup-*.exe
             ZeroTrace-win-x64.zip

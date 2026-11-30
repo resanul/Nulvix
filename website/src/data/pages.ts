@@ -128,7 +128,7 @@ export const COMPARISON_ROWS: readonly ComparisonRow[] = [
   },
   {
     feature: 'Distribution & Footprint',
-    zeroTrace: `Portable x64 ZIP (${PRODUCT_FACTS.downloadSize}, zero setup)`,
+    zeroTrace: `One-Click Setup EXE (${PRODUCT_FACTS.downloadSize}) & Portable ZIP`,
     iobit: 'Installer + background services',
     revo: 'Traditional installer (Free portable separate)',
     windowsDefault: 'Built-in Settings UI',
@@ -194,18 +194,18 @@ export const QUICKSTART_STEPS: readonly QuickstartStep[] = [
   {
     step: 'STEP 01',
     title: `Download ${PRODUCT_FACTS.packageArchive}`,
-    description: `Fetch the portable Windows x64 ZIP (${PRODUCT_FACTS.downloadSize}) directly from GitHub Releases.`,
+    description: `Fetch the official Windows Setup Installer (${PRODUCT_FACTS.downloadSize}) directly from GitHub Releases.`,
   },
   {
     step: 'STEP 02',
-    title: 'Extract Anywhere',
+    title: 'One-Click Installation',
     description:
-      'Unzip the folder to your Desktop, Tools directory, or USB drive—zero installer wizard or registry clutter.',
+      'Run the setup wizard to install ZeroTrace to Program Files with verified Start Menu and Desktop shortcuts.',
   },
   {
     step: 'STEP 03',
-    title: `Run ${PRODUCT_FACTS.executable}`,
-    description: `Launch ${PRODUCT_FACTS.executable} on Windows 10 (1903+) or Windows 11 x64 and clean immediately.`,
+    title: `Launch & Clean Traces`,
+    description: `Open ZeroTrace on Windows 10 (1903+) or Windows 11 x64 and clean stubborn apps and residuals immediately.`,
   },
 ] as const;
 

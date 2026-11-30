@@ -22,16 +22,18 @@
 
 ---
 
-## ⚡ 1-Click Download & Run (No Setup or Dependencies Required)
+## ⚡ 1-Click Download & Run (No Dependencies Required)
 
-**For clients and users:** You do **NOT** need to install Node.js, npm, or any .NET SDKs! ZeroTrace is packaged as a standalone, self-contained Windows application.
+**For clients and users:** You do **NOT** need to install Node.js, npm, or any .NET SDKs! ZeroTrace is packaged as a ready-to-run Windows application.
 
-1. **[👉 Download ZeroTrace (Latest Windows Release)](https://github.com/resanul/ZeroTrace/releases/latest)** — grab `ZeroTrace-win-x64.zip`.
-2. Extract the downloaded folder anywhere on your PC (e.g., Desktop or Downloads).
-3. Double-click **`ZeroTrace.exe`** to start cleaning immediately!
+### Option 1: One-Click Windows Setup Installer (Recommended)
+1. **[👉 Download ZeroTrace Setup Installer (.exe)](https://github.com/resanul/ZeroTrace/releases/latest)** — grab **`ZeroTrace-Setup-v1.0.0.exe`** (~55 MB).
+2. Double-click the installer and follow the setup wizard.
+3. Automatically creates Desktop and Start Menu shortcuts and registers a clean Windows uninstaller.
 
-> [!NOTE]
-> ZeroTrace is 100% portable: no installer required, zero bloat, and it leaves no unwanted registry footprint behind. You can even run it directly from a USB flash drive.
+### Option 2: Standalone Portable ZIP
+1. **[👉 Download ZeroTrace Portable ZIP](https://github.com/resanul/ZeroTrace/releases/latest)** — grab **`ZeroTrace-v1.0.0-win-x64.zip`**.
+2. Extract the folder anywhere and double-click **`ZeroTrace.exe`** (ideal for USB drives).
 
 ---
 

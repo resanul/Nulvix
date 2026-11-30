@@ -23,7 +23,7 @@
 | **Phase 1: Core Engine** | ARP Registry, MSI, UWP, Winget, ETW Monitor, Restart Manager Unlocker, Quarantine Rollback | ✅ **COMPLETED** | 36/36 Unit Tests Passing (`tests/ZeroTrace.Tests`) |
 | **Phase 2: Desktop Shell** | .NET 8 WinForms Host + WebView2 + React 19 UI with resizable columns & dark theme | ✅ **COMPLETED** | Verified via live WebView2 integration (`ZeroTrace.exe`) |
 | **Phase 3: Browser Extensions** | Multi-browser extension manager (Chrome, Edge, Brave, Firefox) with profile scanning & batch removal | ✅ **COMPLETED** | Tested across all 4 browser families |
-| **Phase 4: Standalone Exe** | Self-contained portable `.exe` without Node/npm/.NET dependencies, packaged into ZIP & GitHub Release tag | ✅ **COMPLETED** | `publish/ZeroTrace-v1.0.0-win-x64.zip` (82.8 MB) |
+| **Phase 4: Standalone Exe & Setup** | Self-contained Windows Setup Installer (`ZeroTrace-Setup-v1.0.0.exe`, 55 MB) + portable ZIP without Node/npm/.NET dependencies | ✅ **COMPLETED** | `publish/ZeroTrace-Setup-v1.0.0.exe` (55.2 MB) & `publish/ZeroTrace-v1.0.0-win-x64.zip` (82.8 MB) |
 | **Phase 5: SEO Website** | Static Pre-Rendering (SSG), 5 SEO routes, JSON-LD schemas (`SoftwareApplication`, `FAQPage`, `HowTo`), `sitemap.xml`, `robots.txt` | ✅ **COMPLETED** | Built via `npm run build` in `website/` (3.0s) |
 | **Phase 6: Vercel Deploy & Audit** | `vercel.json` security headers, immutable caching, cleanUrls, and GitHub sync for automatic Vercel build | ✅ **COMPLETED** | Synced to `main` branch |
 | **Phase 7: E2E Verification** | Automated 4-tier Puppeteer/Chrome headless test suite running 96 tests (Tier 1-4) + Lighthouse 100/100 | ✅ **COMPLETED** | 93 passed, 0 failed, 3 skips (`website/tests/e2e`) |

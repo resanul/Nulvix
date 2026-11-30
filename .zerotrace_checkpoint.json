@@ -31,10 +31,12 @@
     },
     {
       "phase": 4,
-      "name": "Standalone Windows Portable Executable",
+      "name": "Standalone Windows Portable Executable & Setup Installer",
       "status": "COMPLETED",
       "release_tag": "v1.0.0",
-      "bundle": "publish/ZeroTrace-v1.0.0-win-x64.zip",
+      "installer_exe": "publish/ZeroTrace-Setup-v1.0.0.exe",
+      "installer_size": "55.22 MB (Single-Click Windows Setup with Desktop/Start Menu shortcuts & Uninstaller)",
+      "portable_zip": "publish/ZeroTrace-v1.0.0-win-x64.zip",
       "download_url": "https://github.com/resanul/ZeroTrace/releases/latest",
       "runtime": "Self-contained .NET 8 (no Node.js/npm/.NET install needed by end users)"
     },

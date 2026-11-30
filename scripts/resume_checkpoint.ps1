@@ -31,7 +31,17 @@ if ((Test-Path $distIndex) -and (Test-Path $distSitemap)) {
     npm run build
 }
 
-Write-Host "`n[3/3] Checking Portable Release Zip..." -ForegroundColor Yellow
+Write-Host "`n[3/4] Checking Setup Installer EXE..." -ForegroundColor Yellow
+$setupPath = Join-Path $PSScriptRoot "..\publish\ZeroTrace-Setup-v1.0.0.exe"
+if (Test-Path $setupPath) {
+    $setupItem = Get-Item $setupPath
+    $sizeMb = [Math]::Round($setupItem.Length / 1MB, 2)
+    Write-Host "  -> Setup Installer EXE present ($sizeMb MB): $setupPath" -ForegroundColor Green
+} else {
+    Write-Warning "  -> Setup Installer EXE not found in publish/"
+}
+
+Write-Host "`n[4/4] Checking Portable Release Zip..." -ForegroundColor Yellow
 $zipPath = Join-Path $PSScriptRoot "..\publish\ZeroTrace-v1.0.0-win-x64.zip"
 if (Test-Path $zipPath) {
     $zipItem = Get-Item $zipPath

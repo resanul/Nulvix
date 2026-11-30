@@ -77,12 +77,13 @@ export const PRODUCT_FACTS = {
   author: 'Mir Resanul Karim',
   os: 'Windows 10 (1903+) & Windows 11 (x64)',
   operatingSystemSchema: 'Windows 10, Windows 11',
-  packageArchive: 'ZeroTrace-win-x64.zip',
+  packageArchive: 'ZeroTrace-Setup-v1.0.0.exe',
   executable: 'ZeroTrace.exe',
+  setupInstaller: 'ZeroTrace-Setup-v1.0.0.exe',
   elevatedHelper: 'ZeroTrace.Helper.exe',
-  downloadSize: '~82 MB',
+  downloadSize: '~55 MB',
   runtimeRequirement:
-    'Self-contained portable ZIP (.NET 8 + WebView2 bundled); no Node.js, npm, or .NET installation required',
+    'Self-contained Windows Setup Installer (.exe); no extra runtimes, Node.js, npm, or manual zip extraction required',
   architectureSummary:
     'Standard-user WebView2 UI paired with an on-demand elevated ZeroTrace.Helper.exe via SID-restricted Named Pipe IPC',
   defaultOgImage: '/images/og-cover.png',
