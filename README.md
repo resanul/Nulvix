@@ -11,10 +11,11 @@
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?logo=windows&logoColor=white)](#)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](#)
-[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](#)
-[![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)](#)
-[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)](#)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](#)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](#)
+[![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](#)
+[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4-38B2AC?logo=tailwind-css&logoColor=white)](#)
+[![Creator](https://img.shields.io/badge/Creator-Mir%20Resanul%20Karim-06b6d4?logo=github&logoColor=white)](https://github.com/resanul)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 *Zero telemetry. Zero advertisements. Zero hidden upsells. Pure performance.*
 
@@ -27,12 +28,12 @@
 **For clients and users:** You do **NOT** need to install Node.js, npm, or any .NET SDKs! ZeroTrace is packaged as a ready-to-run Windows application.
 
 ### Option 1: One-Click Windows Setup Installer (Recommended)
-1. **[👉 Download ZeroTrace Setup Installer (.exe)](https://github.com/resanul/ZeroTrace/releases/latest)** — grab **`ZeroTrace-Setup-v1.0.0.exe`** (~55 MB).
+1. **[👉 Download ZeroTrace Setup Installer (.exe)](https://github.com/resanul/ZeroTrace/releases/latest)** — grab **`ZeroTrace-Setup-v1.0.2.exe`** (~55 MB).
 2. Double-click the installer and follow the setup wizard.
 3. Automatically creates Desktop and Start Menu shortcuts and registers a clean Windows uninstaller.
 
 ### Option 2: Standalone Portable ZIP
-1. **[👉 Download ZeroTrace Portable ZIP](https://github.com/resanul/ZeroTrace/releases/latest)** — grab **`ZeroTrace-v1.0.0-win-x64.zip`**.
+1. **[👉 Download ZeroTrace Portable ZIP](https://github.com/resanul/ZeroTrace/releases/latest)** — grab **`ZeroTrace-win-x64.zip`**.
 2. Extract the folder anywhere and double-click **`ZeroTrace.exe`** (ideal for USB drives).
 
 ---
@@ -134,7 +135,7 @@ ZeroTrace is engineered with a modular, decoupling pattern combining the raw pow
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│               ZeroTrace.UI (React 18 + TS)             │
+│               ZeroTrace.UI (React 19 + TS)             │
 │        Vite • Tailwind CSS • Lucide Icons • Web        │
 └───────────────────────────▲────────────────────────────┘
                             │  JSON IPC (window.chrome.webview)
@@ -149,8 +150,9 @@ ZeroTrace is engineered with a modular, decoupling pattern combining the raw pow
 │  • QuarantineManager (Safe Backup & Rollback Engine)   │
 │  • InstallMonitor (Event Tracing for Windows - ETW)    │
 │  • ProcessUnlocker (Windows Restart Manager)           │
+│  • IntegrityGuard (SHA-256 Attribution & Anti-Tamper)  │
 ├────────────────────────────────────────────────────────┤
-│                 ZeroTrace.ElevatedHelper               │
+│                   ZeroTrace.Helper                     │
 │        Out-of-Process UAC Elevation Worker & Service   │
 └────────────────────────────────────────────────────────┘
 ```
@@ -213,12 +215,33 @@ dotnet test --logger "console;verbosity=detailed"
 
 ---
 
+## 👨‍💻 Author, Founder & Creator
+
+<table>
+  <tr>
+    <td align="left">
+      <h3>Mir Resanul Karim</h3>
+      <p><b>Founder, Lead Systems Architect &amp; Creator of ZeroTrace Uninstaller</b></p>
+      <p>
+        Designed and engineered from the ground up as a fast, privacy-first, zero-bloat Windows uninstaller and system sanitizer—without telemetry, ads, or background bloatware.
+      </p>
+      <ul>
+        <li><b>GitHub:</b> <a href="https://github.com/resanul">@resanul</a></li>
+        <li><b>Project Home:</b> <a href="https://github.com/resanul/ZeroTrace">github.com/resanul/ZeroTrace</a></li>
+        <li><b>Binary Attribution:</b> Embedded PE metadata (<code>Company</code> &amp; <code>LegalCopyright</code>), Inno Setup publisher signature, and runtime SHA-256 verification via <code>IntegrityGuard</code></li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## 📜 License
 
-This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the **MIT License** — Copyright &copy; 2026 **Mir Resanul Karim**. See the [LICENSE](LICENSE) file for details.
 
 ---
 
 <div align="center">
-<sub>Crafted with ❤️ for a cleaner, faster Windows experience.</sub>
+<sub>Crafted with ❤️ by <b>Mir Resanul Karim</b> for a cleaner, faster Windows experience.</sub>
 </div>
