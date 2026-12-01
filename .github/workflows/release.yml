@@ -38,9 +38,13 @@ jobs:
       - name: Install Inno Setup
         run: choco install innosetup --no-progress
 
+      - name: Run Unit Tests
+        run: dotnet test tests/ZeroTrace.Tests/ZeroTrace.Tests.csproj -c Release
+
       - name: Publish Self-Contained Windows Executable
         run: |
           $outDir = "publish\ZeroTrace-win-x64"
+          if (Test-Path $outDir) { Remove-Item $outDir -Recurse -Force }
           dotnet publish src/ZeroTrace.Helper/ZeroTrace.Helper.csproj -c Release -r win-x64 --self-contained true -o $outDir -p:PublishSingleFile=true
           dotnet publish src/ZeroTrace.App/ZeroTrace.App.csproj -c Release -r win-x64 --self-contained true -o $outDir
           
@@ -49,12 +53,17 @@ jobs:
           if (-not (Test-Path $uiDest)) { New-Item -ItemType Directory -Path $uiDest -Force | Out-Null }
           Copy-Item "src/ZeroTrace.UI/dist/*" -Destination $uiDest -Recurse -Force
           
-          # Copy executable as ZeroTrace.exe
-          Copy-Item "$outDir\ZeroTrace.App.exe" "$outDir\ZeroTrace.exe" -Force
+          # Ensure ZeroTrace.exe exists (AssemblyName=ZeroTrace produces it directly)
+          if (Test-Path "$outDir\ZeroTrace.App.exe") {
+            Copy-Item "$outDir\ZeroTrace.App.exe" "$outDir\ZeroTrace.exe" -Force
+          } elseif (-not (Test-Path "$outDir\ZeroTrace.exe")) {
+            throw "ZeroTrace.exe not found in $outDir"
+          }
           
           # Also populate versioned directory for installer script
           $verDir = "publish\ZeroTrace-v1.0.0-win-x64"
-          if (-not (Test-Path $verDir)) { New-Item -ItemType Directory -Path $verDir -Force | Out-Null }
+          if (Test-Path $verDir) { Remove-Item $verDir -Recurse -Force }
+          New-Item -ItemType Directory -Path $verDir -Force | Out-Null
           Copy-Item "$outDir\*" -Destination $verDir -Recurse -Force
 
       - name: Build Windows Setup Installer (.exe)
