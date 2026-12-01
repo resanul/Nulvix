@@ -15,6 +15,7 @@
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](#)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4-38B2AC?logo=tailwind-css&logoColor=white)](#)
 [![Creator](https://img.shields.io/badge/Creator-Mir%20Resanul%20Karim-06b6d4?logo=github&logoColor=white)](https://github.com/resanul)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Mir%20Resanul%20Karim-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/resanul/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 *Zero telemetry. Zero advertisements. Zero hidden upsells. Pure performance.*
@@ -226,6 +227,7 @@ dotnet test --logger "console;verbosity=detailed"
         Designed and engineered from the ground up as a fast, privacy-first, zero-bloat Windows uninstaller and system sanitizer—without telemetry, ads, or background bloatware.
       </p>
       <ul>
+        <li><b>LinkedIn:</b> <a href="https://www.linkedin.com/in/resanul/">linkedin.com/in/resanul</a></li>
         <li><b>GitHub:</b> <a href="https://github.com/resanul">@resanul</a></li>
         <li><b>Project Home:</b> <a href="https://github.com/resanul/ZeroTrace">github.com/resanul/ZeroTrace</a></li>
         <li><b>Binary Attribution:</b> Embedded PE metadata (<code>Company</code> &amp; <code>LegalCopyright</code>), Inno Setup publisher signature, and runtime SHA-256 verification via <code>IntegrityGuard</code></li>

@@ -1456,14 +1456,24 @@ export default function App() {
                 </div>
                 <div className="flex justify-between items-center text-[10px] text-zinc-400 pt-1">
                   <span>Copyright &copy; 2026 Mir Resanul Karim. All rights reserved.</span>
-                  <a
-                    href="https://github.com/resanul/ZeroTrace"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-cyan-400 hover:underline flex items-center gap-1"
-                  >
-                    GitHub Repository <ExternalLink className="w-2.5 h-2.5" />
-                  </a>
+                  <div className="flex items-center gap-3">
+                    <a
+                      href="https://www.linkedin.com/in/resanul/"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-cyan-400 hover:underline flex items-center gap-1"
+                    >
+                      LinkedIn <ExternalLink className="w-2.5 h-2.5" />
+                    </a>
+                    <a
+                      href="https://github.com/resanul/ZeroTrace"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-cyan-400 hover:underline flex items-center gap-1"
+                    >
+                      GitHub <ExternalLink className="w-2.5 h-2.5" />
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>

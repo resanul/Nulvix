@@ -19,7 +19,7 @@ import { ComparisonTable } from '../components/ComparisonTable.tsx';
 import { FaqAccordion } from '../components/FaqAccordion.tsx';
 import { Layout } from '../components/Layout.tsx';
 import { Walkthrough } from '../components/Walkthrough.tsx';
-import { DOWNLOAD_URL, PRODUCT_FACTS, REPO_URL } from '../config/site.ts';
+import { DOWNLOAD_URL, LINKEDIN_URL, PRODUCT_FACTS, REPO_URL } from '../config/site.ts';
 import {
   ARCHITECTURE_CARDS,
   CAPABILITIES_GRID,
@@ -100,7 +100,15 @@ export function HomePage() {
           </h1>
 
           <p className="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
-            Rated the <strong>best windows uninstaller</strong> and <strong>free windows uninstaller</strong>: a modern <strong>open-source uninstaller</strong> built as the premier <strong>revo uninstaller alternative</strong> and <strong>iobit uninstaller alternative</strong> for a truly <strong>clean uninstaller without bloat</strong>. Install in one click with <strong className="text-white font-semibold">{PRODUCT_FACTS.packageArchive}</strong> (or extract portable ZIP) and run <code className="font-mono text-cyan-300">{PRODUCT_FACTS.executable}</code> on Windows 10 &amp; 11 with zero ads, zero telemetry, embedded UI assets, Strong-Name anti-tamper protection, and Obfuscar IL hardening. Created &amp; signed by <strong className="text-white font-semibold">{PRODUCT_FACTS.author}</strong>.
+            Rated the <strong>best windows uninstaller</strong> and <strong>free windows uninstaller</strong>: a modern <strong>open-source uninstaller</strong> built as the premier <strong>revo uninstaller alternative</strong> and <strong>iobit uninstaller alternative</strong> for a truly <strong>clean uninstaller without bloat</strong>. Install in one click with <strong className="text-white font-semibold">{PRODUCT_FACTS.packageArchive}</strong> (or extract portable ZIP) and run <code className="font-mono text-cyan-300">{PRODUCT_FACTS.executable}</code> on Windows 10 &amp; 11 with zero ads, zero telemetry, embedded UI assets, Strong-Name anti-tamper protection, and Obfuscar IL hardening. Created &amp; signed by{' '}
+            <a
+              href={LINKEDIN_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-cyan-300 font-semibold hover:text-cyan-200 underline underline-offset-4"
+            >
+              {PRODUCT_FACTS.author}
+            </a>.
           </p>
 
           {/* Primary & Secondary CTAs */}

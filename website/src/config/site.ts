@@ -3,6 +3,7 @@ export const DOWNLOAD_URL = 'https://github.com/resanul/ZeroTrace/releases/lates
 export const RELEASES_URL = 'https://github.com/resanul/ZeroTrace/releases' as const;
 export const REPO_URL = 'https://github.com/resanul/ZeroTrace' as const;
 export const ISSUES_URL = 'https://github.com/resanul/ZeroTrace/issues' as const;
+export const LINKEDIN_URL = 'https://www.linkedin.com/in/resanul/' as const;
 
 interface ProcessLike {
   env?: Record<string, string | undefined>;

@@ -3,6 +3,7 @@ import { Download, Menu, X } from 'lucide-react';
 import {
   DOWNLOAD_URL,
   ISSUES_URL,
+  LINKEDIN_URL,
   NAV_LINKS,
   PRODUCT_FACTS,
   RELEASES_URL,
@@ -182,6 +183,14 @@ export function Layout({ currentPath, children }: LayoutProps) {
               </p>
             </div>
             <div className="flex flex-wrap gap-5 text-sm">
+              <a
+                href={LINKEDIN_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-slate-300 hover:text-cyan-300 transition-colors"
+              >
+                LinkedIn
+              </a>
               <a
                 href={REPO_URL}
                 target="_blank"

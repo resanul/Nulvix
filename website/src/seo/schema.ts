@@ -3,7 +3,7 @@ import {
   type BreadcrumbItem,
   type RouteMeta,
 } from '../config/routes.ts';
-import { DOWNLOAD_URL, PRODUCT_FACTS } from '../config/site.ts';
+import { DOWNLOAD_URL, LINKEDIN_URL, PRODUCT_FACTS } from '../config/site.ts';
 import {
   getRouteFaqs,
   getRouteHowTo,
@@ -48,6 +48,8 @@ export interface SoftwareApplicationSchema {
   author: {
     '@type': 'Person';
     name: string;
+    url: string;
+    sameAs: readonly string[];
   };
   offers: {
     '@type': 'Offer';
@@ -172,6 +174,8 @@ export function buildSoftwareApplicationSchema(
     author: {
       '@type': 'Person',
       name: PRODUCT_FACTS.author,
+      url: LINKEDIN_URL,
+      sameAs: [LINKEDIN_URL, 'https://github.com/resanul'],
     },
     offers: {
       '@type': 'Offer',
