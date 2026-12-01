@@ -1,4 +1,4 @@
-export const DEFAULT_SITE_URL = 'https://zerotrace.vercel.app' as const;
+export const DEFAULT_SITE_URL = 'https://zerotrace-peach.vercel.app' as const;
 export const DOWNLOAD_URL = 'https://github.com/resanul/ZeroTrace/releases/latest' as const;
 export const RELEASES_URL = 'https://github.com/resanul/ZeroTrace/releases' as const;
 export const REPO_URL = 'https://github.com/resanul/ZeroTrace' as const;
