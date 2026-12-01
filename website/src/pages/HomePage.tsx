@@ -80,7 +80,7 @@ export function HomePage() {
               •
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 font-semibold">
-              <span>Portable Windows x64 ZIP ({PRODUCT_FACTS.downloadSize})</span>
+              <span>Windows x64 Setup EXE &amp; Portable ZIP ({PRODUCT_FACTS.downloadSize})</span>
             </span>
             <span aria-hidden="true" className="text-slate-400">
               •
@@ -100,7 +100,7 @@ export function HomePage() {
           </h1>
 
           <p className="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
-            Rated the <strong>best windows uninstaller</strong> and <strong>free windows uninstaller</strong>: a modern <strong>open-source uninstaller</strong> built as the premier <strong>revo uninstaller alternative</strong> and <strong>iobit uninstaller alternative</strong> for a truly <strong>clean uninstaller without bloat</strong>. Extract <strong className="text-white font-semibold">portable ZIP ({PRODUCT_FACTS.packageArchive})</strong> and launch <code className="font-mono text-cyan-300">{PRODUCT_FACTS.executable}</code> on Windows 10 &amp; 11 with zero setup, zero ads, and zero telemetry. Created by {PRODUCT_FACTS.author}.
+            Rated the <strong>best windows uninstaller</strong> and <strong>free windows uninstaller</strong>: a modern <strong>open-source uninstaller</strong> built as the premier <strong>revo uninstaller alternative</strong> and <strong>iobit uninstaller alternative</strong> for a truly <strong>clean uninstaller without bloat</strong>. Install in one click with <strong className="text-white font-semibold">{PRODUCT_FACTS.packageArchive}</strong> (or extract portable ZIP) and run <code className="font-mono text-cyan-300">{PRODUCT_FACTS.executable}</code> on Windows 10 &amp; 11 with zero ads, zero telemetry, embedded UI assets, Strong-Name anti-tamper protection, and Obfuscar IL hardening. Created &amp; signed by <strong className="text-white font-semibold">{PRODUCT_FACTS.author}</strong>.
           </p>
 
           {/* Primary & Secondary CTAs */}
@@ -310,13 +310,13 @@ export function HomePage() {
       >
         <div className="space-y-2 text-center max-w-2xl mx-auto">
           <h2 id="download-card-heading" className="text-2xl sm:text-3xl font-bold text-white">
-            Get ZeroTrace v{PRODUCT_FACTS.version} — Portable Windows x64 ZIP
+            Get ZeroTrace v{PRODUCT_FACTS.version} — Setup EXE &amp; Portable Windows x64 ZIP
           </h2>
           <p className="text-sm sm:text-base text-slate-300">
-            Self-contained for {PRODUCT_FACTS.os}. Extract{' '}
+            Self-contained for {PRODUCT_FACTS.os}. Run{' '}
             <code className="font-mono text-cyan-300">{PRODUCT_FACTS.packageArchive}</code>{' '}
-            ({PRODUCT_FACTS.downloadSize}) and run{' '}
-            <code className="font-mono text-cyan-300">{PRODUCT_FACTS.executable}</code>—no setup wizard, no Node.js, and no .NET installation required.
+            ({PRODUCT_FACTS.downloadSize}) or portable ZIP to launch{' '}
+            <code className="font-mono text-cyan-300">{PRODUCT_FACTS.executable}</code>—no Node.js, no npm, and no .NET installation required.
           </p>
         </div>
 

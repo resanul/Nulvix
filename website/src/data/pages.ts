@@ -215,7 +215,7 @@ export const SEO_GUIDE_CARDS: readonly GuideLinkCard[] = [
     badge: 'Comparison',
     title: 'Revo Uninstaller Alternative',
     description:
-      'Compare ZeroTrace v1.0.0 against Revo Free and Pro—get live ETW install tracking, Force Unlocker, and Quarantine rollback free under MIT.',
+      'Compare ZeroTrace v1.0.2 against Revo Free and Pro—get live ETW install tracking, Force Unlocker, and Quarantine rollback free under MIT.',
     ctaLabel: 'Compare vs Revo',
   },
   {

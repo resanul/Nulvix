@@ -178,7 +178,7 @@ export function Layout({ currentPath, children }: LayoutProps) {
                 {PRODUCT_FACTS.fullName} v{PRODUCT_FACTS.version}
               </p>
               <p className="text-sm text-slate-400">
-                {PRODUCT_FACTS.license} License • {PRODUCT_FACTS.author} • {PRODUCT_FACTS.os}
+                {PRODUCT_FACTS.license} License • Created &amp; Signed by <span className="text-cyan-300 font-medium">{PRODUCT_FACTS.author}</span> • {PRODUCT_FACTS.os}
               </p>
             </div>
             <div className="flex flex-wrap gap-5 text-sm">

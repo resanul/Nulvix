@@ -23,7 +23,7 @@ export function ComparisonTable({
   heading = 'Head-to-Head Comparison: ZeroTrace vs Others',
   headingId = 'comparison-heading',
   subtitle = 'See how ZeroTrace compares to commercial uninstallers and default Windows Add/Remove Programs.',
-  caption = 'Feature comparison between ZeroTrace v1.0.0, IObit Uninstaller, Revo Uninstaller, and Windows Settings',
+  caption = 'Feature comparison between ZeroTrace v1.0.2, IObit Uninstaller, Revo Uninstaller, and Windows Settings',
   columns,
   showIobit = true,
   showRevo = true,

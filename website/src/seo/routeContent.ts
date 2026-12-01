@@ -26,12 +26,12 @@ const ROUTE_FAQS: Record<RouteId, readonly FaqEntry[]> = {
     {
       question: 'Is ZeroTrace truly free and open source without hidden upsells?',
       answer:
-        'Yes. ZeroTrace v1.0.0 is 100% free and open source under the MIT License. There are no Pro tiers, no nag popups, no bundled offers, and zero telemetry.',
+        'Yes. ZeroTrace v1.0.2 is 100% free and open source under the MIT License. There are no Pro tiers, no nag popups, no bundled offers, and zero telemetry.',
     },
     {
       question: 'Do I need to install Node.js, npm, or the .NET runtime to run ZeroTrace?',
       answer:
-        'No. Download ZeroTrace-Setup-v1.0.0.exe (~55 MB) and run the installer. ZeroTrace is a fully self-contained Windows x64 application with .NET 8 and WebView2 runtime bundled. No technical setup, Node.js, or npm required.',
+        'No. Download ZeroTrace-Setup-v1.0.2.exe (~56 MB) and run the installer. ZeroTrace is a fully self-contained Windows x64 application with .NET 8, embedded WebView2 UI, and anti-tamper protection bundled. No technical setup, Node.js, or npm required.',
     },
     {
       question: 'How does ZeroTrace prevent accidental deletion of critical Windows files?',
@@ -118,15 +118,15 @@ const HOW_TO_GUIDES: Record<'uninstall-guide' | 'extensions-guide', HowToGuideEn
   'uninstall-guide': {
     name: 'How to Completely Uninstall Programs on Windows 10 & 11 with ZeroTrace',
     description:
-      'Remove desktop Win32 and Windows Store UWP apps along with AppData, ProgramData, and Registry leftovers using ZeroTrace v1.0.0.',
+      'Remove desktop Win32 and Windows Store UWP apps along with AppData, ProgramData, and Registry leftovers using ZeroTrace v1.0.2.',
     totalTime: 'PT3M',
     image: '/images/04-residual-cleanup-modal.png',
-    tools: ['ZeroTrace Uninstaller v1.0.0 (Windows x64 Setup Installer)'],
+    tools: ['ZeroTrace Uninstaller v1.0.2 (Windows x64 Setup Installer)'],
     supplies: ['Windows 10 (1903+) or Windows 11 (x64)'],
     steps: [
       {
         name: 'Install and launch ZeroTrace',
-        text: 'Download ZeroTrace-Setup-v1.0.0.exe from official GitHub Releases and run the setup wizard. ZeroTrace launches immediately without extra dependencies.',
+        text: 'Download ZeroTrace-Setup-v1.0.2.exe from official GitHub Releases and run the setup wizard. ZeroTrace launches immediately without extra dependencies.',
         image: '/images/01-programs.png',
       },
       {
@@ -149,10 +149,10 @@ const HOW_TO_GUIDES: Record<'uninstall-guide' | 'extensions-guide', HowToGuideEn
   'extensions-guide': {
     name: 'How to Remove Browser Extensions on Windows Across Chrome, Edge, Brave & Firefox',
     description:
-      'Audit disk usage and cleanly remove unwanted browser extensions across multiple Windows browser profiles using ZeroTrace v1.0.0.',
+      'Audit disk usage and cleanly remove unwanted browser extensions across multiple Windows browser profiles using ZeroTrace v1.0.2.',
     totalTime: 'PT2M',
     image: '/images/03-browser-extensions.png',
-    tools: ['ZeroTrace Uninstaller v1.0.0 (Windows x64 Portable ZIP)'],
+    tools: ['ZeroTrace Uninstaller v1.0.2 (Windows x64 Portable ZIP)'],
     supplies: ['Google Chrome, Microsoft Edge, Brave, or Mozilla Firefox on Windows'],
     steps: [
       {
