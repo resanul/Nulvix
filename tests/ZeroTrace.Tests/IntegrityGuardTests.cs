@@ -1,3 +1,4 @@
+using System.Security;
 using Xunit;
 using ZeroTrace.Core.Security;
 
@@ -11,6 +12,7 @@ public class IntegrityGuardTests
         Assert.Equal("Mir Resanul Karim", IntegrityGuard.CreatorName);
         Assert.Contains("Mir Resanul Karim", IntegrityGuard.CopyrightNotice);
         Assert.False(string.IsNullOrWhiteSpace(IntegrityGuard.ProductSignature));
+        Assert.Equal("e8f92328119eb4c6", IntegrityGuard.ExpectedPublicKeyToken);
     }
 
     [Fact]
@@ -25,14 +27,25 @@ public class IntegrityGuardTests
     }
 
     [Fact]
-    public void VerifyIntegrity_ValidatesAuthenticity()
+    public void VerifyIntegrity_ValidatesAuthenticityAndStrongNameKey()
     {
         var report = IntegrityGuard.VerifyIntegrity();
 
         Assert.NotNull(report);
         Assert.Equal(IntegrityGuard.CreatorName, report.Creator);
         Assert.Equal(IntegrityGuard.ProductSignature, report.SignatureToken);
-        Assert.True(report.IsAuthentic, "Assembly attributes must match Mir Resanul Karim.");
+        Assert.Equal(IntegrityGuard.ExpectedPublicKeyToken, report.PublicKeyToken);
+        Assert.True(report.IsAuthentic, "Assembly attributes and strong-name key must match Mir Resanul Karim.");
         Assert.False(report.TamperDetected, "No tampering should be detected on unmodified build.");
+        Assert.Null(report.FailureReason);
+    }
+
+    [Fact]
+    public void EnforceApplicationIntegrity_BlocksForeignOrTamperedAssembly()
+    {
+        var ex = Assert.Throws<SecurityException>(() =>
+            IntegrityGuard.EnforceApplicationIntegrity(typeof(string).Assembly));
+
+        Assert.Contains("Integrity verification failed", ex.Message);
     }
 }

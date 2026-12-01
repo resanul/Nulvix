@@ -147,8 +147,11 @@ export interface IntegrityReport {
   product: string;
   signatureToken: string;
   signatureHash: string;
+  publicKeyToken: string;
+  embeddedUiSha256: string;
   isAuthentic: boolean;
   tamperDetected: boolean;
+  failureReason?: string | null;
   verificationTimestamp: string;
 }
 

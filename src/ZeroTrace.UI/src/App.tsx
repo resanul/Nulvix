@@ -1433,19 +1433,26 @@ export default function App() {
                   <div className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>Security &amp; Tamper Protection</div>
                   <div className="text-sm font-semibold text-emerald-400 flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                    Runtime Integrity Guard
+                    Strict Anti-Tamper + Strong-Name
                   </div>
-                  <div className="text-[10px] text-zinc-400">Zero Telemetry • Anti-Tamper • Immutable</div>
+                  <div className="text-[10px] text-zinc-400">
+                    PublicKeyToken: <span className="font-mono text-zinc-200">{integrityReport?.publicKeyToken || 'e8f92328119eb4c6'}</span> • Obfuscated IL
+                  </div>
                 </div>
               </div>
 
               <div className="p-3 rounded-lg border text-[11px] font-mono space-y-1.5" style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)' }}>
                 <div className="flex justify-between text-zinc-400">
                   <span>Cryptographic Signature Fingerprint:</span>
-                  <span className="text-emerald-400 font-semibold">AUTHENTIC &amp; UNTAMPERED</span>
+                  <span className="text-emerald-400 font-semibold">
+                    {integrityReport?.tamperDetected ? 'TAMPER DETECTED' : 'AUTHENTIC & UNTAMPERED'}
+                  </span>
                 </div>
-                <div className="text-[10px] text-zinc-300 break-all select-all bg-black/40 p-2 rounded border border-white/5">
-                  {integrityReport?.signatureToken ?? 'ZT-2026-MRK-7F9B-4D1E-8C3A-ZERO-TRACE-PROD-SIG'}
+                <div className="text-[10px] text-zinc-300 break-all select-all bg-black/40 p-2 rounded border border-white/5 space-y-1">
+                  <div>Sig: {integrityReport?.signatureToken ?? 'ZT-2026-MRK-7F9B-4D1E-8C3A-ZERO-TRACE-PROD-SIG'}</div>
+                  {integrityReport?.embeddedUiSha256 && (
+                    <div className="text-cyan-400/90">Embedded UI SHA-256: {integrityReport.embeddedUiSha256}</div>
+                  )}
                 </div>
                 <div className="flex justify-between items-center text-[10px] text-zinc-400 pt-1">
                   <span>Copyright &copy; 2026 Mir Resanul Karim. All rights reserved.</span>

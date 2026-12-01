@@ -1,0 +1,52 @@
+<?xml version='1.0'?>
+<Obfuscator>
+  <Var name="InPath" value="publish\ZeroTrace-win-x64" />
+  <Var name="OutPath" value="publish\ZeroTrace-obf" />
+  <Var name="KeyFile" value="ZeroTrace.snk" />
+  <Var name="KeepPublicApi" value="false" />
+  <Var name="HidePrivateApi" value="true" />
+  <Var name="RenameProperties" value="true" />
+  <Var name="RenameEvents" value="true" />
+  <Var name="RenameFields" value="true" />
+  <Var name="HideStrings" value="true" />
+  <Var name="OptimizeMethods" value="true" />
+  <Var name="SuppressIldasm" value="true" />
+  <Var name="UseUnicodeNames" value="true" />
+  <Var name="LogFile" value="publish\obfuscar-map.xml" />
+
+  <AssemblySearchPath path="publish\ZeroTrace-win-x64" />
+
+  <Module file="$(InPath)\ZeroTrace.Core.dll">
+    <!-- Preserve JSON-serialized Models, IPC DTOs, and IntegrityReport contract names -->
+    <SkipNamespace name="ZeroTrace.Core.Models" />
+    <SkipNamespace name="ZeroTrace.Core.Ipc" />
+    <SkipType name="ZeroTrace.Core.Security.IntegrityReport" skipProperties="true" skipMethods="true" skipFields="true" />
+    <SkipType name="ZeroTrace.Core.Queue.UninstallQueueOptions" skipProperties="true" skipMethods="true" skipFields="true" />
+    <SkipType name="ZeroTrace.Core.Queue.AppUninstallOutcome" skipProperties="true" skipMethods="true" skipFields="true" />
+    <SkipType name="ZeroTrace.Core.Queue.QueueProgressUpdate" skipProperties="true" skipMethods="true" skipFields="true" />
+    <SkipType name="ZeroTrace.Core.Unlocker.LockingProcessInfo" skipProperties="true" skipMethods="true" skipFields="true" />
+    <SkipType name="ZeroTrace.Core.Unlocker.UnlockAndDeleteResult" skipProperties="true" skipMethods="true" skipFields="true" />
+    <SkipType name="ZeroTrace.Core.Monitor.InstallSnapshot" skipProperties="true" skipMethods="true" skipFields="true" />
+    <SkipType name="ZeroTrace.Core.Monitor.InstallMonitorProgress" skipProperties="true" skipMethods="true" skipFields="true" />
+    <SkipType name="ZeroTrace.Core.Installers.UninstallRunResult" skipProperties="true" skipMethods="true" skipFields="true" />
+    <SkipType name="ZeroTrace.Core.Installers.UninstallCommand" skipProperties="true" skipMethods="true" skipFields="true" />
+    <SkipType name="ZeroTrace.Core.Safety.SafetyEvaluation" skipProperties="true" skipMethods="true" skipFields="true" />
+    <SkipType name="ZeroTrace.Core.Abstractions.RegistryHiveKind" skipProperties="true" skipMethods="true" skipFields="true" />
+    <SkipType name="ZeroTrace.Core.Abstractions.RegistryViewKind" skipProperties="true" skipMethods="true" skipFields="true" />
+    <SkipType name="ZeroTrace.Core.Abstractions.RegistryKeySnapshot" skipProperties="true" skipMethods="true" skipFields="true" />
+    <SkipType name="ZeroTrace.Core.Abstractions.ProcessExecutionResult" skipProperties="true" skipMethods="true" skipFields="true" />
+    <SkipType name="ZeroTrace.Core.Abstractions.ServiceEntry" skipProperties="true" skipMethods="true" skipFields="true" />
+    <SkipType name="ZeroTrace.Core.Abstractions.ScheduledTaskEntry" skipProperties="true" skipMethods="true" skipFields="true" />
+    <!-- Preserve P/Invoke StructLayout native interop types -->
+    <SkipType name="ZeroTrace.Core.Unlocker.WindowsLockedFileUnlocker+RM_UNIQUE_PROCESS" skipProperties="true" skipMethods="true" skipFields="true" />
+    <SkipType name="ZeroTrace.Core.Unlocker.WindowsLockedFileUnlocker+RM_PROCESS_INFO" skipProperties="true" skipMethods="true" skipFields="true" />
+    <!-- Preserve IntegrityGuard public entry points called across assemblies while obfuscating internals & hiding strings -->
+    <SkipType name="ZeroTrace.Core.Security.IntegrityGuard" skipProperties="true" skipMethods="true" skipFields="false" />
+  </Module>
+
+  <Module file="$(InPath)\ZeroTrace.dll">
+    <SkipType name="ZeroTrace.App.Services.AppIconExtractor+SHFILEINFO" skipProperties="true" skipMethods="true" skipFields="true" />
+  </Module>
+
+  <Module file="$(InPath)\ZeroTrace.Helper.dll" />
+</Obfuscator>

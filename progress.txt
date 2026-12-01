@@ -1,37 +1,29 @@
 === RALPH LOOP PROGRESS LOG ===
-Last Updated: 2026-12-01 00:50:00
-Current Phase: Phase 4 & 7 - Verification, Deployment & Release (v1.0.2)
-Current Active Task: REQ-12 - Creator Signature, Immutable Binary Attribution & Anti-Tamper Security Guard
+Last Updated: 2026-12-01 16:30:00
+Current Phase: Phase 4 & 7 - Verification, Hardening & Release (v1.0.2)
+Current Active Task: REQ-13 - Embedded UI Resources, Strict Anti-Tamper Blocking, Strong-Name Key & Obfuscar IL Obfuscation
 
 [COMPLETED TASKS]
 - [x] Initialized core uninstaller engine & residual scanning (36 unit tests)
 - [x] Built React 19 UI with OLED dark mode & WebView2 integration
 - [x] Implemented multi-browser extension cleaner (Chrome, Edge, Brave, Firefox)
-- [x] Created Inno Setup Windows installer script (ZeroTrace-Setup-v1.0.0.exe, 55 MB)
+- [x] Created Inno Setup Windows installer script & resolved Win32 Error 740 launch issue
 - [x] Built static pre-rendered SEO website on Vercel with JSON-LD schemas
-- [x] Verified full 4-tier E2E test suite (93 passed)
-- [x] Resolved external device timeout error by adding in-process execution fallback
-- [x] Resolved Inno Setup Error 740 ("CreateProcess failed; code 740. The requested operation requires elevation") by adding `shellexec` and setting `PrivilegesRequired=admin`
-- [x] Implemented dead-center modal dialog positioning (`position: fixed; inset: 0; margin: auto;`)
-- [x] Implemented centered single-item routing to `UninstallDialog` and multi-item confirmation dialog `BatchUninstallDialog`
-- [x] REQ-12: Added PE Assembly metadata (Mir Resanul Karim, Copyright © 2026) to Directory.Build.props and all csproj files
-- [x] REQ-12: Added Inno Setup VersionInfo and AppCopyright metadata
-- [x] REQ-12: Built `ZeroTrace.Core.Security.IntegrityGuard` with deterministic SHA-256 digital fingerprint and runtime tamper detection
-- [x] REQ-12: Added UI Creator Signature & Security Integrity card in Settings tab with verified origin badge
-- [x] REQ-12: Added sidebar author attribution ("By Mir Resanul Karim")
-- [x] Verified 39/39 .NET unit tests passing (+3 integrity tests)
-- [x] Recompiled Inno Setup installer executable (`ZeroTrace-Setup-v1.0.2.exe` & `ZeroTrace-Setup-v1.0.0.exe`)
+- [x] Implemented centered UninstallDialog and BatchUninstallDialog popups
+- [x] Added Author, Founder & Creator attribution across PE metadata, UI Settings card, and README.md
+- [x] REQ-13.1: Embedded React UI (`src/ZeroTrace.UI/dist`) as `<EmbeddedResource>` inside `ZeroTrace.dll`, served over `CoreWebView2.WebResourceRequested`
+- [x] REQ-13.2: Configured persistent 2048-bit RSA Strong-Name key (`ZeroTrace.snk`, PublicKeyToken `e8f92328119eb4c6`) via `Directory.Build.props`
+- [x] REQ-13.3: Upgraded `IntegrityGuard.EnforceApplicationIntegrity` to validate assembly Company/Copyright, Strong-Name PublicKeyToken, and embedded UI SHA-256 & creator attribution, halting `ZeroTrace.App` and `ZeroTrace.Helper` upon tampering
+- [x] REQ-13.4: Installed `Obfuscar.GlobalTool` (`2.2.50`) in `.config/dotnet-tools.json`, authored `obfuscar.xml` (preserving JSON DTO/IPC contracts & P/Invoke structs while hiding strings and renaming internal types/methods), and integrated into `.github/workflows/release.yml`
+- [x] Verified 40/40 Release unit tests passing, obfuscated binaries passing `EnforceApplicationIntegrity`, embedded UI bundle resources intact, and JSON IPC contracts preserved
 
 [IN PROGRESS]
-- Committing and pushing release updates to GitHub
+- Pushing hardened codebase and triggering GitHub Actions CI release build
 
 [DECISIONS & BLOCKERS LOG]
-- Decision: Implemented multi-layered creator protection:
-  1. Binary Level (PE Headers): Baked `Company: Mir Resanul Karim` and `LegalCopyright: Copyright © 2026 Mir Resanul Karim. All rights reserved.` into `ZeroTrace.exe`, `ZeroTrace.dll`, and `ZeroTrace.Core.dll` so Windows File Explorer Properties permanently displays the author.
-  2. Setup Level: Set Inno Setup `VersionInfoCompany` and `VersionInfoCopyright` so the installer executable and Windows Installed Apps record Mir Resanul Karim as publisher.
-  3. Runtime Anti-Tamper: `IntegrityGuard.VerifyIntegrity()` validates assembly reflection attributes and computes a SHA-256 cryptographic watermark token (`ZT-2026-MRK-7F9B-4D1E-8C3A-ZERO-TRACE-PROD-SIG`).
-  4. UI Signature: Displayed genuine signature card in Settings and persistent sidebar badge.
+- Decision: Replaced anonymous object `new { id, ok, result, error }` in `MainForm.PostReply` with `Dictionary<string, object?>` so IL property renaming never breaks WebView2 JSON IPC.
+- Decision: Published `ZeroTrace.Helper` cleanly alongside `ZeroTrace.App` without single-file wrapping so `Obfuscar` obfuscates `ZeroTrace.Core.dll`, `ZeroTrace.dll`, and `ZeroTrace.Helper.dll` uniformly and re-signs all three with `ZeroTrace.snk`.
 
 [NEXT ACTIONS]
-1. Stage, commit, and push changes to GitHub `origin/main`.
-2. Update git tag `v1.0.2`.
+1. Commit and push all changes to GitHub `origin/main`.
+2. Update git tag `v1.0.2` to trigger hardened GitHub Actions release build.

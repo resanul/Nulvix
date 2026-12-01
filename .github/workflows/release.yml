@@ -38,29 +38,37 @@ jobs:
       - name: Install Inno Setup
         run: choco install innosetup --no-progress
 
+      - name: Restore .NET Tools (Obfuscar)
+        run: dotnet tool restore
+
       - name: Run Unit Tests
         run: dotnet test tests/ZeroTrace.Tests/ZeroTrace.Tests.csproj -c Release
 
-      - name: Publish Self-Contained Windows Executable
+      - name: Publish, Harden & Obfuscate Windows Executable
         run: |
           $outDir = "publish\ZeroTrace-win-x64"
+          $obfDir = "publish\ZeroTrace-obf"
           if (Test-Path $outDir) { Remove-Item $outDir -Recurse -Force }
-          dotnet publish src/ZeroTrace.Helper/ZeroTrace.Helper.csproj -c Release -r win-x64 --self-contained true -o $outDir -p:PublishSingleFile=true
+          if (Test-Path $obfDir) { Remove-Item $obfDir -Recurse -Force }
+
+          # Publish Helper & App (UI assets from src/ZeroTrace.UI/dist are embedded inside ZeroTrace.dll)
+          dotnet publish src/ZeroTrace.Helper/ZeroTrace.Helper.csproj -c Release -r win-x64 --self-contained true -o $outDir
           dotnet publish src/ZeroTrace.App/ZeroTrace.App.csproj -c Release -r win-x64 --self-contained true -o $outDir
-          
-          # Copy UI
-          $uiDest = "$outDir\ui"
-          if (-not (Test-Path $uiDest)) { New-Item -ItemType Directory -Path $uiDest -Force | Out-Null }
-          Copy-Item "src/ZeroTrace.UI/dist/*" -Destination $uiDest -Recurse -Force
-          
+
+          # Apply IL Obfuscation + String Encryption + Strong-Name Re-signing
+          dotnet tool run obfuscar.console obfuscar.xml
+          Copy-Item "$obfDir\*.dll" -Destination $outDir -Force
+          Remove-Item $obfDir -Recurse -Force
+          Remove-Item "publish\obfuscar-map.xml" -ErrorAction SilentlyContinue
+
           # Ensure ZeroTrace.exe exists (AssemblyName=ZeroTrace produces it directly)
           if (Test-Path "$outDir\ZeroTrace.App.exe") {
             Copy-Item "$outDir\ZeroTrace.App.exe" "$outDir\ZeroTrace.exe" -Force
           } elseif (-not (Test-Path "$outDir\ZeroTrace.exe")) {
             throw "ZeroTrace.exe not found in $outDir"
           }
-          
-          # Also populate versioned directory for installer script
+
+          # Populate staging directory for Inno Setup installer script
           $verDir = "publish\ZeroTrace-v1.0.0-win-x64"
           if (Test-Path $verDir) { Remove-Item $verDir -Recurse -Force }
           New-Item -ItemType Directory -Path $verDir -Force | Out-Null

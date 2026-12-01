@@ -35,11 +35,10 @@
     <ProjectReference Include="..\ZeroTrace.Helper\ZeroTrace.Helper.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Content Include="..\ZeroTrace.UI\dist\**\*.*" Condition="Exists('..\ZeroTrace.UI\dist')">
-      <Link>ui\%(RecursiveDir)%(Filename)%(Extension)</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
+  <ItemGroup Condition="Exists('..\ZeroTrace.UI\dist')">
+    <EmbeddedResource Include="..\ZeroTrace.UI\dist\**\*.*">
+      <LogicalName>ZeroTrace.UI.%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
 
   <Target Name="RemoveUnusedWebView2Wpf" BeforeTargets="ResolveAssemblyReferences">

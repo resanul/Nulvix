@@ -15,7 +15,12 @@ ZeroTrace Uninstaller is an open-source, production-grade Windows 10/11 applicat
 - [x] **REQ-9:** In-Process Direct Execution & Graceful Fallback eliminating IPC pipe timeouts on external client devices.
 - [x] **REQ-10:** Seamless Setup Finish Launch (`shellexec` & `PrivilegesRequired=admin`) eliminating Win32 CreateProcess Error 740 elevation failure.
 - [x] **REQ-11:** Centered Uninstall & Batch Confirmation Popups. Single program selection routes to the full `UninstallDialog`; multi-program selections route to the dedicated `BatchUninstallDialog`. All modal dialogs are forced to the viewport center (`position: fixed; inset: 0; margin: auto;`) with smooth drag support.
-- [x] **REQ-12:** Creator Signature, Immutable Binary Attribution & Anti-Tamper Security Guard. Embedded PE metadata (Company: Mir Resanul Karim, Copyright: Copyright © 2026 Mir Resanul Karim), Inno Setup binary publisher info, UI Creator & Cryptographic Integrity Card in Settings, sidebar attribution, and runtime SHA-256 assembly integrity validation in `ZeroTrace.Core.Security.IntegrityGuard` (39/39 tests passing).
+- [x] **REQ-12:** Creator Signature, Immutable Binary Attribution & Anti-Tamper Security Guard. Embedded PE metadata (Company: Mir Resanul Karim, Copyright: Copyright © 2026 Mir Resanul Karim), Inno Setup binary publisher info, UI Creator & Cryptographic Integrity Card in Settings, sidebar attribution, and runtime SHA-256 assembly integrity validation in `ZeroTrace.Core.Security.IntegrityGuard`.
+- [x] **REQ-13:** Embedded UI Assets, Strict Anti-Tamper Blocking, Strong-Name Signing & IL Obfuscation.
+  - UI assets (`src/ZeroTrace.UI/dist`) compiled as `<EmbeddedResource>` inside `ZeroTrace.dll` and served via `CoreWebView2.WebResourceRequested` (no plain `ui/` files on disk).
+  - Persistent 2048-bit RSA Strong-Name signing (`ZeroTrace.snk`, PublicKeyToken `e8f92328119eb4c6`) enforced across all assemblies.
+  - Strict startup tamper blocking (`IntegrityGuard.EnforceApplicationIntegrity`) in `ZeroTrace.App` and `ZeroTrace.Helper` halting execution if metadata, Strong-Name key, or embedded UI creator attribution is altered.
+  - Automated `Obfuscar` IL obfuscation + string hiding + Strong-Name re-signing integrated into `.config/dotnet-tools.json`, `obfuscar.xml`, and `.github/workflows/release.yml` (40/40 tests passing).
 
 ## 3. Technical Architecture & Constraints
 - Platform: Windows 10 (1903+) & Windows 11 (x64)

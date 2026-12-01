@@ -10,5 +10,7 @@
     <FileVersion>1.0.2.0</FileVersion>
     <RepositoryUrl>https://github.com/resanul/ZeroTrace</RepositoryUrl>
     <NeutralLanguage>en-US</NeutralLanguage>
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)ZeroTrace.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>
 </Project>

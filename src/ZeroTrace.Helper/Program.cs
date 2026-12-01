@@ -11,6 +11,7 @@ using ZeroTrace.Core.Queue;
 using ZeroTrace.Core.Rollback;
 using ZeroTrace.Core.Safety;
 using ZeroTrace.Core.Scanner;
+using ZeroTrace.Core.Security;
 using ZeroTrace.Core.Storage;
 using ZeroTrace.Core.Unlocker;
 
@@ -39,6 +40,8 @@ internal static class Program
         Log($"Helper started with args: {string.Join(" ", args)}");
         try
         {
+            IntegrityGuard.EnforceApplicationIntegrity(typeof(Program).Assembly);
+
             var pipeName = GetArg(args, "--pipe");
             var expectedToken = GetArg(args, "--token");
             var callerSid = GetArg(args, "--caller-sid");

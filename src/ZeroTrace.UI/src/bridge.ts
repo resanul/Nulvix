@@ -472,8 +472,11 @@ async function mockPreviewHandler<T>(method: string, params?: unknown): Promise<
         product: 'ZeroTrace Uninstaller',
         signatureToken: 'ZT-2026-MRK-7F9B-4D1E-8C3A-ZERO-TRACE-PROD-SIG',
         signatureHash: '5C1D89A432B84FE38892A7F7C2B4B2197F9B4D1E8C3A',
+        publicKeyToken: 'e8f92328119eb4c6',
+        embeddedUiSha256: 'EMBEDDED-PREVIEW',
         isAuthentic: true,
         tamperDetected: false,
+        failureReason: null,
         verificationTimestamp: new Date().toISOString()
       } as T;
     default:

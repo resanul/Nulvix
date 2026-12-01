@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Text.Json;
@@ -116,9 +117,19 @@ public sealed class MainForm : Form
                 Log($"NavigationCompleted: IsSuccess={navArgs.IsSuccess}, Status={navArgs.WebErrorStatus}");
             };
 
+            var embeddedMap = BuildEmbeddedUiResourceMap();
             var uiDir = Path.Combine(AppContext.BaseDirectory, "ui");
-            Log($"UI dir={uiDir}, exists={Directory.Exists(uiDir)}");
-            if (Directory.Exists(uiDir) && File.Exists(Path.Combine(uiDir, "index.html")))
+            Log($"Embedded UI entries={embeddedMap.Count}, Disk UI exists={Directory.Exists(uiDir)}");
+            if (embeddedMap.ContainsKey("index.html"))
+            {
+                _webView.CoreWebView2.AddWebResourceRequestedFilter(
+                    "https://app.zerotrace.local/*",
+                    CoreWebView2WebResourceContext.All);
+                _webView.CoreWebView2.WebResourceRequested += (_, reqArgs) =>
+                    ServeEmbeddedUiResource(reqArgs, embeddedMap);
+                _webView.CoreWebView2.Navigate("https://app.zerotrace.local/index.html");
+            }
+            else if (Directory.Exists(uiDir) && File.Exists(Path.Combine(uiDir, "index.html")))
             {
                 _webView.CoreWebView2.SetVirtualHostNameToFolderMapping(
                     "app.zerotrace.local",
@@ -140,6 +151,65 @@ public sealed class MainForm : Form
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
         }
+    }
+
+    private static Dictionary<string, string> BuildEmbeddedUiResourceMap()
+    {
+        const string prefix = "ZeroTrace.UI.";
+        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var asm = typeof(MainForm).Assembly;
+        foreach (var resName in asm.GetManifestResourceNames())
+        {
+            if (!resName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) continue;
+            var relative = resName.Substring(prefix.Length).Replace('\\', '/').TrimStart('/');
+            map[relative] = resName;
+        }
+        return map;
+    }
+
+    private void ServeEmbeddedUiResource(
+        CoreWebView2WebResourceRequestedEventArgs reqArgs,
+        IReadOnlyDictionary<string, string> embeddedMap)
+    {
+        if (!Uri.TryCreate(reqArgs.Request.Uri, UriKind.Absolute, out var uri)) return;
+        if (!string.Equals(uri.Host, "app.zerotrace.local", StringComparison.OrdinalIgnoreCase)) return;
+
+        var path = uri.AbsolutePath.TrimStart('/');
+        if (string.IsNullOrEmpty(path)) path = "index.html";
+
+        if (!embeddedMap.TryGetValue(path, out var resName))
+        {
+            reqArgs.Response = _webView.CoreWebView2.Environment.CreateWebResourceResponse(
+                null, 404, "Not Found", "Content-Type: text/plain");
+            return;
+        }
+
+        using var stream = typeof(MainForm).Assembly.GetManifestResourceStream(resName);
+        if (stream is null) return;
+
+        var mem = new MemoryStream();
+        stream.CopyTo(mem);
+        mem.Position = 0;
+
+        var mime = Path.GetExtension(path).ToLowerInvariant() switch
+        {
+            ".html" => "text/html; charset=utf-8",
+            ".js" or ".mjs" => "application/javascript; charset=utf-8",
+            ".css" => "text/css; charset=utf-8",
+            ".svg" => "image/svg+xml",
+            ".png" => "image/png",
+            ".jpg" or ".jpeg" => "image/jpeg",
+            ".ico" => "image/x-icon",
+            ".json" => "application/json; charset=utf-8",
+            ".woff2" => "font/woff2",
+            _ => "application/octet-stream"
+        };
+
+        reqArgs.Response = _webView.CoreWebView2.Environment.CreateWebResourceResponse(
+            mem,
+            200,
+            "OK",
+            $"Content-Type: {mime}\r\nCache-Control: no-store");
     }
 
     private async Task InitializeWebViewAsync()
@@ -221,7 +291,7 @@ public sealed class MainForm : Form
                 "pickFile" => HandlePickFile(hasParams ? pElem : default),
                 "pickFolder" => HandlePickFolder(),
                 "saveSettings" => true,
-                "getIntegrityReport" => ZeroTrace.Core.Security.IntegrityGuard.VerifyIntegrity(),
+                "getIntegrityReport" => ZeroTrace.Core.Security.IntegrityGuard.VerifyIntegrity(typeof(MainForm).Assembly),
                 _ => throw new InvalidOperationException($"Unknown host method '{method}'.")
             };
 
@@ -517,7 +587,14 @@ public sealed class MainForm : Form
     private void PostReply(string? id, bool ok, object? result, string? error)
     {
         if (id is null) return;
-        var payload = JsonSerializer.Serialize(new { id, ok, result, error }, JsonOpts);
+        var envelope = new Dictionary<string, object?>
+        {
+            ["id"] = id,
+            ["ok"] = ok,
+            ["result"] = result,
+            ["error"] = error
+        };
+        var payload = JsonSerializer.Serialize(envelope, JsonOpts);
         BeginInvoke(() => _webView.CoreWebView2.PostWebMessageAsJson(payload));
     }
 }

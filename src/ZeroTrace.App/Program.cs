@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Security;
+using ZeroTrace.Core.Security;
 
 namespace ZeroTrace.App;
 
@@ -33,6 +35,22 @@ internal static class Program
         try
         {
             ApplicationConfiguration.Initialize();
+
+            try
+            {
+                IntegrityGuard.EnforceApplicationIntegrity(typeof(Program).Assembly);
+            }
+            catch (SecurityException secEx)
+            {
+                MainForm.Log($"SECURITY BLOCK: {secEx.Message}");
+                MessageBox.Show(
+                    secEx.Message,
+                    "ZeroTrace Integrity Protection",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Stop);
+                return;
+            }
+
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             Application.ThreadException += (_, exArgs) =>
             {
