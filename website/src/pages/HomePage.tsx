@@ -18,6 +18,7 @@ import {
 import { ComparisonTable } from '../components/ComparisonTable.tsx';
 import { FaqAccordion } from '../components/FaqAccordion.tsx';
 import { Layout } from '../components/Layout.tsx';
+import { VisitorCounter } from '../components/VisitorCounter.tsx';
 import { Walkthrough } from '../components/Walkthrough.tsx';
 import { DOWNLOAD_URL, LINKEDIN_URL, PRODUCT_FACTS, REPO_URL } from '../config/site.ts';
 import {
@@ -86,6 +87,10 @@ export function HomePage() {
               •
             </span>
             <span className="text-slate-300">{PRODUCT_FACTS.license} Open Source</span>
+            <span aria-hidden="true" className="text-slate-400">
+              •
+            </span>
+            <VisitorCounter variant="hero" />
           </div>
 
           <h1

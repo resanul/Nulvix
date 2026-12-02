@@ -9,6 +9,7 @@ import {
   RELEASES_URL,
   REPO_URL,
 } from '../config/site.ts';
+import { VisitorCounter } from './VisitorCounter.tsx';
 
 export interface LayoutProps {
   currentPath: string;
@@ -182,7 +183,8 @@ export function Layout({ currentPath, children }: LayoutProps) {
                 {PRODUCT_FACTS.license} License • Created &amp; Signed by <span className="text-cyan-300 font-medium">{PRODUCT_FACTS.author}</span> • {PRODUCT_FACTS.os}
               </p>
             </div>
-            <div className="flex flex-wrap gap-5 text-sm">
+            <div className="flex flex-wrap items-center gap-5 text-sm">
+              <VisitorCounter variant="footer" />
               <a
                 href={LINKEDIN_URL}
                 target="_blank"

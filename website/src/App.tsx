@@ -7,6 +7,7 @@ import {
   useState,
   type MouseEvent,
 } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import {
   getCanonicalUrl,
   getRouteByPath,
@@ -204,9 +205,23 @@ export default function App({ initialPath }: AppProps) {
       break;
   }
 
+  const [analyticsActive, setAnalyticsActive] = useState(false);
+
+  useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      window.location.hostname !== 'localhost' &&
+      window.location.hostname !== '127.0.0.1' &&
+      window.location.hostname !== '[::1]'
+    ) {
+      setAnalyticsActive(true);
+    }
+  }, []);
+
   return (
     <RouterContext.Provider value={routerValue}>
       <div onClick={handleLinkClick}>{pageElement}</div>
+      {analyticsActive && <Analytics mode="production" />}
     </RouterContext.Provider>
   );
 }
