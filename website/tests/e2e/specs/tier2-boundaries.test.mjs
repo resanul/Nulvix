@@ -439,15 +439,15 @@ describe('Tier 2 — Boundary & Corner Cases (37 Tests across F1–F7)', () => {
         try {
           execSync('npm run build', {
             cwd: WEBSITE_DIR,
-            env: { ...process.env, SITE_URL: 'https://custom.zerotrace.dev/' },
+            env: { ...process.env, SITE_URL: 'https://custom.nulvix.dev/' },
             stdio: 'pipe',
           });
-          checkDistOrigin('https://custom.zerotrace.dev');
+          checkDistOrigin('https://custom.nulvix.dev');
           const indexHtml = fs.readFileSync(path.join(DIST_DIR, 'index.html'), 'utf8');
           assert.equal(
-            indexHtml.includes('zerotrace.vercel.app'),
+            indexHtml.includes('nulvix.vercel.app'),
             false,
-            'Hardcoded zerotrace.vercel.app leaked when SITE_URL overridden'
+            'Hardcoded nulvix.vercel.app leaked when SITE_URL overridden'
           );
         } finally {
           fs.rmSync(DIST_DIR, { recursive: true, force: true });
@@ -585,7 +585,7 @@ describe('Tier 2 — Boundary & Corner Cases (37 Tests across F1–F7)', () => {
       const app = apps[0];
       assert.equal(String(app.offers?.price), '0');
       assert.match(String(app.operatingSystem || ''), /Windows/i);
-      assert.equal(/macOS|Linux/i.test(String(app.operatingSystem || '')), false, 'ZeroTrace is Windows-only');
+      assert.equal(/macOS|Linux/i.test(String(app.operatingSystem || '')), false, 'Nulvix is Windows-only');
     });
 
     test('T2-F5-05: BreadcrumbList valid on all 4 sub-pages and not broken on /', () => {

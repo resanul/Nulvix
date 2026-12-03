@@ -1,6 +1,6 @@
-# Phase 2: Product Architecture & Design Specification — ZeroTrace Uninstaller
+# Phase 2: Product Architecture & Design Specification — Nulvix Uninstaller
 
-> **Product Name:** ZeroTrace Uninstaller  
+> **Product Name:** Nulvix Uninstaller  
 > **Target Platform:** Windows 10 (1903+) & Windows 11 (x64 / ARM64)  
 > **Design Mandate:** Lightweight, zero-bloat, zero-ads, zero-telemetry, zero-kernel-driver Windows uninstaller that outperforms IObit Uninstaller in speed, leftover accuracy, safety, and UX.
 
@@ -10,12 +10,12 @@
 
 | Layer | Technology | Rationale |
 |---|---|---|
-| **Core Engine** | **C# / .NET 8** (`ZeroTrace.Core`) | First-class, zero-wrapper access to Win32 P/Invoke (`LibraryImport`), COM (`ITaskService`, `IShellLink`), WinRT (`PackageManager` for UWP/MSIX), WMI/CIM, and Microsoft's official real-time ETW library (`Microsoft.Diagnostics.Tracing.TraceEvent`). Supports Native AOT / single-file publishing and clean interface-based unit testing. |
-| **Elevated Helper** | **C# / .NET 8** (`ZeroTrace.Helper`) | Lightweight on-demand UAC process invoked **only** when executing destructive actions (uninstall, leftover cleanup, Restart Manager unlock, ETW install monitor, restore point). Zero always-running background services or kernel drivers. |
-| **Desktop Host** | **C# / .NET 8 + WebView2** (`ZeroTrace.App`) | Uses Windows' built-in Edge WebView2 runtime (no 150 MB Chromium/Electron bundle). Native Mica/Acrylic backdrop, Dark/Light system theme sync, <25 MB idle RAM. |
-| **UI Layer** | **React 19 + TypeScript + Vite + Tailwind CSS** (`src/ZeroTrace.UI`) | Fast, responsive Fluent 2-inspired UI with virtualized app tables, instant client-side filtering, keyboard navigation, and zero adware/upsells. |
-| **Local Storage** | **SQLite** (`Microsoft.Data.Sqlite`) + JSON | Stores per-app Live Install Monitor manifests, quarantine/rollback transaction logs, and scan cache in `%LocalAppData%\ZeroTrace\`. |
-| **Testing** | **xUnit + FluentAssertions** (`tests/ZeroTrace.Tests`) | 100% deterministic unit tests using mocked registry, filesystem, process, and service providers (no mutation of host OS during CI/test runs). |
+| **Core Engine** | **C# / .NET 8** (`Nulvix.Core`) | First-class, zero-wrapper access to Win32 P/Invoke (`LibraryImport`), COM (`ITaskService`, `IShellLink`), WinRT (`PackageManager` for UWP/MSIX), WMI/CIM, and Microsoft's official real-time ETW library (`Microsoft.Diagnostics.Tracing.TraceEvent`). Supports Native AOT / single-file publishing and clean interface-based unit testing. |
+| **Elevated Helper** | **C# / .NET 8** (`Nulvix.Helper`) | Lightweight on-demand UAC process invoked **only** when executing destructive actions (uninstall, leftover cleanup, Restart Manager unlock, ETW install monitor, restore point). Zero always-running background services or kernel drivers. |
+| **Desktop Host** | **C# / .NET 8 + WebView2** (`Nulvix.App`) | Uses Windows' built-in Edge WebView2 runtime (no 150 MB Chromium/Electron bundle). Native Mica/Acrylic backdrop, Dark/Light system theme sync, <25 MB idle RAM. |
+| **UI Layer** | **React 19 + TypeScript + Vite + Tailwind CSS** (`src/Nulvix.UI`) | Fast, responsive Fluent 2-inspired UI with virtualized app tables, instant client-side filtering, keyboard navigation, and zero adware/upsells. |
+| **Local Storage** | **SQLite** (`Microsoft.Data.Sqlite`) + JSON | Stores per-app Live Install Monitor manifests, quarantine/rollback transaction logs, and scan cache in `%LocalAppData%\Nulvix\`. |
+| **Testing** | **xUnit + FluentAssertions** (`tests/Nulvix.Tests`) | 100% deterministic unit tests using mocked registry, filesystem, process, and service providers (no mutation of host OS during CI/test runs). |
 
 > **Toolchain Prerequisite for Phase 3:** `.NET 8 Desktop Runtime` and `Node.js v24` are already installed on this machine. Before Phase 3 begins, we will install the `.NET 8 SDK` (`winget install Microsoft.DotNet.SDK.8`) so `dotnet build` and `dotnet test` work natively.
 
@@ -25,13 +25,13 @@
 
 ```text
 i:\AI\Uninstaller\
-├── ZeroTrace.sln
+├── Nulvix.sln
 ├── docs/
 │   ├── ARCHITECTURE_ANALYSIS.md      # Phase 1 clean-room evidence report
 │   ├── DESIGN_SPEC.md                # Phase 2 architecture & safety spec (this file)
 │   └── SANDBOX_CHECKLIST.md          # Phase 6 VM/Windows Sandbox verification guide
 ├── src/
-│   ├── ZeroTrace.Core/               # Core engine (platform-abstracted, 100% testable)
+│   ├── Nulvix.Core/               # Core engine (platform-abstracted, 100% testable)
 │   │   ├── Abstractions/             # IRegistryStore, IFileSystem, IProcessManager, etc.
 │   │   ├── Models/                   # InstalledApp, LeftoverItem, RiskTier, UninstallManifest, RollbackTx
 │   │   ├── Discovery/                # Win32, MSI, UWP/MSIX, Winget enumerators & normalizer
@@ -42,23 +42,23 @@ i:\AI\Uninstaller\
 │   │   ├── Monitor/                  # ETW Real-Time Install Monitor + Pre/Post Snapshot Differ
 │   │   ├── Unlocker/                 # Restart Manager API, ACL repair, MoveFileExW boot-delete
 │   │   └── Queue/                    # Batch & Silent Uninstall Queue orchestrator
-│   ├── ZeroTrace.Helper/             # Elevated UAC IPC Worker (Named Pipe JSON-RPC server)
-│   ├── ZeroTrace.App/                # Native Windows WebView2 Desktop Shell (standard privileges)
-│   └── ZeroTrace.UI/                 # React + TypeScript + Tailwind Fluent 2 frontend
+│   ├── Nulvix.Helper/             # Elevated UAC IPC Worker (Named Pipe JSON-RPC server)
+│   ├── Nulvix.App/                # Native Windows WebView2 Desktop Shell (standard privileges)
+│   └── Nulvix.UI/                 # React + TypeScript + Tailwind Fluent 2 frontend
 └── tests/
-    └── ZeroTrace.Tests/              # xUnit unit tests (mocked registry, FS, processes, safety rules)
+    └── Nulvix.Tests/              # xUnit unit tests (mocked registry, FS, processes, safety rules)
 ```
 
 ---
 
 ## 3. Privilege & IPC Architecture (Least Privilege by Default)
 
-Unlike IObit Uninstaller—which installs an always-running `Auto`-start `SYSTEM` service (`IObitUnSvr`) and three always-loaded kernel drivers—ZeroTrace runs its UI with **standard user privileges** and spawns an elevated helper **strictly on demand**.
+Unlike IObit Uninstaller—which installs an always-running `Auto`-start `SYSTEM` service (`IObitUnSvr`) and three always-loaded kernel drivers—Nulvix runs its UI with **standard user privileges** and spawns an elevated helper **strictly on demand**.
 
 ```mermaid
 sequenceDiagram
-    participant UI as ZeroTrace.App (Standard User)
-    participant Helper as ZeroTrace.Helper (Elevated UAC)
+    participant UI as Nulvix.App (Standard User)
+    participant Helper as Nulvix.Helper (Elevated UAC)
     participant OS as Windows APIs (Win32 / ETW / Rm / SR)
 
     UI->>UI: Enumerate Apps (Read-only Registry, MSI, WinRT, Winget)
@@ -75,7 +75,7 @@ sequenceDiagram
 ```
 
 ### IPC Security Controls
-1. **Per-Session Pipe & Token:** Pipe name `\\.\pipe\ZeroTrace.Elevated.<32-hex-nonce>` with a 256-bit shared secret passed via protected startup handle/environment.
+1. **Per-Session Pipe & Token:** Pipe name `\\.\pipe\Nulvix.Elevated.<32-hex-nonce>` with a 256-bit shared secret passed via protected startup handle/environment.
 2. **Strict Pipe DACL:** Pipe `PipeSecurity` grants access **only** to the launching user's SID and `BUILTIN\Administrators` (denying `Everyone` and `Network`).
 3. **Explicit Allow-Listed Commands:** The helper only accepts typed JSON-RPC methods (`RunUninstall`, `CleanLeftovers`, `UnlockAndDelete`, `RollbackTransaction`, `StartInstallMonitor`, `StopInstallMonitor`, `CreateRestorePoint`) and re-runs the **Safety Blocklist** server-side before touching any file or registry key—so even a compromised UI cannot instruct the helper to delete protected OS paths.
 
@@ -119,12 +119,12 @@ Inspects `UninstallString`, `QuietUninstallString`, binary PE metadata, and inst
 
 ### 4.3 Live Installation Monitor (`Monitor/`)
 Zero-driver real-time tracking of third-party installers:
-1. **Launch & Process-Tree Tracking:** User launches an installer via ZeroTrace ("Monitor Install"). The elevated helper starts an in-process ETW session (`TraceEventSession`) subscribing to:
+1. **Launch & Process-Tree Tracking:** User launches an installer via Nulvix ("Monitor Install"). The elevated helper starts an in-process ETW session (`TraceEventSession`) subscribing to:
    - `KernelTraceEventParser.Keywords.Process` — tracks root installer PID and recursively adds all spawned child PIDs (including `msiexec.exe` / `cmd.exe` / `powershell.exe` children) to a thread-safe `TrackedPids` set.
    - `KernelTraceEventParser.Keywords.FileIOInit` — records `FileCreate`, `FileRename`, `DirCreate` performed by any PID in `TrackedPids`.
    - `KernelTraceEventParser.Keywords.Registry` — records `RegCreate`, `RegSetValue` performed by any PID in `TrackedPids`.
 2. **Pre/Post Snapshot Verification:** Captures snapshots of `Uninstall` registry keys, Windows Services (`Win32_Service`), and Scheduled Tasks (`ITaskService`) before launch and after the installer tree exits.
-3. **Noise Filtering & Manifest Persistence:** Strips transient `%TEMP%` files that no longer exist at installer exit, deduplicates paths, and saves a deterministic `UninstallManifest` to SQLite (`install_manifests` table) and JSON (`%LocalAppData%\ZeroTrace\manifests\<app_id>.json`).
+3. **Noise Filtering & Manifest Persistence:** Strips transient `%TEMP%` files that no longer exist at installer exit, deduplicates paths, and saves a deterministic `UninstallManifest` to SQLite (`install_manifests` table) and JSON (`%LocalAppData%\Nulvix\manifests\<app_id>.json`).
 
 ### 4.4 Safety-First Deep Leftover Scanner & Risk Scoring (`Scanner/` & `Safety/`)
 
@@ -149,10 +149,10 @@ Every candidate leftover is evaluated through a 3-stage pipeline:
 3. **Final 3-Tier Classification:**
    - **`Safe` (High Confidence, Score ≥ 80):** Pre-checked for cleanup; clear evidence shown.
    - **`Review` (Medium Confidence, Score 40–79):** Unchecked by default; user must explicitly opt in after reviewing the match reason.
-   - **`Protected` (System / Shared, Score < 40 or Blocklisted):** Locked and uncheckable in UI; rejected server-side by `ZeroTrace.Helper`.
+   - **`Protected` (System / Shared, Score < 40 or Blocklisted):** Locked and uncheckable in UI; rejected server-side by `Nulvix.Helper`.
 
 ### 4.5 Immutable Safety Rules & Blocklists (`Safety/SafetyGuard.cs`)
-Hard-coded, unit-tested, and enforced in **both** `ZeroTrace.Core` and `ZeroTrace.Helper`:
+Hard-coded, unit-tested, and enforced in **both** `Nulvix.Core` and `Nulvix.Helper`:
 - **Never-Delete Filesystem Roots & Subtrees:**
   - `%SystemRoot%` (`C:\Windows`), `System32`, `SysWOW64`, `WinSxS`, `Boot`, `Recovery`, `EFI`, `$Recycle.Bin`, `System Volume Information`.
   - Exact container roots: `C:\`, `C:\Program Files`, `C:\Program Files (x86)`, `C:\ProgramData`, `C:\Users`, `%UserProfile%`, `%AppData%`, `%LocalAppData%`, `%ProgramFiles%\Common Files`, `%ProgramFiles%\WindowsApps`.
@@ -165,9 +165,9 @@ Hard-coded, unit-tested, and enforced in **both** `ZeroTrace.Core` and `ZeroTrac
 
 ### 4.6 Atomic Safety, Rollback & Quarantine (`Rollback/`)
 Every cleanup operation creates an atomic `RollbackTransaction` (UUID):
-1. **Pre-Uninstall System Restore Point (Optional, On by Default):** Invokes `SRSetRestorePointW` (`srclient.dll`) / WMI `SystemRestore.CreateRestorePoint` named `"ZeroTrace: Before uninstalling <AppName>"`.
-2. **Automatic Registry Backup:** Before deleting any registry key/value, exports the full key subtree to a standard Windows `.reg` file (`%LocalAppData%\ZeroTrace\quarantine\<tx_id>\registry_backup.reg`).
-3. **Soft-Delete Quarantine Staging:** Instead of permanent `File.Delete`, moves target files/folders into `%LocalAppData%\ZeroTrace\quarantine\<tx_id>\files\` (preserving original path mapping in `manifest.json`) or Windows Recycle Bin (`SHFileOperation` / `IFileOperation` `FOF_ALLOWUNDO`).
+1. **Pre-Uninstall System Restore Point (Optional, On by Default):** Invokes `SRSetRestorePointW` (`srclient.dll`) / WMI `SystemRestore.CreateRestorePoint` named `"Nulvix: Before uninstalling <AppName>"`.
+2. **Automatic Registry Backup:** Before deleting any registry key/value, exports the full key subtree to a standard Windows `.reg` file (`%LocalAppData%\Nulvix\quarantine\<tx_id>\registry_backup.reg`).
+3. **Soft-Delete Quarantine Staging:** Instead of permanent `File.Delete`, moves target files/folders into `%LocalAppData%\Nulvix\quarantine\<tx_id>\files\` (preserving original path mapping in `manifest.json`) or Windows Recycle Bin (`SHFileOperation` / `IFileOperation` `FOF_ALLOWUNDO`).
 4. **One-Click Undo:** Re-imports `registry_backup.reg` (via elevated `reg.exe import` / native API) and moves quarantined files back to their original paths, verifying checksums/paths and marking the transaction `Restored`.
 
 ### 4.7 Force Uninstall & Locked File Unlocker (`Unlocker/`)
@@ -195,9 +195,9 @@ Every cleanup operation creates an atomic `RollbackTransaction` (UUID):
 
 ## 6. Phased Implementation Roadmap (Steps 3–6)
 
-- **Step 3 (Core Engine):** Install `.NET 8 SDK`, scaffold `ZeroTrace.sln`, implement `ZeroTrace.Core` (App Discovery, Installer Detector, Safety Guard, Leftover Scanner + Risk Scorer, Rollback/Quarantine Engine) + initial `ZeroTrace.Tests`.
-- **Step 4 (Live Monitor & Unlocker):** Implement ETW Real-Time Install Monitor + Pre/Post Snapshot Differ, Restart Manager Unlocker + `MoveFileExW` Boot-Delete, Batch Uninstall Queue, and `ZeroTrace.Helper` elevated Named Pipe worker.
-- **Step 5 (Production UI):** Build `ZeroTrace.UI` (React + TypeScript + Tailwind Fluent 2) and `ZeroTrace.App` (native WebView2 host) wired end-to-end to `ZeroTrace.Core` & `ZeroTrace.Helper`.
+- **Step 3 (Core Engine):** Install `.NET 8 SDK`, scaffold `Nulvix.sln`, implement `Nulvix.Core` (App Discovery, Installer Detector, Safety Guard, Leftover Scanner + Risk Scorer, Rollback/Quarantine Engine) + initial `Nulvix.Tests`.
+- **Step 4 (Live Monitor & Unlocker):** Implement ETW Real-Time Install Monitor + Pre/Post Snapshot Differ, Restart Manager Unlocker + `MoveFileExW` Boot-Delete, Batch Uninstall Queue, and `Nulvix.Helper` elevated Named Pipe worker.
+- **Step 5 (Production UI):** Build `Nulvix.UI` (React + TypeScript + Tailwind Fluent 2) and `Nulvix.App` (native WebView2 host) wired end-to-end to `Nulvix.Core` & `Nulvix.Helper`.
 - **Step 6 (Tests & Sandbox Verification):** Expand xUnit test suite across all safety/scanner/rollback edge cases, verify build/tests pass 100%, and deliver `docs/SANDBOX_CHECKLIST.md` for Windows Sandbox / VM validation.
 
 ---

@@ -73,7 +73,7 @@ describe('Tier 1 — Feature Coverage (42 Tests across F1–F7)', () => {
 
       const visibleText = extractVisibleText(html);
       assert.ok(visibleText.length >= 1500, `Expected >= 1500 visible text chars on /, got ${visibleText.length}`);
-      assert.match(visibleText, /ZeroTrace/i);
+      assert.match(visibleText, /Nulvix/i);
       assert.match(visibleText, /FAQ|Frequently Asked/i);
     });
 
@@ -143,7 +143,7 @@ describe('Tier 1 — Feature Coverage (42 Tests across F1–F7)', () => {
     });
   });
 
-  describe('F2: Download CTAs & Verified v1.0.3 Claims', () => {
+  describe('F2: Download CTAs & Verified v1.0.4 Claims', () => {
     test('T1-F2-01: Primary download CTA URL resolves to releases/latest across all 5 routes', () => {
       for (const route of CANONICAL_ROUTES) {
         const html = readRouteHtml(route);
@@ -160,7 +160,7 @@ describe('Tier 1 — Feature Coverage (42 Tests across F1–F7)', () => {
       }
     });
 
-    test('T1-F2-02: GitHub repository, version 1.0.3, MIT license, and author attribution accuracy', () => {
+    test('T1-F2-02: GitHub repository, version 1.0.4, MIT license, and author attribution accuracy', () => {
       const combinedText = CANONICAL_ROUTES.map((r) => extractVisibleText(readRouteHtml(r))).join('\n');
       const combinedLinks = CANONICAL_ROUTES.flatMap((r) => extractMetadata(readRouteHtml(r)).links.map((l) => l.href));
 
@@ -168,12 +168,12 @@ describe('Tier 1 — Feature Coverage (42 Tests across F1–F7)', () => {
         combinedLinks.some((href) => href === REPO_URL || href.startsWith(`${REPO_URL}/`)),
         `Expected link to repository ${REPO_URL}`
       );
-      assert.match(combinedText, /(?:v|\b)1\.0\.3\b/, 'Expected version 1.0.3');
+      assert.match(combinedText, /(?:v|\b)1\.0\.4\b/, 'Expected version 1.0.4');
       assert.match(combinedText, /\bMIT\b/, 'Expected MIT license');
       assert.match(combinedText, /Mir Resanul Karim/i, 'Expected author Mir Resanul Karim');
     });
 
-    test('T1-F2-03: Verified portable ZIP, ZeroTrace.exe, Windows 10/11 x64, and zero runtime setup claims', () => {
+    test('T1-F2-03: Verified portable ZIP, Nulvix.exe, Windows 10/11 x64, and zero runtime setup claims', () => {
       const homeText = extractVisibleText(readRouteHtml('/'));
       const guideText = extractVisibleText(readRouteHtml('/how-to-completely-uninstall-programs-windows'));
       const combined = `${homeText}\n${guideText}`;
@@ -182,7 +182,7 @@ describe('Tier 1 — Feature Coverage (42 Tests across F1–F7)', () => {
       assert.match(combined, /Windows\s*11/i);
       assert.match(combined, /x64/i);
       assert.match(combined, /portable|ZIP/i);
-      assert.match(combined, /ZeroTrace\.exe/i);
+      assert.match(combined, /Nulvix\.exe/i);
       assert.match(combined, /no\s+.*(setup|install|node|npm|\.net)|zero\s+.*(setup|node|\.net)|without\s+.*(\.net|node|npm)/i);
     });
 
@@ -527,17 +527,17 @@ describe('Tier 1 — Feature Coverage (42 Tests across F1–F7)', () => {
       }
     });
 
-    test('T1-F5-02: SoftwareApplication schema on / matches verified v1.0.3 metadata', () => {
+    test('T1-F5-02: SoftwareApplication schema on / matches verified v1.0.4 metadata', () => {
       const blocks = parseJsonLdBlocks(readRouteHtml('/'));
       const apps = findJsonLdByType(blocks, 'SoftwareApplication');
       assert.ok(apps.length >= 1, 'Expected SoftwareApplication JSON-LD on /');
       const app = apps[0];
 
-      assert.match(String(app.name || ''), /ZeroTrace/i);
+      assert.match(String(app.name || ''), /Nulvix/i);
       assert.equal(app.applicationCategory, 'UtilitiesApplication');
       assert.match(String(app.operatingSystem || ''), /Windows\s*10/i);
       assert.match(String(app.operatingSystem || ''), /Windows\s*11/i);
-      assert.equal(app.softwareVersion, '1.0.3');
+      assert.equal(app.softwareVersion, '1.0.4');
       assert.equal(app.downloadUrl, DOWNLOAD_URL);
       assert.match(String(app.license || ''), /MIT|opensource\.org\/licenses\/MIT/i);
       assert.equal(String(app.offers?.price), '0');

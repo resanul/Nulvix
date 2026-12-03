@@ -34,14 +34,14 @@ function buildFontPreloads(assetsDir) {
     return '';
   }
   const files = fs.readdirSync(assetsDir).sort();
-  const interLatin = files.filter((file) =>
-    /^inter-latin-wght-normal-.*\.woff2$/i.test(file),
+  const preloadFonts = files.filter((file) =>
+    /^(?:inter|jetbrains-mono)-latin-wght-normal-.*\.woff2$/i.test(file),
   );
   assert(
-    interLatin.length > 0,
-    'Expected at least one inter-latin-wght-normal-*.woff2 asset in dist/assets/',
+    preloadFonts.length > 0,
+    'Expected at least one inter/jetbrains-mono latin woff2 asset in dist/assets/',
   );
-  return interLatin
+  return preloadFonts
     .map(
       (file) =>
         `<link rel="preload" href="/assets/${file}" as="font" type="font/woff2" crossorigin="anonymous" />`,

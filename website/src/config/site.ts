@@ -1,8 +1,8 @@
-export const DEFAULT_SITE_URL = 'https://zerotrace-peach.vercel.app' as const;
-export const DOWNLOAD_URL = 'https://github.com/resanul/ZeroTrace/releases/latest' as const;
-export const RELEASES_URL = 'https://github.com/resanul/ZeroTrace/releases' as const;
-export const REPO_URL = 'https://github.com/resanul/ZeroTrace' as const;
-export const ISSUES_URL = 'https://github.com/resanul/ZeroTrace/issues' as const;
+export const DEFAULT_SITE_URL = 'https://nulvix.vercel.app' as const;
+export const DOWNLOAD_URL = 'https://github.com/resanul/Nulvix/releases/latest' as const;
+export const RELEASES_URL = 'https://github.com/resanul/Nulvix/releases' as const;
+export const REPO_URL = 'https://github.com/resanul/Nulvix' as const;
+export const ISSUES_URL = 'https://github.com/resanul/Nulvix/issues' as const;
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/resanul/' as const;
 
 interface ProcessLike {
@@ -70,23 +70,23 @@ export function getSiteUrl(overrideUrl?: string): string {
 }
 
 export const PRODUCT_FACTS = {
-  name: 'ZeroTrace',
-  fullName: 'ZeroTrace Uninstaller',
-  version: '1.0.3',
+  name: 'Nulvix',
+  fullName: 'Nulvix Uninstaller',
+  version: '1.0.4',
   license: 'MIT',
-  licenseUrl: 'https://github.com/resanul/ZeroTrace/blob/main/LICENSE',
+  licenseUrl: 'https://github.com/resanul/Nulvix/blob/main/LICENSE',
   author: 'Mir Resanul Karim',
   os: 'Windows 10 (1903+) & Windows 11 (x64)',
   operatingSystemSchema: 'Windows 10, Windows 11',
-  packageArchive: 'ZeroTrace-Setup-v1.0.3.exe',
-  executable: 'ZeroTrace.exe',
-  setupInstaller: 'ZeroTrace-Setup-v1.0.3.exe',
-  elevatedHelper: 'ZeroTrace.Helper.exe',
+  packageArchive: 'Nulvix-Setup-v1.0.4.exe',
+  executable: 'Nulvix.exe',
+  setupInstaller: 'Nulvix-Setup-v1.0.4.exe',
+  elevatedHelper: 'Nulvix.Helper.exe',
   downloadSize: '~56 MB',
   runtimeRequirement:
     'Self-contained Windows Setup Installer (.exe); no extra runtimes, Node.js, npm, or manual zip extraction required',
   architectureSummary:
-    'Embedded WebView2 UI inside a Strong-Name signed, IL-obfuscated .NET 8 shell paired with an on-demand elevated ZeroTrace.Helper.exe via SID-restricted Named Pipe IPC',
+    'Embedded WebView2 UI inside a Strong-Name signed, IL-obfuscated .NET 8 shell paired with an on-demand elevated Nulvix.Helper.exe via SID-restricted Named Pipe IPC',
   defaultOgImage: '/images/og-cover.png',
   logoPath: '/images/logo-72.png',
   logoWebpPath: '/images/logo-72.webp',

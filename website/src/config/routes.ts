@@ -26,7 +26,7 @@ export const ROUTES: readonly RouteMeta[] = [
   {
     id: 'home',
     path: '/',
-    title: 'ZeroTrace — Best Free, Open-Source Windows Uninstaller (v1.0.3)',
+    title: 'Nulvix — Best Free, Open-Source Windows Uninstaller (v1.0.4)',
     description:
       'Free, open-source Windows 10 & 11 uninstaller without bloat. 1-click Setup EXE with browser extension cleaner, ETW monitor & 1-click rollback.',
     keywords: [
@@ -37,7 +37,7 @@ export const ROUTES: readonly RouteMeta[] = [
       'windows 10 uninstaller',
       'windows 11 uninstaller',
       'portable windows uninstaller',
-      'zerotrace uninstaller',
+      'nulvix uninstaller',
     ],
     ogImage: '/images/og-cover.png',
     changefreq: 'weekly',
@@ -47,7 +47,7 @@ export const ROUTES: readonly RouteMeta[] = [
   {
     id: 'revo-alternative',
     path: '/revo-uninstaller-alternative',
-    title: 'Free Open-Source Revo Uninstaller Alternative (No Upsells) — ZeroTrace',
+    title: 'Free Open-Source Revo Uninstaller Alternative (No Upsells) — Nulvix',
     description:
       'Free, open-source Revo Uninstaller alternative. Portable Windows x64 software removal, browser extension manager, live ETW install monitor, and 1-click rollback.',
     keywords: [
@@ -69,7 +69,7 @@ export const ROUTES: readonly RouteMeta[] = [
   {
     id: 'iobit-alternative',
     path: '/iobit-uninstaller-alternative',
-    title: 'Clean IObit Uninstaller Alternative Without Ads or Bloat — ZeroTrace',
+    title: 'Clean IObit Uninstaller Alternative Without Ads or Bloat — Nulvix',
     description:
       'Switch to a clean IObit Uninstaller alternative without ads, popups, or background services. MIT-licensed portable Windows uninstaller with 1-click rollback.',
     keywords: [
@@ -91,7 +91,7 @@ export const ROUTES: readonly RouteMeta[] = [
   {
     id: 'uninstall-guide',
     path: '/how-to-completely-uninstall-programs-windows',
-    title: 'How to Completely Uninstall Programs on Windows (No Leftovers) — ZeroTrace',
+    title: 'How to Completely Uninstall Programs on Windows (No Leftovers) — Nulvix',
     description:
       'Step-by-step guide to completely uninstall programs on Windows 10 & 11, clean AppData & Registry leftovers safely, unlock locked files, and keep 1-click rollback.',
     keywords: [
@@ -115,9 +115,9 @@ export const ROUTES: readonly RouteMeta[] = [
   {
     id: 'extensions-guide',
     path: '/how-to-remove-browser-extensions-windows',
-    title: 'How to Remove Browser Extensions on Windows (Chrome, Edge) — ZeroTrace',
+    title: 'How to Remove Browser Extensions on Windows (Chrome, Edge) — Nulvix',
     description:
-      'Learn how to completely remove stubborn browser extensions across Chrome, Edge, Brave, and Firefox profiles on Windows using ZeroTrace with quarantine backup.',
+      'Learn how to completely remove stubborn browser extensions across Chrome, Edge, Brave, and Firefox profiles on Windows using Nulvix with quarantine backup.',
     keywords: [
       'how to remove browser extensions windows',
       'remove chrome edge brave firefox extensions',
@@ -142,10 +142,10 @@ export const NOT_FOUND_META: Omit<RouteMeta, 'id' | 'changefreq' | 'priority'> &
   path: '/404';
 } = {
   path: '/404',
-  title: '404 — Page Not Found | ZeroTrace Uninstaller',
+  title: '404 — Page Not Found | Nulvix Uninstaller',
   description:
-    'The requested ZeroTrace page could not be found. Return to the homepage or explore our Windows uninstaller guides and comparisons.',
-  keywords: ['zerotrace', 'windows uninstaller'],
+    'The requested Nulvix page could not be found. Return to the homepage or explore our Windows uninstaller guides and comparisons.',
+  keywords: ['nulvix', 'windows uninstaller'],
   ogImage: '/images/og-cover.png',
   breadcrumbs: [
     { name: 'Home', path: '/' },
@@ -159,7 +159,7 @@ export function normalizePath(rawUrlOrPath: string): string {
 
   let pathname: string;
   try {
-    const parsed = new URL(input, 'https://zerotrace.local');
+    const parsed = new URL(input, 'https://nulvix.local');
     pathname = parsed.pathname;
   } catch {
     pathname = input.split(/[?#]/)[0] ?? '/';

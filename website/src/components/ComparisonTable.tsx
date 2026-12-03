@@ -8,7 +8,7 @@ export interface ComparisonTableProps {
   subtitle?: string;
   caption?: string;
   columns?: {
-    zeroTrace?: string;
+    nulvix?: string;
     iobit?: string;
     revo?: string;
     windowsDefault?: string;
@@ -20,17 +20,17 @@ export interface ComparisonTableProps {
 
 export function ComparisonTable({
   rows,
-  heading = 'Head-to-Head Comparison: ZeroTrace vs Others',
+  heading = 'Head-to-Head Comparison: Nulvix vs Others',
   headingId = 'comparison-heading',
-  subtitle = 'See how ZeroTrace compares to commercial uninstallers and default Windows Add/Remove Programs.',
-  caption = 'Feature comparison between ZeroTrace v1.0.3, IObit Uninstaller, Revo Uninstaller, and Windows Settings',
+  subtitle = 'See how Nulvix compares to commercial uninstallers and default Windows Add/Remove Programs.',
+  caption = 'Feature comparison between Nulvix v1.0.4, IObit Uninstaller, Revo Uninstaller, and Windows Settings',
   columns,
   showIobit = true,
   showRevo = true,
   showWindowsDefault = true,
 }: ComparisonTableProps) {
   const colLabels = {
-    zeroTrace: columns?.zeroTrace ?? `ZeroTrace v${PRODUCT_FACTS.version}`,
+    nulvix: columns?.nulvix ?? `Nulvix v${PRODUCT_FACTS.version}`,
     iobit: columns?.iobit ?? 'IObit Uninstaller',
     revo: columns?.revo ?? 'Revo Uninstaller',
     windowsDefault: columns?.windowsDefault ?? 'Windows Default',
@@ -57,7 +57,7 @@ export function ComparisonTable({
                 scope="col"
                 className="py-4 px-5 text-cyan-300 font-bold bg-cyan-500/10 border-x border-cyan-500/20"
               >
-                {colLabels.zeroTrace}
+                {colLabels.nulvix}
               </th>
               {showIobit ? (
                 <th scope="col" className="py-4 px-5 text-slate-300 font-semibold">
@@ -83,7 +83,7 @@ export function ComparisonTable({
                   {row.feature}
                 </th>
                 <td className="py-4 px-5 font-semibold text-emerald-300 bg-cyan-500/10 border-x border-cyan-500/20">
-                  {row.zeroTrace}
+                  {row.nulvix}
                 </td>
                 {showIobit ? (
                   <td className="py-4 px-5 text-slate-300">{row.iobit}</td>

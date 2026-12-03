@@ -1,4 +1,4 @@
-name: Release ZeroTrace Windows Executable
+name: Release Nulvix Windows Executable
 
 on:
   push:
@@ -27,11 +27,11 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-          cache-dependency-path: src/ZeroTrace.UI/package-lock.json
+          cache-dependency-path: src/Nulvix.UI/package-lock.json
 
       - name: Build Web UI
         run: |
-          cd src/ZeroTrace.UI
+          cd src/Nulvix.UI
           npm ci
           npm run build
 
@@ -42,18 +42,18 @@ jobs:
         run: dotnet tool restore
 
       - name: Run Unit Tests
-        run: dotnet test tests/ZeroTrace.Tests/ZeroTrace.Tests.csproj -c Release
+        run: dotnet test tests/Nulvix.Tests/Nulvix.Tests.csproj -c Release
 
       - name: Publish, Harden & Obfuscate Windows Executable
         run: |
-          $outDir = "publish\ZeroTrace-win-x64"
-          $obfDir = "publish\ZeroTrace-obf"
+          $outDir = "publish\Nulvix-win-x64"
+          $obfDir = "publish\Nulvix-obf"
           if (Test-Path $outDir) { Remove-Item $outDir -Recurse -Force }
           if (Test-Path $obfDir) { Remove-Item $obfDir -Recurse -Force }
 
-          # Publish Helper & App (UI assets from src/ZeroTrace.UI/dist are embedded inside ZeroTrace.dll)
-          dotnet publish src/ZeroTrace.Helper/ZeroTrace.Helper.csproj -c Release -r win-x64 --self-contained true -o $outDir
-          dotnet publish src/ZeroTrace.App/ZeroTrace.App.csproj -c Release -r win-x64 --self-contained true -o $outDir
+          # Publish Helper & App (UI assets from src/Nulvix.UI/dist are embedded inside Nulvix.dll)
+          dotnet publish src/Nulvix.Helper/Nulvix.Helper.csproj -c Release -r win-x64 --self-contained true -o $outDir
+          dotnet publish src/Nulvix.App/Nulvix.App.csproj -c Release -r win-x64 --self-contained true -o $outDir
 
           # Apply IL Obfuscation + String Encryption + Strong-Name Re-signing
           dotnet tool run obfuscar.console obfuscar.xml
@@ -61,23 +61,17 @@ jobs:
           Remove-Item $obfDir -Recurse -Force
           Remove-Item "publish\obfuscar-map.xml" -ErrorAction SilentlyContinue
 
-          # Ensure ZeroTrace.exe exists (AssemblyName=ZeroTrace produces it directly)
-          if (Test-Path "$outDir\ZeroTrace.App.exe") {
-            Copy-Item "$outDir\ZeroTrace.App.exe" "$outDir\ZeroTrace.exe" -Force
-          } elseif (-not (Test-Path "$outDir\ZeroTrace.exe")) {
-            throw "ZeroTrace.exe not found in $outDir"
+          # Ensure Nulvix.exe exists (AssemblyName=Nulvix produces it directly)
+          if (Test-Path "$outDir\Nulvix.App.exe") {
+            Copy-Item "$outDir\Nulvix.App.exe" "$outDir\Nulvix.exe" -Force
+          } elseif (-not (Test-Path "$outDir\Nulvix.exe")) {
+            throw "Nulvix.exe not found in $outDir"
           }
-
-          # Populate staging directory for Inno Setup installer script
-          $verDir = "publish\ZeroTrace-v1.0.0-win-x64"
-          if (Test-Path $verDir) { Remove-Item $verDir -Recurse -Force }
-          New-Item -ItemType Directory -Path $verDir -Force | Out-Null
-          Copy-Item "$outDir\*" -Destination $verDir -Recurse -Force
 
       - name: Build Windows Setup Installer (.exe)
         run: |
           $cleanVersion = "${{ github.ref_name }}".TrimStart('v')
-          if ([string]::IsNullOrWhiteSpace($cleanVersion)) { $cleanVersion = "1.0.0" }
+          if ([string]::IsNullOrWhiteSpace($cleanVersion)) { $cleanVersion = "1.0.4" }
           $isccPath = (Get-Command iscc -ErrorAction SilentlyContinue)?.Source
           if (-not $isccPath) {
             if (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe") {
@@ -88,20 +82,20 @@ jobs:
           }
           if (-not $isccPath) { throw "Inno Setup compiler (ISCC.exe) not found!" }
           Write-Host "Compiling with Inno Setup: $isccPath (Version $cleanVersion)"
-          & $isccPath /DMyAppVersion="$cleanVersion" installer/ZeroTrace.iss
+          & $isccPath /DMyAppVersion="$cleanVersion" installer/Nulvix.iss
 
       - name: Create Zip Package
         run: |
-          Compress-Archive -Path "publish\ZeroTrace-win-x64\*" -DestinationPath "ZeroTrace-win-x64.zip" -CompressionLevel Optimal
+          Compress-Archive -Path "publish\Nulvix-win-x64\*" -DestinationPath "Nulvix-win-x64.zip" -CompressionLevel Optimal
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         with:
-          name: ZeroTrace ${{ github.ref_name }}
+          name: Nulvix ${{ github.ref_name }}
           draft: false
           prerelease: false
           generate_release_notes: true
           files: |
-            publish/ZeroTrace-Setup-*.exe
-            ZeroTrace-win-x64.zip
+            publish/Nulvix-Setup-*.exe
+            Nulvix-win-x64.zip

@@ -20,7 +20,7 @@ export interface CapabilityItem {
 
 export interface ComparisonRow {
   feature: string;
-  zeroTrace: string;
+  nulvix: string;
   iobit: string;
   revo: string;
   windowsDefault: string;
@@ -114,49 +114,49 @@ export const CAPABILITIES_GRID: readonly CapabilityItem[] = [
 export const COMPARISON_ROWS: readonly ComparisonRow[] = [
   {
     feature: 'Price & Licensing',
-    zeroTrace: '100% Free & Open-Source (MIT)',
+    nulvix: '100% Free & Open-Source (MIT)',
     iobit: 'Freemium ($19.99/yr Pro upsell)',
     revo: 'Free + Commercial Pro ($24.95)',
     windowsDefault: 'Included with Windows',
   },
   {
     feature: 'Telemetry, Popups & Ads',
-    zeroTrace: 'Zero Ads, Zero Telemetry, Zero Upsells',
+    nulvix: 'Zero Ads, Zero Telemetry, Zero Upsells',
     iobit: 'Promotional popups & bundleware prompts',
     revo: 'Pro upgrade banners in Free edition',
     windowsDefault: 'OS diagnostics only',
   },
   {
     feature: 'Distribution & Footprint',
-    zeroTrace: `One-Click Setup EXE (${PRODUCT_FACTS.downloadSize}) & Portable ZIP`,
+    nulvix: `One-Click Setup EXE (${PRODUCT_FACTS.downloadSize}) & Portable ZIP`,
     iobit: 'Installer + background services',
     revo: 'Traditional installer (Free portable separate)',
     windowsDefault: 'Built-in Settings UI',
   },
   {
     feature: 'Browser Extensions Cleaner',
-    zeroTrace: 'Chrome, Edge, Brave & Firefox (multi-profile)',
+    nulvix: 'Chrome, Edge, Brave & Firefox (multi-profile)',
     iobit: 'Basic browser plugin cleanup',
     revo: 'Pro-gated extended add-on tools',
     windowsDefault: 'Not supported',
   },
   {
     feature: 'Real-Time Install Monitoring',
-    zeroTrace: 'Built-in Zero-Driver ETW + Snapshot Diff',
+    nulvix: 'Built-in Zero-Driver ETW + Snapshot Diff',
     iobit: 'Install Monitor (Pro tier)',
     revo: 'Real-Time Monitor (Pro tier only)',
     windowsDefault: 'Not supported',
   },
   {
     feature: 'Quarantine & 1-Click Rollback',
-    zeroTrace: 'Isolated Vault + Optional Restore Point',
+    nulvix: 'Isolated Vault + Optional Restore Point',
     iobit: 'Backup restricted to Pro',
     revo: 'Registry backup; full history in Pro',
     windowsDefault: 'None',
   },
   {
     feature: 'Locked File & Process Unlocker',
-    zeroTrace: 'Built-in Restart Manager + MoveFileExW',
+    nulvix: 'Built-in Restart Manager + MoveFileExW',
     iobit: 'Separate File Shredder / Unlocker',
     revo: 'Hunter Mode / Forced Uninstall (Pro)',
     windowsDefault: 'Fails with File In Use error',
@@ -170,15 +170,15 @@ export const ARCHITECTURE_CARDS: readonly ArchitectureCard[] = [
     subtitle: 'Win32 P/Invoke + PackageManager',
     iconId: 'cpu',
     description:
-      'Bundles the .NET 8 runtime inside ZeroTrace-win-x64.zip so end users never install .NET, Node.js, or npm. Queries ARP hives, MSI, Winget, and UWP packages natively.',
+      'Bundles the .NET 8 runtime inside Nulvix-win-x64.zip so end users never install .NET, Node.js, or npm. Queries ARP hives, MSI, Winget, and UWP packages natively.',
   },
   {
     id: 'named-pipe-ipc',
     title: 'SID-Restricted Elevated IPC',
-    subtitle: 'On-Demand ZeroTrace.Helper.exe',
+    subtitle: 'On-Demand Nulvix.Helper.exe',
     iconId: 'terminal',
     description:
-      'The desktop shell runs with standard user privileges and spawns ZeroTrace.Helper.exe on demand over a SID-restricted Named Pipe only when elevated cleanup is required.',
+      'The desktop shell runs with standard user privileges and spawns Nulvix.Helper.exe on demand over a SID-restricted Named Pipe only when elevated cleanup is required.',
   },
   {
     id: 'webview2-host',
@@ -200,12 +200,12 @@ export const QUICKSTART_STEPS: readonly QuickstartStep[] = [
     step: 'STEP 02',
     title: 'One-Click Installation',
     description:
-      'Run the setup wizard to install ZeroTrace to Program Files with verified Start Menu and Desktop shortcuts.',
+      'Run the setup wizard to install Nulvix to Program Files with verified Start Menu and Desktop shortcuts.',
   },
   {
     step: 'STEP 03',
     title: `Launch & Clean Traces`,
-    description: `Open ZeroTrace on Windows 10 (1903+) or Windows 11 x64 and clean stubborn apps and residuals immediately.`,
+    description: `Open Nulvix on Windows 10 (1903+) or Windows 11 x64 and clean stubborn apps and residuals immediately.`,
   },
 ] as const;
 
@@ -215,7 +215,7 @@ export const SEO_GUIDE_CARDS: readonly GuideLinkCard[] = [
     badge: 'Comparison',
     title: 'Revo Uninstaller Alternative',
     description:
-      'Compare ZeroTrace v1.0.3 against Revo Free and Pro—get live ETW install tracking, Force Unlocker, and Quarantine rollback free under MIT.',
+      'Compare Nulvix v1.0.4 against Revo Free and Pro—get live ETW install tracking, Force Unlocker, and Quarantine rollback free under MIT.',
     ctaLabel: 'Compare vs Revo',
   },
   {

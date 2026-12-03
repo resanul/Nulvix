@@ -65,7 +65,7 @@ export function Layout({ currentPath, children }: LayoutProps) {
               <source srcSet={PRODUCT_FACTS.logoWebpPath} type="image/webp" />
               <img
                 src={PRODUCT_FACTS.logoPath}
-                alt="ZeroTrace Uninstaller logo"
+                alt="Nulvix Uninstaller logo"
                 width={36}
                 height={36}
                 decoding="async"

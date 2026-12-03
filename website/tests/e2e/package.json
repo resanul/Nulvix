@@ -1,8 +1,8 @@
 {
-  "name": "zerotrace-website-e2e",
+  "name": "nulvix-website-e2e",
   "private": true,
   "type": "module",
-  "description": "Isolated opaque-box 4-tier E2E test suite for the ZeroTrace website",
+  "description": "Isolated opaque-box 4-tier E2E test suite for the Nulvix website",
   "scripts": {
     "test": "node --test specs/*.test.mjs",
     "test:all": "npm run test:syntax && npm test",

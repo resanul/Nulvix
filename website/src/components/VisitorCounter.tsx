@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Eye } from 'lucide-react';
 
-const SESSION_KEY = 'zt_visitor_counted_v1';
+const SESSION_KEY = 'nv_visitor_counted_v1';
 
 interface VisitorApiResponse {
   count?: number | null;
@@ -67,14 +67,12 @@ export interface VisitorCounterProps {
 
 export function VisitorCounter({ variant = 'footer' }: VisitorCounterProps) {
   const [count, setCount] = useState<number | null>(null);
-  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     let active = true;
     void fetchVisitorCountOnce().then((value) => {
       if (!active) return;
       setCount(value);
-      setLoaded(true);
     });
     return () => {
       active = false;
@@ -97,8 +95,8 @@ export function VisitorCounter({ variant = 'footer' }: VisitorCounterProps) {
           aria-hidden="true"
         />
         <Eye className="w-3.5 h-3.5 text-cyan-300" aria-hidden="true" />
-        <span className="tabular-nums">
-          {formatted ? `${formatted} Visitors` : loaded ? 'Live Visitors' : 'Visitors: ...'}
+        <span className="tabular-nums min-w-[11ch] text-center">
+          {formatted ? `${formatted} Visitors` : 'Live Visitors'}
         </span>
       </span>
     );
@@ -117,8 +115,8 @@ export function VisitorCounter({ variant = 'footer' }: VisitorCounterProps) {
       />
       <Eye className="h-3.5 w-3.5 text-cyan-300 shrink-0" aria-hidden="true" />
       <span>Total Visitors:</span>
-      <span className="font-bold text-white tabular-nums min-w-[2ch] text-right">
-        {formatted ?? (loaded ? 'Live' : '...')}
+      <span className="font-bold text-white tabular-nums min-w-[4ch] text-right">
+        {formatted ?? 'Live'}
       </span>
     </div>
   );

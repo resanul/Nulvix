@@ -2,15 +2,15 @@
   <PropertyGroup>
     <Authors>Mir Resanul Karim</Authors>
     <Company>Mir Resanul Karim</Company>
-    <Product>ZeroTrace Uninstaller</Product>
-    <Description>ZeroTrace Clean Windows Uninstaller, Residual Cleaner &amp; System Sanitizer</Description>
+    <Product>Nulvix Uninstaller</Product>
+    <Description>Nulvix Clean Windows Uninstaller, Residual Cleaner &amp; System Sanitizer</Description>
     <Copyright>Copyright © 2026 Mir Resanul Karim. All rights reserved.</Copyright>
-    <Version>1.0.3</Version>
-    <AssemblyVersion>1.0.3.0</AssemblyVersion>
-    <FileVersion>1.0.3.0</FileVersion>
-    <RepositoryUrl>https://github.com/resanul/ZeroTrace</RepositoryUrl>
+    <Version>1.0.4</Version>
+    <AssemblyVersion>1.0.4.0</AssemblyVersion>
+    <FileVersion>1.0.4.0</FileVersion>
+    <RepositoryUrl>https://github.com/resanul/Nulvix</RepositoryUrl>
     <NeutralLanguage>en-US</NeutralLanguage>
     <SignAssembly>true</SignAssembly>
-    <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)ZeroTrace.snk</AssemblyOriginatorKeyFile>
+    <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)Nulvix.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>
 </Project>

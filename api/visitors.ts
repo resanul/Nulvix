@@ -1,4 +1,4 @@
-const COUNTER_NAMESPACE = 'zerotrace-peach-vercel-app';
+const COUNTER_NAMESPACE = 'nulvix-vercel-app';
 const COUNTER_KEY = 'visitors';
 const ABACUS_BASE = 'https://abacus.jasoncameron.dev';
 

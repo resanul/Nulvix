@@ -42,7 +42,7 @@ export const WALKTHROUGH_STEPS: readonly WalkthroughStep[] = [
     iconId: 'programs',
     image: '/images/01-programs.png',
     webp: '/images/01-programs.webp',
-    alt: 'ZeroTrace Desktop Programs view showing Win32, MSI, InnoSetup, NSIS, and Monitored software list',
+    alt: 'Nulvix Desktop Programs view showing Win32, MSI, InnoSetup, NSIS, and Monitored software list',
     desc: 'Instant discovery of 32-bit & 64-bit software across ARP registry hives, MSI databases, and Winget packages with sortable, auto-fit columns.',
     workflowSummary:
       'Filter by Large (>500 MB), Recent, Rarely Used, or Monitored apps, then trigger uninstall + deep residual scan.',
@@ -62,7 +62,7 @@ export const WALKTHROUGH_STEPS: readonly WalkthroughStep[] = [
         label: 'Installer Framework Detection',
         controlName: 'MONITORED Badge & MSI/InnoSetup/NSIS Tags',
         description:
-          'Automatically identifies MSI, InnoSetup, NSIS, and Winget frameworks so ZeroTrace invokes the cleanest native uninstall path first.',
+          'Automatically identifies MSI, InnoSetup, NSIS, and Winget frameworks so Nulvix invokes the cleanest native uninstall path first.',
         xPercent: 68,
         yPercent: 25,
         tone: 'emerald',
@@ -88,7 +88,7 @@ export const WALKTHROUGH_STEPS: readonly WalkthroughStep[] = [
     iconId: 'windows-apps',
     image: '/images/02-windows-apps.png',
     webp: '/images/02-windows-apps.webp',
-    alt: 'ZeroTrace Windows Apps view separating Microsoft Store, UWP, and MSIX packages from Win32 software',
+    alt: 'Nulvix Windows Apps view separating Microsoft Store, UWP, and MSIX packages from Win32 software',
     desc: 'Dedicated partition for Microsoft Store, UWP, and MSIX applications. Separates user Store packages from protected Windows system components.',
     workflowSummary:
       'Inspect Store / UWP package sizes cleanly without risking core Windows shell dependencies.',
@@ -134,7 +134,7 @@ export const WALKTHROUGH_STEPS: readonly WalkthroughStep[] = [
     iconId: 'browser-extensions',
     image: '/images/03-browser-extensions.png',
     webp: '/images/03-browser-extensions.webp',
-    alt: 'ZeroTrace Browser Extensions manager listing Chrome, Edge, Brave, and Firefox extensions with profile and size details',
+    alt: 'Nulvix Browser Extensions manager listing Chrome, Edge, Brave, and Firefox extensions with profile and size details',
     desc: 'Audit and remove extensions across Google Chrome, Microsoft Edge, Brave, and Mozilla Firefox—covering every local browser profile.',
     workflowSummary:
       'Spot hidden or space-heavy add-ons across browser profiles and quarantine them safely in one batch.',
@@ -180,7 +180,7 @@ export const WALKTHROUGH_STEPS: readonly WalkthroughStep[] = [
     iconId: 'residual-cleaner',
     image: '/images/04-residual-cleanup-modal.png',
     webp: '/images/04-residual-cleanup-modal.webp',
-    alt: 'ZeroTrace 3-tier SafetyGuard residual cleanup preview modal showing Safe, Review, and Protected classifications',
+    alt: 'Nulvix 3-tier SafetyGuard residual cleanup preview modal showing Safe, Review, and Protected classifications',
     desc: 'Preview-first leftover scanner across AppData, ProgramData, Program Files, and Registry hives with 3-tier SafetyGuard risk scoring.',
     workflowSummary:
       'Inspect every leftover item before deletion: Safe items are pre-checked, Review items need confirmation, and Protected OS paths stay locked.',
@@ -226,7 +226,7 @@ export const WALKTHROUGH_STEPS: readonly WalkthroughStep[] = [
     iconId: 'install-monitor',
     image: '/images/05-install-monitor.png',
     webp: '/images/05-install-monitor.webp',
-    alt: 'ZeroTrace Live Install Monitor using zero-driver ETW tracing and saved install manifests',
+    alt: 'Nulvix Live Install Monitor using zero-driver ETW tracing and saved install manifests',
     desc: 'Zero-driver kernel tracing via Event Tracing for Windows (ETW) plus snapshot diffing records files, registry keys, services, and tasks.',
     workflowSummary:
       'Pick any .exe or .msi installer to capture a deterministic install manifest with zero third-party kernel drivers.',
@@ -236,7 +236,7 @@ export const WALKTHROUGH_STEPS: readonly WalkthroughStep[] = [
         label: 'Installer Target Selector',
         controlName: 'Installer Executable (.exe / .msi) + Browse',
         description:
-          'Select any setup executable or MSI installer; ZeroTrace wraps launch in a live ETW session without modifying system drivers.',
+          'Select any setup executable or MSI installer; Nulvix wraps launch in a live ETW session without modifying system drivers.',
         xPercent: 56,
         yPercent: 19,
         tone: 'cyan',
@@ -272,7 +272,7 @@ export const WALKTHROUGH_STEPS: readonly WalkthroughStep[] = [
     iconId: 'quarantine-undo',
     image: '/images/06-quarantine-undo.png',
     webp: '/images/06-quarantine-undo.webp',
-    alt: 'ZeroTrace Quarantine and Rollback History showing transaction records with Undo / Restore and Purge buttons',
+    alt: 'Nulvix Quarantine and Rollback History showing transaction records with Undo / Restore and Purge buttons',
     desc: 'Every removed file, extension folder, and registry key is backed up in an isolated transaction vault before deletion for 1-click recovery.',
     workflowSummary:
       'Verify transaction IDs and restore deleted files and registry entries in one click, or purge when space is no longer needed.',
@@ -318,7 +318,7 @@ export const WALKTHROUGH_STEPS: readonly WalkthroughStep[] = [
     iconId: 'force-unlocker',
     image: '/images/07-force-unlocker.png',
     webp: '/images/07-force-unlocker.webp',
-    alt: 'ZeroTrace Force Uninstaller and Lock Hunter with Inspect Locking Processes, Unlock & Delete, and Force Uninstall Target buttons',
+    alt: 'Nulvix Force Uninstaller and Lock Hunter with Inspect Locking Processes, Unlock & Delete, and Force Uninstall Target buttons',
     desc: 'Integrates Windows Restart Manager (rstrtmgr.dll) to detect and close locking processes or schedule boot-time deletion via MoveFileExW.',
     workflowSummary:
       'Point at any stubborn folder or locked DLL to inspect holding processes, release locks safely, or queue boot-time removal.',
@@ -338,7 +338,7 @@ export const WALKTHROUGH_STEPS: readonly WalkthroughStep[] = [
         label: 'Unlock & Delete Handles',
         controlName: 'Unlock & Delete Action',
         description:
-          'Gracefully releases process locks via ZeroTrace.Helper.exe (SID-restricted Named Pipe IPC) and removes stubborn artifacts.',
+          'Gracefully releases process locks via Nulvix.Helper.exe (SID-restricted Named Pipe IPC) and removes stubborn artifacts.',
         xPercent: 42,
         yPercent: 25,
         tone: 'emerald',

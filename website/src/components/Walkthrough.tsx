@@ -116,7 +116,7 @@ export function Walkthrough() {
             Interactive 7-Step Product Walkthrough
           </h2>
           <p className="text-sm sm:text-base text-slate-300 max-w-2xl">
-            Inspect every authentic ZeroTrace v{PRODUCT_FACTS.version} screen and click the interactive UI hotspots to explore how each control works.
+            Inspect every authentic Nulvix v{PRODUCT_FACTS.version} screen and click the interactive UI hotspots to explore how each control works.
           </p>
         </div>
 
@@ -153,7 +153,7 @@ export function Walkthrough() {
       <div
         className="flex flex-wrap gap-2"
         role="tablist"
-        aria-label="ZeroTrace 7-Step Product Walkthrough"
+        aria-label="Nulvix 7-Step Product Walkthrough"
       >
         {WALKTHROUGH_STEPS.map((step, idx) => {
           const isSelected = activeStep === idx;
@@ -202,7 +202,7 @@ export function Walkthrough() {
             <span aria-hidden="true" className="w-3 h-3 rounded-full bg-amber-400/80 inline-block shrink-0" />
             <span aria-hidden="true" className="w-3 h-3 rounded-full bg-emerald-400/80 inline-block shrink-0" />
             <span className="ml-2 text-xs font-mono text-slate-300 truncate">
-              ZeroTrace v{PRODUCT_FACTS.version} — {currentStep.title}
+              Nulvix v{PRODUCT_FACTS.version} — {currentStep.title}
             </span>
           </div>
           <span className="text-xs font-mono px-2.5 py-0.5 rounded-full text-cyan-200 bg-cyan-950/70 border border-cyan-500/40 shrink-0">

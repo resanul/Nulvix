@@ -2,7 +2,7 @@
 bin/
 obj/
 publish/
-src/ZeroTrace.UI/dist/
+src/Nulvix.UI/dist/
 website/dist/
 website/dist-ssr/
 
@@ -17,7 +17,7 @@ website/dist-ssr/
 
 # Node / Frontend
 node_modules/
-src/ZeroTrace.UI/node_modules/
+src/Nulvix.UI/node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

@@ -1,11 +1,11 @@
-# ZeroTrace Checkpoint Auto-Resume & Integrity Script
+# Nulvix Checkpoint Auto-Resume & Integrity Script
 # Usage: powershell scripts/resume_checkpoint.ps1
 
 Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host "   ZeroTrace Auto-Resume & Failover Health Check" -ForegroundColor Cyan
+Write-Host "   Nulvix Auto-Resume & Failover Health Check" -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
 
-$checkpointFile = Join-Path $PSScriptRoot "..\.zerotrace_checkpoint.json"
+$checkpointFile = Join-Path $PSScriptRoot "..\.nulvix_checkpoint.json"
 if (-not (Test-Path $checkpointFile)) {
     Write-Error "Checkpoint file not found at $checkpointFile"
     exit 1
@@ -32,7 +32,7 @@ if ((Test-Path $distIndex) -and (Test-Path $distSitemap)) {
 }
 
 Write-Host "`n[3/4] Checking Setup Installer EXE..." -ForegroundColor Yellow
-$setupPath = Join-Path $PSScriptRoot "..\publish\ZeroTrace-Setup-v1.0.0.exe"
+$setupPath = Join-Path $PSScriptRoot "..\publish\Nulvix-Setup-v1.0.0.exe"
 if (Test-Path $setupPath) {
     $setupItem = Get-Item $setupPath
     $sizeMb = [Math]::Round($setupItem.Length / 1MB, 2)
@@ -42,7 +42,7 @@ if (Test-Path $setupPath) {
 }
 
 Write-Host "`n[4/4] Checking Portable Release Zip..." -ForegroundColor Yellow
-$zipPath = Join-Path $PSScriptRoot "..\publish\ZeroTrace-v1.0.0-win-x64.zip"
+$zipPath = Join-Path $PSScriptRoot "..\publish\Nulvix-v1.0.0-win-x64.zip"
 if (Test-Path $zipPath) {
     $zipItem = Get-Item $zipPath
     $sizeMb = [Math]::Round($zipItem.Length / 1MB, 2)
@@ -52,6 +52,6 @@ if (Test-Path $zipPath) {
 }
 
 Write-Host "`n==========================================================" -ForegroundColor Cyan
-Write-Host "   ZeroTrace Checkpoint Verification COMPLETE" -ForegroundColor Cyan
+Write-Host "   Nulvix Checkpoint Verification COMPLETE" -ForegroundColor Cyan
 Write-Host "   Ready to resume or deploy without re-running past work." -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan

@@ -71,8 +71,8 @@ export function HomePage() {
         aria-labelledby="hero-heading"
         className="relative rounded-3xl border border-white/10 bg-gradient-to-br from-[#0B111E] via-[#090D16] to-[#0E1728] p-5 sm:p-10 lg:p-12 overflow-hidden glow-cyan"
       >
-        <div className="space-y-4 sm:space-y-6 max-w-4xl">
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs font-mono">
+        <div className="space-y-4 sm:space-y-6 max-w-5xl">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 text-xs font-mono">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-cyan-200">
               <Sparkles className="w-3.5 h-3.5 text-cyan-300" aria-hidden="true" />
               <span>v{PRODUCT_FACTS.version} Production Release</span>
@@ -97,7 +97,7 @@ export function HomePage() {
             id="hero-heading"
             className="text-2xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight"
           >
-            ZeroTrace —{' '}
+            Nulvix —{' '}
             <span className="text-gradient-cyan">
               Best Windows Uninstaller
             </span>{' '}
@@ -182,7 +182,7 @@ export function HomePage() {
             6 Core Capabilities Built for Zero-Leftover Cleanup
           </h2>
           <p className="text-sm sm:text-base text-slate-300 max-w-3xl">
-            Every capability ships unlocked in ZeroTrace v{PRODUCT_FACTS.version}—no paid Pro tier, no trial timers, and no third-party kernel drivers.
+            Every capability ships unlocked in Nulvix v{PRODUCT_FACTS.version}—no paid Pro tier, no trial timers, and no third-party kernel drivers.
           </p>
         </div>
 
@@ -323,7 +323,7 @@ export function HomePage() {
       >
         <div className="space-y-2 text-center max-w-2xl mx-auto">
           <h2 id="download-card-heading" className="text-2xl sm:text-3xl font-bold text-white">
-            Get ZeroTrace v{PRODUCT_FACTS.version} — Setup EXE &amp; Portable Windows x64 ZIP
+            Get Nulvix v{PRODUCT_FACTS.version} — Setup EXE &amp; Portable Windows x64 ZIP
           </h2>
           <p className="text-sm sm:text-base text-slate-300">
             Self-contained for {PRODUCT_FACTS.os}. Run{' '}

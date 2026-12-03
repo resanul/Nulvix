@@ -13,9 +13,9 @@ export const PUBLIC_IMAGES_DIR = path.join(WEBSITE_DIR, 'public', 'images');
 export const WEBSITE_VERCEL_JSON = path.join(WEBSITE_DIR, 'vercel.json');
 export const ROOT_VERCEL_JSON = path.join(REPO_ROOT, 'vercel.json');
 
-export const DOWNLOAD_URL = 'https://github.com/resanul/ZeroTrace/releases/latest';
-export const REPO_URL = 'https://github.com/resanul/ZeroTrace';
-export const DEFAULT_SITE_URL = 'https://zerotrace.vercel.app';
+export const DOWNLOAD_URL = 'https://github.com/resanul/Nulvix/releases/latest';
+export const REPO_URL = 'https://github.com/resanul/Nulvix';
+export const DEFAULT_SITE_URL = 'https://nulvix.vercel.app';
 
 export const CANONICAL_ROUTES = [
   '/',
@@ -44,13 +44,13 @@ export const EXTRA_MEDIA_ASSETS = [
 ];
 
 export const PRODUCT_TRUTH = {
-  productName: 'ZeroTrace',
-  fullName: 'ZeroTrace Uninstaller',
-  version: '1.0.3',
+  productName: 'Nulvix',
+  fullName: 'Nulvix Uninstaller',
+  version: '1.0.4',
   license: 'MIT',
   author: 'Mir Resanul Karim',
-  packageZip: 'ZeroTrace-win-x64.zip',
-  exeName: 'ZeroTrace.exe',
+  packageZip: 'Nulvix-win-x64.zip',
+  exeName: 'Nulvix.exe',
   supportedOs: ['Windows 10', 'Windows 11'],
   supportedBrowsers: ['Chrome', 'Edge', 'Brave', 'Firefox'],
   safetyGuardTiers: ['Safe', 'Review', 'Protected'],

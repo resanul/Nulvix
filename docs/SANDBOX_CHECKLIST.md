@@ -1,4 +1,4 @@
-# ZeroTrace Uninstaller — VM / Windows Sandbox Verification Checklist
+# Nulvix Uninstaller — VM / Windows Sandbox Verification Checklist
 
 Run these manual validation tests inside a clean **Windows Sandbox (`.wsb`)** or disposable **Hyper-V / VMware Windows 10/11 VM** (with a snapshot taken beforehand) before shipping a release build.
 
@@ -6,16 +6,16 @@ Run these manual validation tests inside a clean **Windows Sandbox (`.wsb`)** or
 
 ## 0. Sandbox Setup
 1. Build release binaries:
-   - `cd src\ZeroTrace.UI && npm run build`
-   - `dotnet publish src\ZeroTrace.App\ZeroTrace.App.csproj -c Release -r win-x64 --self-contained false`
-   - `dotnet publish src\ZeroTrace.Helper\ZeroTrace.Helper.csproj -c Release -r win-x64 --self-contained false`
-2. Ensure `ZeroTrace.Helper.exe` and the `ui\` directory sit alongside `ZeroTrace.App.exe`.
+   - `cd src\Nulvix.UI && npm run build`
+   - `dotnet publish src\Nulvix.App\Nulvix.App.csproj -c Release -r win-x64 --self-contained false`
+   - `dotnet publish src\Nulvix.Helper\Nulvix.Helper.csproj -c Release -r win-x64 --self-contained false`
+2. Ensure `Nulvix.Helper.exe` and the `ui\` directory sit alongside `Nulvix.App.exe`.
 3. Install Microsoft Edge WebView2 Runtime if testing on a stripped LTSC/Server image (pre-installed on standard Windows 10/11).
 
 ---
 
 ## 1. Least-Privilege Launch & Discovery
-- [ ] Launch `ZeroTrace.App.exe` as a **standard (non-admin) user**.
+- [ ] Launch `Nulvix.App.exe` as a **standard (non-admin) user**.
 - [ ] Verify **no UAC prompt** appears on startup.
 - [ ] Verify **Applications** list populates with Win32 (64-bit & 32-bit), MSI, UWP/MSIX, and Winget-matched applications.
 - [ ] Verify search, sorting (`Name`, `Publisher`, `Size`, `Installed`), and quick filters (*Large*, *Recent*, *Store / UWP*, *Monitored*) update instantaneously.
@@ -25,7 +25,7 @@ Run these manual validation tests inside a clean **Windows Sandbox (`.wsb`)** or
 
 ## 2. Live Install Monitor (ETW + Snapshot Diff)
 - [ ] Open **Install Monitor**, browse to a test installer (e.g., 7-Zip `.msi` or Notepad++ `.exe` NSIS installer).
-- [ ] Click **Launch & Monitor Installer** and approve the single UAC prompt for `ZeroTrace.Helper.exe`.
+- [ ] Click **Launch & Monitor Installer** and approve the single UAC prompt for `Nulvix.Helper.exe`.
 - [ ] Complete the third-party installation normally.
 - [ ] Confirm the new manifest appears under **Saved Install Manifests** with recorded files, directories, and registry keys (and zero `%TEMP%` installer junk).
 - [ ] Return to **Applications**, click **Refresh**, and verify the newly installed app shows the **`MONITORED`** badge.
@@ -61,5 +61,5 @@ Run these manual validation tests inside a clean **Windows Sandbox (`.wsb`)** or
 
 ## 6. Clean-Room & Safety Invariants
 - [ ] Attempt to pass `C:\Windows\System32` or `HKLM\SYSTEM` to **Force & Unlocker**.
-- [ ] Verify `SafetyGuard` blocks the request both in UI/Core and server-side in `ZeroTrace.Helper.exe`.
-- [ ] Confirm Task Manager / Services (`services.msc`) / Task Scheduler show **zero** lingering `ZeroTrace` background services, kernel drivers, or promotional scheduled tasks after closing `ZeroTrace.App.exe`.
+- [ ] Verify `SafetyGuard` blocks the request both in UI/Core and server-side in `Nulvix.Helper.exe`.
+- [ ] Confirm Task Manager / Services (`services.msc`) / Task Scheduler show **zero** lingering `Nulvix` background services, kernel drivers, or promotional scheduled tasks after closing `Nulvix.App.exe`.

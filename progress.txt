@@ -1,6 +1,6 @@
 === RALPH LOOP PROGRESS LOG ===
 Last Updated: 2026-12-03 09:00:00
-Current Phase: Phase 4 & 7 - Verification & Release (v1.0.3)
+Current Phase: Phase 4 & 7 - Verification & Release (v1.0.4)
 Current Active Task: REQ-14 - In-App Auto-Updater Popup & Dedicated Update Buttons
 
 [COMPLETED TASKS]
@@ -8,19 +8,19 @@ Current Active Task: REQ-14 - In-App Auto-Updater Popup & Dedicated Update Butto
 - [x] Built React 19 UI with OLED dark mode & WebView2 integration
 - [x] Implemented multi-browser extension cleaner (Chrome, Edge, Brave, Firefox)
 - [x] Created Inno Setup Windows installer script & resolved Win32 Error 740 launch issue
-- [x] Built static pre-rendered SEO website on Vercel (`https://zerotrace-peach.vercel.app`) with JSON-LD, LinkedIn attribution, `/api/visitors` live counter, and `@vercel/analytics`
+- [x] Built static pre-rendered SEO website on Vercel (`https://nulvix.vercel.app`) with JSON-LD, LinkedIn attribution, `/api/visitors` live counter, and `@vercel/analytics`
 - [x] Implemented centered UninstallDialog and BatchUninstallDialog popups
 - [x] Added Author, Founder & Creator attribution across PE metadata, UI Settings card, and README.md
-- [x] Embedded UI resources inside `ZeroTrace.dll`, enabled 2048-bit Strong-Name signing (`ZeroTrace.snk`), strict anti-tamper runtime blocking, and Obfuscar IL obfuscation
-- [x] REQ-14: Built `AppUpdateService` (`ZeroTrace.Core.Updates`) with GitHub REST API + HTML redirect fallback, trusted HTTPS origin guard, PE `MZ` header check, and one-click upgrade launch
+- [x] Embedded UI resources inside `Nulvix.dll`, enabled 2048-bit Strong-Name signing (`Nulvix.snk`), strict anti-tamper runtime blocking, and Obfuscar IL obfuscation
+- [x] REQ-14: Built `AppUpdateService` (`Nulvix.Core.Updates`) with GitHub REST API + HTML redirect fallback, trusted HTTPS origin guard, PE `MZ` header check, and one-click upgrade launch
 - [x] REQ-14: Built centered `<UpdateModal />`, automatic startup update popup, and manual "Check for Updates / Update" buttons in Sidebar and Settings tab
-- [x] Bumped unified release version to `1.0.3` across .NET assemblies, Desktop UI, README, and Website
+- [x] Bumped unified release version to `1.0.4` across .NET assemblies, Desktop UI, README, and Website
 - [x] Verified 56/56 .NET unit tests passing (`AppUpdateServiceTests` + `IntegrityGuardTests` + Core tests)
 
 [IN PROGRESS]
-- Rebuilding React UI & Website, running E2E verification, pushing v1.0.3 tag to GitHub & Vercel
+- Rebuilding React UI & Website, running E2E verification, pushing v1.0.4 tag to GitHub & Vercel
 
 [NEXT ACTIONS]
 1. Run final UI build, Website SSR build, and E2E verification.
-2. Push to `origin/main` and release tag `v1.0.3`.
-3. Verify GitHub Actions v1.0.3 CI build & Vercel v1.0.3 deployment succeed.
+2. Push to `origin/main` and release tag `v1.0.4`.
+3. Verify GitHub Actions v1.0.4 CI build & Vercel v1.0.4 deployment succeed.

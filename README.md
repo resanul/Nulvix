@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="docs/images/logo.png" alt="ZeroTrace Logo" width="128" height="128" />
+<img src="docs/images/logo.png" alt="Nulvix Logo" width="128" height="128" />
 
-# ZeroTrace
+# Nulvix
 
 **The Next-Gen, Zero-Bloat, Ultra-Fast Windows Uninstaller & System Cleaner**
 
-[![Release](https://img.shields.io/badge/Download-ZeroTrace%20Setup%20EXE-00c853?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/resanul/ZeroTrace/releases/latest)
-[![Website](https://img.shields.io/badge/Official%20Website-zerotrace--peach.vercel.app-06b6d4?style=for-the-badge&logo=vercel&logoColor=white)](https://zerotrace-peach.vercel.app)
+[![Release](https://img.shields.io/badge/Download-Nulvix%20Setup%20EXE-00c853?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/resanul/Nulvix/releases/latest)
+[![Website](https://img.shields.io/badge/Official%20Website-nulvix.vercel.app-06b6d4?style=for-the-badge&logo=vercel&logoColor=white)](https://nulvix.vercel.app)
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?logo=windows&logoColor=white)](#)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](#)
@@ -26,24 +26,24 @@
 
 ## ⚡ 1-Click Download & Run (No Dependencies Required)
 
-**For clients and users:** You do **NOT** need to install Node.js, npm, or any .NET SDKs! ZeroTrace is packaged as a ready-to-run Windows application.
+**For clients and users:** You do **NOT** need to install Node.js, npm, or any .NET SDKs! Nulvix is packaged as a ready-to-run Windows application.
 
 ### Option 1: One-Click Windows Setup Installer (Recommended)
-1. **[👉 Download ZeroTrace Setup Installer (.exe)](https://github.com/resanul/ZeroTrace/releases/latest)** — grab **`ZeroTrace-Setup-v1.0.3.exe`** (~56 MB).
+1. **[👉 Download Nulvix Setup Installer (.exe)](https://github.com/resanul/Nulvix/releases/latest)** — grab **`Nulvix-Setup-v1.0.4.exe`** (~56 MB).
 2. Double-click the installer and follow the setup wizard.
 3. Automatically creates Desktop and Start Menu shortcuts and registers a clean Windows uninstaller.
 
 ### Option 2: Standalone Portable ZIP
-1. **[👉 Download ZeroTrace Portable ZIP](https://github.com/resanul/ZeroTrace/releases/latest)** — grab **`ZeroTrace-win-x64.zip`**.
-2. Extract the folder anywhere and double-click **`ZeroTrace.exe`** (ideal for USB drives).
+1. **[👉 Download Nulvix Portable ZIP](https://github.com/resanul/Nulvix/releases/latest)** — grab **`Nulvix-win-x64.zip`**.
+2. Extract the folder anywhere and double-click **`Nulvix.exe`** (ideal for USB drives).
 
 ---
 
 ## 📌 Overview
 
-**ZeroTrace** is a modern, high-performance uninstaller engineered for Windows power users and professionals. Standard Windows uninstallation routines frequently leave behind gigabytes of leftover files, registry hives, scheduled tasks, and orphaned services. 
+**Nulvix** is a modern, high-performance uninstaller engineered for Windows power users and professionals. Standard Windows uninstallation routines frequently leave behind gigabytes of leftover files, registry hives, scheduled tasks, and orphaned services. 
 
-Unlike bloated commercial uninstallers that spam upgrade promotions or hog system resources with unnecessary background processes, **ZeroTrace** provides surgical, deep-clean removal with instant undo/quarantine rollback capabilities, a real-time installation monitor, and full browser extension management.
+Unlike bloated commercial uninstallers that spam upgrade promotions or hog system resources with unnecessary background processes, **Nulvix** provides surgical, deep-clean removal with instant undo/quarantine rollback capabilities, a real-time installation monitor, and full browser extension management.
 
 ---
 
@@ -132,19 +132,19 @@ Unlike bloated commercial uninstallers that spam upgrade promotions or hog syste
 
 ## 🏗️ Architecture & Technology Stack
 
-ZeroTrace is engineered with a modular, decoupling pattern combining the raw power of native Windows C# APIs with the flexibility of a modern web interface:
+Nulvix is engineered with a modular, decoupling pattern combining the raw power of native Windows C# APIs with the flexibility of a modern web interface:
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│               ZeroTrace.UI (React 19 + TS)             │
+│               Nulvix.UI (React 19 + TS)             │
 │        Vite • Tailwind CSS • Lucide Icons • Web        │
 └───────────────────────────▲────────────────────────────┘
                             │  JSON IPC (window.chrome.webview)
 ┌───────────────────────────▼────────────────────────────┐
-│              ZeroTrace.App (WinForms Host)             │
+│              Nulvix.App (WinForms Host)             │
 │       Microsoft Edge WebView2 Embedded Web Runtime     │
 ├────────────────────────────────────────────────────────┤
-│                     ZeroTrace.Core                     │
+│                     Nulvix.Core                     │
 │  • DiscoveryService (ARP Registry, MSI, UWP, Winget)   │
 │  • ResidualScanner (FileSystem + Registry Heuristics)  │
 │  • BrowserExtensionService (Chrome, Edge, Brave, FF)   │
@@ -153,7 +153,7 @@ ZeroTrace is engineered with a modular, decoupling pattern combining the raw pow
 │  • ProcessUnlocker (Windows Restart Manager)           │
 │  • IntegrityGuard (SHA-256 Attribution & Anti-Tamper)  │
 ├────────────────────────────────────────────────────────┤
-│                   ZeroTrace.Helper                     │
+│                   Nulvix.Helper                     │
 │        Out-of-Process UAC Elevation Worker & Service   │
 └────────────────────────────────────────────────────────┘
 ```
@@ -165,7 +165,7 @@ ZeroTrace is engineered with a modular, decoupling pattern combining the raw pow
 
 <br />
 
-If you are a developer looking to inspect or contribute to the ZeroTrace codebase:
+If you are a developer looking to inspect or contribute to the Nulvix codebase:
 
 ### Prerequisites
 1. **Windows 10 / 11 (64-bit)**
@@ -175,11 +175,11 @@ If you are a developer looking to inspect or contribute to the ZeroTrace codebas
 ### Quick Build & Test Commands
 ```bash
 # 1. Clone repository
-git clone https://github.com/resanul/ZeroTrace.git
-cd ZeroTrace
+git clone https://github.com/resanul/Nulvix.git
+cd Nulvix
 
 # 2. Build Web UI
-cd src/ZeroTrace.UI
+cd src/Nulvix.UI
 npm install
 npm run build
 cd ../..
@@ -188,12 +188,12 @@ cd ../..
 dotnet test
 
 # 4. Run Desktop App
-dotnet run --project src/ZeroTrace.App
+dotnet run --project src/Nulvix.App
 ```
 
 ### Self-Contained Publishing
 ```bash
-dotnet publish src/ZeroTrace.App/ZeroTrace.App.csproj -c Release -r win-x64 --self-contained true -o publish/
+dotnet publish src/Nulvix.App/Nulvix.App.csproj -c Release -r win-x64 --self-contained true -o publish/
 ```
 
 </details>
@@ -202,7 +202,7 @@ dotnet publish src/ZeroTrace.App/ZeroTrace.App.csproj -c Release -r win-x64 --se
 
 ## 🧪 Unit Testing
 
-ZeroTrace includes an automated test suite verifying:
+Nulvix includes an automated test suite verifying:
 - ARP Registry parsing & duplicate deduplication
 - UWP Package enumeration & system app boundary safety
 - Heuristic residual scoring & protected path filtering
@@ -222,14 +222,14 @@ dotnet test --logger "console;verbosity=detailed"
   <tr>
     <td align="left">
       <h3>Mir Resanul Karim</h3>
-      <p><b>Founder, Lead Systems Architect &amp; Creator of ZeroTrace Uninstaller</b></p>
+      <p><b>Founder, Lead Systems Architect &amp; Creator of Nulvix Uninstaller</b></p>
       <p>
         Designed and engineered from the ground up as a fast, privacy-first, zero-bloat Windows uninstaller and system sanitizer—without telemetry, ads, or background bloatware.
       </p>
       <ul>
         <li><b>LinkedIn:</b> <a href="https://www.linkedin.com/in/resanul/">linkedin.com/in/resanul</a></li>
         <li><b>GitHub:</b> <a href="https://github.com/resanul">@resanul</a></li>
-        <li><b>Project Home:</b> <a href="https://github.com/resanul/ZeroTrace">github.com/resanul/ZeroTrace</a></li>
+        <li><b>Project Home:</b> <a href="https://github.com/resanul/Nulvix">github.com/resanul/Nulvix</a></li>
         <li><b>Binary Attribution:</b> Embedded PE metadata (<code>Company</code> &amp; <code>LegalCopyright</code>), Inno Setup publisher signature, and runtime SHA-256 verification via <code>IntegrityGuard</code></li>
       </ul>
     </td>
