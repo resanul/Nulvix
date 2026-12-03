@@ -46,7 +46,7 @@ export const EXTRA_MEDIA_ASSETS = [
 export const PRODUCT_TRUTH = {
   productName: 'ZeroTrace',
   fullName: 'ZeroTrace Uninstaller',
-  version: '1.0.2',
+  version: '1.0.3',
   license: 'MIT',
   author: 'Mir Resanul Karim',
   packageZip: 'ZeroTrace-win-x64.zip',

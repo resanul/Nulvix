@@ -1,0 +1,357 @@
+using System.Diagnostics;
+using System.Reflection;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using ZeroTrace.Core.Models;
+
+namespace ZeroTrace.Core.Updates;
+
+/// <summary>
+/// Checks GitHub Releases for newer versions of ZeroTrace Uninstaller,
+/// falls back cleanly when the GitHub REST API is rate-limited,
+/// and securely downloads & launches the verified Setup installer.
+/// </summary>
+public sealed class AppUpdateService
+{
+    public const string RepoOwner = "resanul";
+    public const string RepoName = "ZeroTrace";
+    public const string LatestApiUrl = $"https://api.github.com/repos/{RepoOwner}/{RepoName}/releases/latest";
+    public const string LatestWebUrl = $"https://github.com/{RepoOwner}/{RepoName}/releases/latest";
+
+    private static readonly HttpClient SharedHttp = CreateHttpClient();
+
+    private static HttpClient CreateHttpClient()
+    {
+        var handler = new HttpClientHandler { AllowAutoRedirect = true };
+        var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(15) };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("ZeroTrace-Updater/1.0");
+        client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+        return client;
+    }
+
+    public static string GetCurrentVersion(Assembly? appAssembly = null)
+    {
+        var target = appAssembly ?? Assembly.GetEntryAssembly() ?? typeof(AppUpdateService).Assembly;
+        var infoVer = target.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        if (!string.IsNullOrWhiteSpace(infoVer))
+        {
+            var clean = NormalizeVersionString(infoVer);
+            if (!string.IsNullOrEmpty(clean)) return clean;
+        }
+
+        var v = target.GetName().Version;
+        return v is not null ? $"{v.Major}.{v.Minor}.{Math.Max(0, v.Build)}" : "1.0.3";
+    }
+
+    public static string NormalizeVersionString(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
+        var trimmed = raw.Trim();
+        if (trimmed.StartsWith("v", StringComparison.OrdinalIgnoreCase))
+        {
+            trimmed = trimmed[1..];
+        }
+        var plusIdx = trimmed.IndexOf('+');
+        if (plusIdx >= 0) trimmed = trimmed[..plusIdx];
+        var dashIdx = trimmed.IndexOf('-');
+        if (dashIdx >= 0) trimmed = trimmed[..dashIdx];
+        return trimmed.Trim();
+    }
+
+    /// <summary>
+    /// Returns negative if current &lt; latest, 0 if equal, positive if current &gt; latest.
+    /// </summary>
+    public static int CompareVersions(string currentVersion, string latestVersion)
+    {
+        var a = ParseParts(NormalizeVersionString(currentVersion));
+        var b = ParseParts(NormalizeVersionString(latestVersion));
+        var len = Math.Max(a.Length, b.Length);
+        for (var i = 0; i < len; i++)
+        {
+            var va = i < a.Length ? a[i] : 0;
+            var vb = i < b.Length ? b[i] : 0;
+            if (va != vb) return va.CompareTo(vb);
+        }
+        return 0;
+    }
+
+    private static int[] ParseParts(string version)
+    {
+        if (string.IsNullOrWhiteSpace(version)) return [0, 0, 0];
+        var segs = version.Split('.', StringSplitOptions.RemoveEmptyEntries);
+        var nums = new int[segs.Length];
+        for (var i = 0; i < segs.Length; i++)
+        {
+            nums[i] = int.TryParse(segs[i], out var val) ? val : 0;
+        }
+        return nums;
+    }
+
+    public static bool IsTrustedDownloadUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return false;
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return false;
+        if (!string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)) return false;
+
+        var host = uri.Host.ToLowerInvariant();
+        if (host == "github.com")
+        {
+            return uri.AbsolutePath.StartsWith($"/{RepoOwner}/{RepoName}/releases/download/", StringComparison.OrdinalIgnoreCase);
+        }
+
+        return host == "objects.githubusercontent.com"
+            || host == "release-assets.githubusercontent.com"
+            || host == "github-releases.githubusercontent.com";
+    }
+
+    public static UpdateInfo ParseReleaseFromApiJson(string json, string currentVersion)
+    {
+        using var doc = JsonDocument.Parse(json);
+        var root = doc.RootElement;
+
+        var tagName = root.TryGetProperty("tag_name", out var tagEl) ? tagEl.GetString() ?? string.Empty : string.Empty;
+        var htmlUrl = root.TryGetProperty("html_url", out var urlEl) ? urlEl.GetString() ?? LatestWebUrl : LatestWebUrl;
+        var body = root.TryGetProperty("body", out var bodyEl) ? bodyEl.GetString() : null;
+        var publishedAt = root.TryGetProperty("published_at", out var pubEl) ? pubEl.GetString() : null;
+
+        string? setupUrl = null;
+        string? setupName = null;
+        long setupSize = 0;
+
+        if (root.TryGetProperty("assets", out var assetsEl) && assetsEl.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var asset in assetsEl.EnumerateArray())
+            {
+                var name = asset.TryGetProperty("name", out var nEl) ? nEl.GetString() ?? string.Empty : string.Empty;
+                var dl = asset.TryGetProperty("browser_download_url", out var dEl) ? dEl.GetString() : null;
+                var size = asset.TryGetProperty("size", out var sEl) && sEl.TryGetInt64(out var s) ? s : 0;
+
+                if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) &&
+                    name.Contains("Setup", StringComparison.OrdinalIgnoreCase))
+                {
+                    setupUrl = dl;
+                    setupName = name;
+                    setupSize = size;
+                    break;
+                }
+            }
+        }
+
+        var latestVersion = NormalizeVersionString(tagName);
+        if (string.IsNullOrEmpty(latestVersion)) latestVersion = NormalizeVersionString(currentVersion);
+        var updateAvailable = CompareVersions(currentVersion, latestVersion) < 0;
+
+        return new UpdateInfo
+        {
+            CurrentVersion = NormalizeVersionString(currentVersion),
+            LatestVersion = latestVersion,
+            UpdateAvailable = updateAvailable,
+            ReleaseTag = string.IsNullOrWhiteSpace(tagName) ? $"v{latestVersion}" : tagName,
+            ReleaseUrl = htmlUrl,
+            DownloadUrl = setupUrl,
+            InstallerFileName = setupName,
+            InstallerSizeBytes = setupSize,
+            ReleaseNotes = body,
+            PublishedAt = publishedAt,
+            CheckedAtUtc = DateTime.UtcNow,
+            Error = null
+        };
+    }
+
+    public static string? ExtractTagFromReleaseUrl(string? finalUrl)
+    {
+        if (string.IsNullOrWhiteSpace(finalUrl)) return null;
+        var match = Regex.Match(finalUrl, @"/releases/tag/([^/?#]+)", RegexOptions.IgnoreCase);
+        return match.Success ? Uri.UnescapeDataString(match.Groups[1].Value) : null;
+    }
+
+    public async Task<UpdateInfo> CheckForUpdatesAsync(Assembly? appAssembly = null, CancellationToken ct = default)
+    {
+        var currentVersion = GetCurrentVersion(appAssembly);
+
+        try
+        {
+            using var apiReq = new HttpRequestMessage(HttpMethod.Get, LatestApiUrl);
+            using var apiResp = await SharedHttp.SendAsync(apiReq, ct);
+
+            if (apiResp.IsSuccessStatusCode)
+            {
+                var json = await apiResp.Content.ReadAsStringAsync(ct);
+                return ParseReleaseFromApiJson(json, currentVersion);
+            }
+
+            // Fallback to GitHub Web release redirect when REST API is rate-limited (403/429)
+            return await CheckViaWebFallbackAsync(currentVersion, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            try
+            {
+                return await CheckViaWebFallbackAsync(currentVersion, ct);
+            }
+            catch
+            {
+                return new UpdateInfo
+                {
+                    CurrentVersion = currentVersion,
+                    LatestVersion = currentVersion,
+                    UpdateAvailable = false,
+                    ReleaseTag = $"v{currentVersion}",
+                    ReleaseUrl = LatestWebUrl,
+                    CheckedAtUtc = DateTime.UtcNow,
+                    Error = $"Unable to check for updates: {ex.Message}"
+                };
+            }
+        }
+    }
+
+    private static async Task<UpdateInfo> CheckViaWebFallbackAsync(string currentVersion, CancellationToken ct)
+    {
+        using var webResp = await SharedHttp.GetAsync(LatestWebUrl, HttpCompletionOption.ResponseHeadersRead, ct);
+        webResp.EnsureSuccessStatusCode();
+
+        var finalUrl = webResp.RequestMessage?.RequestUri?.ToString() ?? LatestWebUrl;
+        var tag = ExtractTagFromReleaseUrl(finalUrl);
+        if (string.IsNullOrWhiteSpace(tag))
+        {
+            throw new InvalidOperationException("Could not resolve latest release tag from GitHub.");
+        }
+
+        var latestVersion = NormalizeVersionString(tag);
+        string? setupUrl = $"https://github.com/{RepoOwner}/{RepoName}/releases/download/{tag}/ZeroTrace-Setup-{tag}.exe";
+        string? setupName = $"ZeroTrace-Setup-{tag}.exe";
+
+        try
+        {
+            var assetsPage = await SharedHttp.GetStringAsync(
+                $"https://github.com/{RepoOwner}/{RepoName}/releases/expanded_assets/{Uri.EscapeDataString(tag)}",
+                ct);
+            var assetMatch = Regex.Match(
+                assetsPage,
+                @"href=""(/[^""]+/releases/download/[^""]+/ZeroTrace-Setup-[^""]+\.exe)""",
+                RegexOptions.IgnoreCase);
+            if (assetMatch.Success)
+            {
+                setupUrl = "https://github.com" + assetMatch.Groups[1].Value;
+                setupName = Path.GetFileName(setupUrl);
+            }
+        }
+        catch
+        {
+            // Keep canonical predicted Setup EXE URL if expanded_assets fetch fails
+        }
+
+        return new UpdateInfo
+        {
+            CurrentVersion = currentVersion,
+            LatestVersion = latestVersion,
+            UpdateAvailable = CompareVersions(currentVersion, latestVersion) < 0,
+            ReleaseTag = tag,
+            ReleaseUrl = finalUrl,
+            DownloadUrl = setupUrl,
+            InstallerFileName = setupName,
+            InstallerSizeBytes = 0,
+            ReleaseNotes = null,
+            PublishedAt = null,
+            CheckedAtUtc = DateTime.UtcNow,
+            Error = null
+        };
+    }
+
+    public async Task<UpdateInstallResult> DownloadAndLaunchInstallerAsync(
+        string downloadUrl,
+        string? installerFileName = null,
+        CancellationToken ct = default)
+    {
+        if (!IsTrustedDownloadUrl(downloadUrl))
+        {
+            return new UpdateInstallResult
+            {
+                Started = false,
+                Error = "Untrusted update download URL rejected by security policy."
+            };
+        }
+
+        try
+        {
+            var updateDir = Path.Combine(Path.GetTempPath(), "ZeroTrace-Updates");
+            Directory.CreateDirectory(updateDir);
+
+            var fileName = string.IsNullOrWhiteSpace(installerFileName)
+                ? Path.GetFileName(new Uri(downloadUrl).AbsolutePath)
+                : Path.GetFileName(installerFileName);
+            if (string.IsNullOrWhiteSpace(fileName) || !fileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+            {
+                fileName = "ZeroTrace-Setup-Update.exe";
+            }
+
+            var targetPath = Path.Combine(updateDir, fileName);
+            var tempPart = targetPath + ".downloading";
+
+            using (var dlClient = new HttpClient(new HttpClientHandler { AllowAutoRedirect = true })
+            {
+                Timeout = TimeSpan.FromMinutes(10)
+            })
+            {
+                dlClient.DefaultRequestHeaders.UserAgent.ParseAdd("ZeroTrace-Updater/1.0");
+                using var resp = await dlClient.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead, ct);
+                resp.EnsureSuccessStatusCode();
+
+                await using var netStream = await resp.Content.ReadAsStreamAsync(ct);
+                await using var fileStream = new FileStream(tempPart, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true);
+                await netStream.CopyToAsync(fileStream, ct);
+            }
+
+            var info = new FileInfo(tempPart);
+            if (!info.Exists || info.Length < 1024 * 1024)
+            {
+                try { File.Delete(tempPart); } catch { }
+                return new UpdateInstallResult
+                {
+                    Started = false,
+                    Error = "Downloaded update file is incomplete or invalid."
+                };
+            }
+
+            // Verify Windows PE 'MZ' header magic bytes
+            await using (var verifyFs = File.OpenRead(tempPart))
+            {
+                var header = new byte[2];
+                var read = await verifyFs.ReadAsync(header.AsMemory(0, 2), ct);
+                if (read < 2 || header[0] != 0x4D || header[1] != 0x5A)
+                {
+                    verifyFs.Close();
+                    try { File.Delete(tempPart); } catch { }
+                    return new UpdateInstallResult
+                    {
+                        Started = false,
+                        Error = "Downloaded update file is not a valid Windows executable."
+                    };
+                }
+            }
+
+            File.Move(tempPart, targetPath, overwrite: true);
+
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = targetPath,
+                UseShellExecute = true
+            });
+
+            return new UpdateInstallResult
+            {
+                Started = true,
+                InstallerPath = targetPath,
+                Error = null
+            };
+        }
+        catch (Exception ex)
+        {
+            return new UpdateInstallResult
+            {
+                Started = false,
+                Error = $"Failed to download or launch update: {ex.Message}"
+            };
+        }
+    }
+}

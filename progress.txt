@@ -1,29 +1,26 @@
 === RALPH LOOP PROGRESS LOG ===
-Last Updated: 2026-12-01 16:30:00
-Current Phase: Phase 4 & 7 - Verification, Hardening & Release (v1.0.2)
-Current Active Task: REQ-13 - Embedded UI Resources, Strict Anti-Tamper Blocking, Strong-Name Key & Obfuscar IL Obfuscation
+Last Updated: 2026-12-03 09:00:00
+Current Phase: Phase 4 & 7 - Verification & Release (v1.0.3)
+Current Active Task: REQ-14 - In-App Auto-Updater Popup & Dedicated Update Buttons
 
 [COMPLETED TASKS]
-- [x] Initialized core uninstaller engine & residual scanning (36 unit tests)
+- [x] Initialized core uninstaller engine & residual scanning
 - [x] Built React 19 UI with OLED dark mode & WebView2 integration
 - [x] Implemented multi-browser extension cleaner (Chrome, Edge, Brave, Firefox)
 - [x] Created Inno Setup Windows installer script & resolved Win32 Error 740 launch issue
-- [x] Built static pre-rendered SEO website on Vercel with JSON-LD schemas
+- [x] Built static pre-rendered SEO website on Vercel (`https://zerotrace-peach.vercel.app`) with JSON-LD, LinkedIn attribution, `/api/visitors` live counter, and `@vercel/analytics`
 - [x] Implemented centered UninstallDialog and BatchUninstallDialog popups
 - [x] Added Author, Founder & Creator attribution across PE metadata, UI Settings card, and README.md
-- [x] REQ-13.1: Embedded React UI (`src/ZeroTrace.UI/dist`) as `<EmbeddedResource>` inside `ZeroTrace.dll`, served over `CoreWebView2.WebResourceRequested`
-- [x] REQ-13.2: Configured persistent 2048-bit RSA Strong-Name key (`ZeroTrace.snk`, PublicKeyToken `e8f92328119eb4c6`) via `Directory.Build.props`
-- [x] REQ-13.3: Upgraded `IntegrityGuard.EnforceApplicationIntegrity` to validate assembly Company/Copyright, Strong-Name PublicKeyToken, and embedded UI SHA-256 & creator attribution, halting `ZeroTrace.App` and `ZeroTrace.Helper` upon tampering
-- [x] REQ-13.4: Installed `Obfuscar.GlobalTool` (`2.2.50`) in `.config/dotnet-tools.json`, authored `obfuscar.xml` (preserving JSON DTO/IPC contracts & P/Invoke structs while hiding strings and renaming internal types/methods), and integrated into `.github/workflows/release.yml`
-- [x] Verified 40/40 Release unit tests passing, obfuscated binaries passing `EnforceApplicationIntegrity`, embedded UI bundle resources intact, and JSON IPC contracts preserved
+- [x] Embedded UI resources inside `ZeroTrace.dll`, enabled 2048-bit Strong-Name signing (`ZeroTrace.snk`), strict anti-tamper runtime blocking, and Obfuscar IL obfuscation
+- [x] REQ-14: Built `AppUpdateService` (`ZeroTrace.Core.Updates`) with GitHub REST API + HTML redirect fallback, trusted HTTPS origin guard, PE `MZ` header check, and one-click upgrade launch
+- [x] REQ-14: Built centered `<UpdateModal />`, automatic startup update popup, and manual "Check for Updates / Update" buttons in Sidebar and Settings tab
+- [x] Bumped unified release version to `1.0.3` across .NET assemblies, Desktop UI, README, and Website
+- [x] Verified 56/56 .NET unit tests passing (`AppUpdateServiceTests` + `IntegrityGuardTests` + Core tests)
 
 [IN PROGRESS]
-- Pushing hardened codebase and triggering GitHub Actions CI release build
-
-[DECISIONS & BLOCKERS LOG]
-- Decision: Replaced anonymous object `new { id, ok, result, error }` in `MainForm.PostReply` with `Dictionary<string, object?>` so IL property renaming never breaks WebView2 JSON IPC.
-- Decision: Published `ZeroTrace.Helper` cleanly alongside `ZeroTrace.App` without single-file wrapping so `Obfuscar` obfuscates `ZeroTrace.Core.dll`, `ZeroTrace.dll`, and `ZeroTrace.Helper.dll` uniformly and re-signs all three with `ZeroTrace.snk`.
+- Rebuilding React UI & Website, running E2E verification, pushing v1.0.3 tag to GitHub & Vercel
 
 [NEXT ACTIONS]
-1. Commit and push all changes to GitHub `origin/main`.
-2. Update git tag `v1.0.2` to trigger hardened GitHub Actions release build.
+1. Run final UI build, Website SSR build, and E2E verification.
+2. Push to `origin/main` and release tag `v1.0.3`.
+3. Verify GitHub Actions v1.0.3 CI build & Vercel v1.0.3 deployment succeed.

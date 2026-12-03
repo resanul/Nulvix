@@ -72,15 +72,15 @@ export function getSiteUrl(overrideUrl?: string): string {
 export const PRODUCT_FACTS = {
   name: 'ZeroTrace',
   fullName: 'ZeroTrace Uninstaller',
-  version: '1.0.2',
+  version: '1.0.3',
   license: 'MIT',
   licenseUrl: 'https://github.com/resanul/ZeroTrace/blob/main/LICENSE',
   author: 'Mir Resanul Karim',
   os: 'Windows 10 (1903+) & Windows 11 (x64)',
   operatingSystemSchema: 'Windows 10, Windows 11',
-  packageArchive: 'ZeroTrace-Setup-v1.0.2.exe',
+  packageArchive: 'ZeroTrace-Setup-v1.0.3.exe',
   executable: 'ZeroTrace.exe',
-  setupInstaller: 'ZeroTrace-Setup-v1.0.2.exe',
+  setupInstaller: 'ZeroTrace-Setup-v1.0.3.exe',
   elevatedHelper: 'ZeroTrace.Helper.exe',
   downloadSize: '~56 MB',
   runtimeRequirement:

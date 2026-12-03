@@ -21,6 +21,7 @@ ZeroTrace Uninstaller is an open-source, production-grade Windows 10/11 applicat
   - Persistent 2048-bit RSA Strong-Name signing (`ZeroTrace.snk`, PublicKeyToken `e8f92328119eb4c6`) enforced across all assemblies.
   - Strict startup tamper blocking (`IntegrityGuard.EnforceApplicationIntegrity`) in `ZeroTrace.App` and `ZeroTrace.Helper` halting execution if metadata, Strong-Name key, or embedded UI creator attribution is altered.
   - Automated `Obfuscar` IL obfuscation + string hiding + Strong-Name re-signing integrated into `.config/dotnet-tools.json`, `obfuscar.xml`, and `.github/workflows/release.yml` (40/40 tests passing).
+- [x] **REQ-14:** Built-In Auto-Updater (`AppUpdateService` + Centered `UpdateModal` + Manual Update Buttons). Checks GitHub Releases on startup with rate-limit web fallback, pops up centered modal when newer release exists, includes manual "Update / Check for Updates" buttons in Sidebar and Settings, verifies HTTPS trusted origin + PE header, downloads Setup EXE, and launches upgrade installer cleanly (56/56 tests passing).
 
 ## 3. Technical Architecture & Constraints
 - Platform: Windows 10 (1903+) & Windows 11 (x64)

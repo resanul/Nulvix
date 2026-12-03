@@ -17,6 +17,7 @@ using ZeroTrace.Core.Safety;
 using ZeroTrace.Core.Scanner;
 using ZeroTrace.Core.Storage;
 using ZeroTrace.Core.Unlocker;
+using ZeroTrace.Core.Updates;
 
 namespace ZeroTrace.App;
 
@@ -44,6 +45,7 @@ public sealed class MainForm : Form
     private readonly WindowsLockedFileUnlocker _unlocker;
     private readonly ElevatedHelperClient _helper;
     private readonly BrowserExtensionService _browserExt;
+    private readonly AppUpdateService _updater = new();
     private readonly bool _smokeTestMode;
 
     [DllImport("dwmapi.dll")]
@@ -292,6 +294,8 @@ public sealed class MainForm : Form
                 "pickFolder" => HandlePickFolder(),
                 "saveSettings" => true,
                 "getIntegrityReport" => ZeroTrace.Core.Security.IntegrityGuard.VerifyIntegrity(typeof(MainForm).Assembly),
+                "checkForUpdates" => await _updater.CheckForUpdatesAsync(typeof(MainForm).Assembly),
+                "installUpdate" => await HandleInstallUpdateAsync(pElem),
                 _ => throw new InvalidOperationException($"Unknown host method '{method}'.")
             };
 
@@ -582,6 +586,22 @@ public sealed class MainForm : Form
     {
         using var dlg = new FolderBrowserDialog();
         return dlg.ShowDialog(this) == DialogResult.OK ? dlg.SelectedPath : null;
+    }
+
+    private async Task<UpdateInstallResult> HandleInstallUpdateAsync(JsonElement p)
+    {
+        var downloadUrl = p.TryGetProperty("downloadUrl", out var urlEl) ? urlEl.GetString() ?? string.Empty : string.Empty;
+        var fileName = p.TryGetProperty("installerFileName", out var nameEl) ? nameEl.GetString() : null;
+
+        var result = await _updater.DownloadAndLaunchInstallerAsync(downloadUrl, fileName);
+        if (result.Started)
+        {
+            _ = Task.Delay(600).ContinueWith(_ =>
+            {
+                try { BeginInvoke(Close); } catch { }
+            });
+        }
+        return result;
     }
 
     private void PostReply(string? id, bool ok, object? result, string? error)

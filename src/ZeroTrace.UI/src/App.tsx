@@ -13,6 +13,7 @@ import {
   Search,
   Settings as SettingsIcon,
   ShieldCheck,
+  Sparkles,
   Trash2,
   Unlock
 } from 'lucide-react';
@@ -22,6 +23,7 @@ import { BatchUninstallDialog } from './BatchUninstallDialog';
 import { ResidualCleanedModal } from './ResidualCleanedModal';
 import { ResidualPromptModal } from './ResidualPromptModal';
 import { BrowserExtensionsView } from './BrowserExtensionsView';
+import { UpdateModal } from './UpdateModal';
 import { ZeroTraceLogo } from './ZeroTraceLogo';
 import type {
   AppSettings,
@@ -33,7 +35,8 @@ import type {
   QuarantinedEntry,
   RollbackTransaction,
   UninstallManifest,
-  UninstallQueueOptions
+  UninstallQueueOptions,
+  UpdateInfo
 } from './types';
 
 type ColKey = 'name' | 'publisher' | 'source' | 'size' | 'date';
@@ -136,12 +139,65 @@ export default function App() {
   });
 
   const [integrityReport, setIntegrityReport] = useState<IntegrityReport | null>(null);
+  const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
+  const [updateModalOpen, setUpdateModalOpen] = useState(false);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [installingUpdate, setInstallingUpdate] = useState(false);
+  const [installUpdateError, setInstallUpdateError] = useState<string | null>(null);
+
+  const runUpdateCheck = useCallback(async (openDialog: boolean) => {
+    setCheckingUpdate(true);
+    setInstallUpdateError(null);
+    if (openDialog) setUpdateModalOpen(true);
+    try {
+      const info = await api.checkForUpdates();
+      if (info) {
+        setUpdateInfo(info);
+        if (!openDialog && info.updateAvailable && !info.error) {
+          let skipped: string | null = null;
+          try {
+            skipped = localStorage.getItem('zt_skip_update_version');
+          } catch { }
+          if (skipped !== info.latestVersion) {
+            setUpdateModalOpen(true);
+          }
+        }
+      }
+    } catch (e) {
+      if (openDialog) {
+        setInstallUpdateError((e as Error).message);
+      }
+    } finally {
+      setCheckingUpdate(false);
+    }
+  }, []);
+
+  const handleInstallUpdate = useCallback(async () => {
+    if (!updateInfo?.downloadUrl) return;
+    setInstallingUpdate(true);
+    setInstallUpdateError(null);
+    try {
+      const res = await api.installUpdate(updateInfo.downloadUrl, updateInfo.installerFileName);
+      if (!res.started) {
+        setInstallUpdateError(res.error ?? 'Failed to start update installer.');
+      }
+    } catch (e) {
+      setInstallUpdateError((e as Error).message);
+    } finally {
+      setInstallingUpdate(false);
+    }
+  }, [updateInfo]);
 
   useEffect(() => {
     void api.getIntegrityReport().then((rep) => {
       if (rep) setIntegrityReport(rep);
     }).catch(() => {});
-  }, []);
+
+    const timer = window.setTimeout(() => {
+      void runUpdateCheck(false);
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [runUpdateCheck]);
 
   const [theme, setTheme] = useState<ThemeChoice>(() => {
     try {
@@ -702,8 +758,35 @@ export default function App() {
           </nav>
         </div>
 
-        <div className="text-[11px] px-2 pt-4 border-t space-y-1" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
-          <div className="font-semibold text-zinc-300">ZeroTrace v1.0.2</div>
+        <div className="text-[11px] px-2 pt-4 border-t space-y-2" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-semibold text-zinc-300">
+              ZeroTrace v{updateInfo?.currentVersion ?? '1.0.3'}
+            </span>
+            <button
+              type="button"
+              onClick={() => void runUpdateCheck(true)}
+              disabled={checkingUpdate}
+              className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border transition-colors inline-flex items-center gap-1 ${
+                updateInfo?.updateAvailable
+                  ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40 hover:bg-cyan-500/30 animate-pulse'
+                  : 'bg-white/5 text-zinc-300 border-white/10 hover:bg-white/10'
+              }`}
+              title="Check for software updates"
+            >
+              {updateInfo?.updateAvailable ? (
+                <>
+                  <Sparkles className="w-2.5 h-2.5" />
+                  Update v{updateInfo.latestVersion}
+                </>
+              ) : (
+                <>
+                  <RefreshCw className={`w-2.5 h-2.5 ${checkingUpdate ? 'animate-spin' : ''}`} />
+                  {checkingUpdate ? 'Checking' : 'Update'}
+                </>
+              )}
+            </button>
+          </div>
           <div>{hasNativeHost() ? 'Native Win32 Host Active' : 'Browser Preview Mode'}</div>
           <div>Zero ads • Zero telemetry</div>
           <div className="pt-2 text-[10px] text-zinc-400 border-t border-white/5 flex items-center justify-between">
@@ -1406,7 +1489,7 @@ export default function App() {
                     <h2 className="text-sm font-semibold flex items-center gap-2">
                       ZeroTrace Uninstaller
                       <span className="text-[10px] px-2 py-0.5 rounded-full font-mono bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                        v1.0.2 • Verified
+                        v{updateInfo?.currentVersion ?? '1.0.3'} • Verified
                       </span>
                     </h2>
                     <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
@@ -1476,6 +1559,52 @@ export default function App() {
                   </div>
                 </div>
               </div>
+            </div>
+
+            {/* Software Updates Card */}
+            <div className="p-5 rounded-xl border flex items-center justify-between gap-4" style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}>
+              <div className="space-y-1">
+                <h2 className="text-sm font-semibold flex items-center gap-2">
+                  Software Updates
+                  {updateInfo?.updateAvailable && (
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-semibold">
+                      v{updateInfo.latestVersion} Available
+                    </span>
+                  )}
+                </h2>
+                <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  {updateInfo?.updateAvailable
+                    ? `A new release (v${updateInfo.latestVersion}) is ready to download & install.`
+                    : `Current installed version: v${updateInfo?.currentVersion ?? '1.0.3'}`}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void runUpdateCheck(true)}
+                disabled={checkingUpdate}
+                className={`px-4 py-2 rounded-lg text-xs font-semibold min-h-9 inline-flex items-center gap-2 transition-colors ${
+                  updateInfo?.updateAvailable
+                    ? 'bg-cyan-500 text-slate-950 hover:bg-cyan-400'
+                    : 'border hover:bg-white/5'
+                }`}
+                style={
+                  updateInfo?.updateAvailable
+                    ? undefined
+                    : { borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)' }
+                }
+              >
+                {updateInfo?.updateAvailable ? (
+                  <>
+                    <Sparkles className="w-3.5 h-3.5" />
+                    Update to v{updateInfo.latestVersion}
+                  </>
+                ) : (
+                  <>
+                    <RefreshCw className={`w-3.5 h-3.5 ${checkingUpdate ? 'animate-spin' : ''}`} />
+                    {checkingUpdate ? 'Checking...' : 'Check for Updates'}
+                  </>
+                )}
+              </button>
             </div>
           </section>
         )}
@@ -1554,6 +1683,22 @@ export default function App() {
         transactionId={residualModal.transactionId}
         onClose={() => setResidualModal((prev) => ({ ...prev, open: false }))}
         onGoToHistory={() => setTab('rollback')}
+      />
+
+      <UpdateModal
+        open={updateModalOpen}
+        updateInfo={updateInfo}
+        checking={checkingUpdate}
+        installing={installingUpdate}
+        installError={installUpdateError}
+        onCheckAgain={() => void runUpdateCheck(true)}
+        onInstallUpdate={() => void handleInstallUpdate()}
+        onSkipVersion={(ver) => {
+          try {
+            localStorage.setItem('zt_skip_update_version', ver);
+          } catch { }
+        }}
+        onClose={() => setUpdateModalOpen(false)}
       />
     </div>
   );

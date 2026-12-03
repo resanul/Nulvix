@@ -26,7 +26,7 @@ export const ROUTES: readonly RouteMeta[] = [
   {
     id: 'home',
     path: '/',
-    title: 'ZeroTrace — Best Free, Open-Source Windows Uninstaller (v1.0.2)',
+    title: 'ZeroTrace — Best Free, Open-Source Windows Uninstaller (v1.0.3)',
     description:
       'Free, open-source Windows 10 & 11 uninstaller without bloat. 1-click Setup EXE with browser extension cleaner, ETW monitor & 1-click rollback.',
     keywords: [

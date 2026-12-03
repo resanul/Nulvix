@@ -155,6 +155,27 @@ export interface IntegrityReport {
   verificationTimestamp: string;
 }
 
+export interface UpdateInfo {
+  currentVersion: string;
+  latestVersion: string;
+  updateAvailable: boolean;
+  releaseTag: string;
+  releaseUrl: string;
+  downloadUrl?: string | null;
+  installerFileName?: string | null;
+  installerSizeBytes: number;
+  releaseNotes?: string | null;
+  publishedAt?: string | null;
+  checkedAtUtc: string;
+  error?: string | null;
+}
+
+export interface UpdateInstallResult {
+  started: boolean;
+  installerPath?: string | null;
+  error?: string | null;
+}
+
 
 export interface BrowserExtension {
   id: string;

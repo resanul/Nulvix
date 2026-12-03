@@ -8,7 +8,9 @@ import type {
   LockingProcessInfo,
   RollbackTransaction,
   UninstallManifest,
-  UnlockAndDeleteResult
+  UnlockAndDeleteResult,
+  UpdateInfo,
+  UpdateInstallResult
 } from './types';
 
 interface PendingCall {
@@ -479,6 +481,27 @@ async function mockPreviewHandler<T>(method: string, params?: unknown): Promise<
         failureReason: null,
         verificationTimestamp: new Date().toISOString()
       } as T;
+    case 'checkForUpdates':
+      return {
+        currentVersion: '1.0.3',
+        latestVersion: '1.0.3',
+        updateAvailable: false,
+        releaseTag: 'v1.0.3',
+        releaseUrl: 'https://github.com/resanul/ZeroTrace/releases/latest',
+        downloadUrl: 'https://github.com/resanul/ZeroTrace/releases/download/v1.0.3/ZeroTrace-Setup-v1.0.3.exe',
+        installerFileName: 'ZeroTrace-Setup-v1.0.3.exe',
+        installerSizeBytes: 57917575,
+        releaseNotes: 'Browser Preview Mode: App is up to date.',
+        publishedAt: new Date().toISOString(),
+        checkedAtUtc: new Date().toISOString(),
+        error: null
+      } as T;
+    case 'installUpdate':
+      return {
+        started: true,
+        installerPath: 'C:\\Temp\\ZeroTrace-Setup.exe',
+        error: null
+      } as T;
     default:
       return null as T;
   }
@@ -552,5 +575,8 @@ export const api = {
     invokeHost<boolean>('removeBrowserExtension', ext),
   batchRemoveBrowserExtensions: (exts: BrowserExtension[]) =>
     invokeHost<number>('batchRemoveBrowserExtensions', exts),
-  getIntegrityReport: () => invokeHost<IntegrityReport>('getIntegrityReport')
+  getIntegrityReport: () => invokeHost<IntegrityReport>('getIntegrityReport'),
+  checkForUpdates: () => invokeHost<UpdateInfo>('checkForUpdates'),
+  installUpdate: (downloadUrl: string, installerFileName?: string | null) =>
+    invokeHost<UpdateInstallResult>('installUpdate', { downloadUrl, installerFileName })
 };
