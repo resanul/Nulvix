@@ -72,24 +72,24 @@ export function getSiteUrl(overrideUrl?: string): string {
 export const PRODUCT_FACTS = {
   name: 'Nulvix',
   fullName: 'Nulvix Uninstaller',
-  version: '1.1.0',
+  version: '1.1.1',
   license: 'MIT',
   licenseUrl: 'https://github.com/resanul/Nulvix/blob/main/LICENSE',
   author: 'Mir Resanul Karim',
   os: 'Windows 10 (1903+) & Windows 11 (x64)',
   operatingSystemSchema: 'Windows 10, Windows 11',
-  packageArchive: 'Nulvix-Setup-v1.1.0.exe',
+  packageArchive: 'Nulvix-Setup-v1.1.1.exe',
   portableArchive: 'Nulvix-win-x64.zip',
   executable: 'Nulvix.exe',
-  setupInstaller: 'Nulvix-Setup-v1.1.0.exe',
+  setupInstaller: 'Nulvix-Setup-v1.1.1.exe',
   elevatedHelper: 'Nulvix.Helper.exe',
   downloadSize: '~56 MB',
-  setupSha256: '82024d3f62cad10d24a6e7586d4f8828da4888c0d7624cdd18245830d3e2c24d',
-  portableSha256: '4a62685695b1ae0dfa3218b6faeb66f356f4cd76d8c705734b802d6cc54d3c02',
+  setupSha256: '21b50e58b2d34ebe9ce6150a2c1e38ded6fafc25960cd06902db55f23ac2effe',
+  portableSha256: 'b34fedfab652d8a2f3d2addb8340f18b18bc872cacd051fbe69b814e13599621',
   virusTotalSetupUrl:
-    'https://www.virustotal.com/gui/file/82024d3f62cad10d24a6e7586d4f8828da4888c0d7624cdd18245830d3e2c24d',
+    'https://www.virustotal.com/gui/file/21b50e58b2d34ebe9ce6150a2c1e38ded6fafc25960cd06902db55f23ac2effe',
   virusTotalPortableUrl:
-    'https://www.virustotal.com/gui/file/4a62685695b1ae0dfa3218b6faeb66f356f4cd76d8c705734b802d6cc54d3c02',
+    'https://www.virustotal.com/gui/file/b34fedfab652d8a2f3d2addb8340f18b18bc872cacd051fbe69b814e13599621',
   runtimeRequirement:
     'Self-contained Windows Setup Installer (.exe); no extra runtimes, Node.js, npm, or manual zip extraction required',
   architectureSummary:

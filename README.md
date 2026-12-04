@@ -8,7 +8,7 @@
 
 [![Release](https://img.shields.io/badge/Download-Nulvix%20Setup%20EXE-00c853?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/resanul/Nulvix/releases/latest)
 [![Website](https://img.shields.io/badge/Official%20Website-nulvix.vercel.app-06b6d4?style=for-the-badge&logo=vercel&logoColor=white)](https://nulvix.vercel.app)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-Verify%20SHA--256-394EFF?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/82024d3f62cad10d24a6e7586d4f8828da4888c0d7624cdd18245830d3e2c24d)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal-Verify%20SHA--256-394EFF?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/21b50e58b2d34ebe9ce6150a2c1e38ded6fafc25960cd06902db55f23ac2effe)
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?logo=windows&logoColor=white)](#)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](#)
@@ -30,7 +30,7 @@
 **For clients and users:** You do **NOT** need to install Node.js, npm, or any .NET SDKs! Nulvix is packaged as a ready-to-run Windows application.
 
 ### Option 1: One-Click Windows Setup Installer (Recommended)
-1. **[👉 Download Nulvix Setup Installer (.exe)](https://github.com/resanul/Nulvix/releases/latest)** — grab **`Nulvix-Setup-v1.1.0.exe`** (~56 MB).
+1. **[👉 Download Nulvix Setup Installer (.exe)](https://github.com/resanul/Nulvix/releases/latest)** — grab **`Nulvix-Setup-v1.1.1.exe`** (~56 MB).
 2. Double-click the installer and follow the setup wizard.
 3. Automatically creates Desktop and Start Menu shortcuts and registers a clean Windows uninstaller.
 
@@ -38,14 +38,14 @@
 1. **[👉 Download Nulvix Portable ZIP](https://github.com/resanul/Nulvix/releases/latest)** — grab **`Nulvix-win-x64.zip`**.
 2. Extract the folder anywhere and double-click **`Nulvix.exe`** (ideal for USB drives).
 
-### 🔐 SHA-256 Checksums & VirusTotal Verification (`v1.1.0`)
+### 🔐 SHA-256 Checksums & VirusTotal Verification (`v1.1.1`)
 
-Verify the integrity of your download locally with PowerShell (`Get-FileHash .\Nulvix-Setup-v1.1.0.exe -Algorithm SHA256`) or inspect the official binary report directly on **VirusTotal**:
+Verify the integrity of your download locally with PowerShell (`Get-FileHash .\Nulvix-Setup-v1.1.1.exe -Algorithm SHA256`) or inspect the official binary report directly on **VirusTotal**:
 
 | Release Asset | SHA-256 Checksum | VirusTotal Report |
 | :--- | :--- | :--- |
-| **`Nulvix-Setup-v1.1.0.exe`** | `82024d3f62cad10d24a6e7586d4f8828da4888c0d7624cdd18245830d3e2c24d` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/82024d3f62cad10d24a6e7586d4f8828da4888c0d7624cdd18245830d3e2c24d) |
-| **`Nulvix-win-x64.zip`** | `4a62685695b1ae0dfa3218b6faeb66f356f4cd76d8c705734b802d6cc54d3c02` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/4a62685695b1ae0dfa3218b6faeb66f356f4cd76d8c705734b802d6cc54d3c02) |
+| **`Nulvix-Setup-v1.1.1.exe`** | `21b50e58b2d34ebe9ce6150a2c1e38ded6fafc25960cd06902db55f23ac2effe` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/21b50e58b2d34ebe9ce6150a2c1e38ded6fafc25960cd06902db55f23ac2effe) |
+| **`Nulvix-win-x64.zip`** | `b34fedfab652d8a2f3d2addb8340f18b18bc872cacd051fbe69b814e13599621` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/b34fedfab652d8a2f3d2addb8340f18b18bc872cacd051fbe69b814e13599621) |
 
 > You can also verify any SHA-256 hash directly from the web at **[nulvix.vercel.app/#virustotal-verify](https://nulvix.vercel.app/#virustotal-verify)** or inside Nulvix using **Hunter Mode** (`1-Click VirusTotal` lookup on any running Windows executable).
 

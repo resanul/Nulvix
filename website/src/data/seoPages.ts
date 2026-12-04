@@ -89,15 +89,26 @@ export const SEO_PAGE_SPECS: Record<SeoPageSpec['routeId'], SeoPageSpec> = {
   },
   changelog: {
     routeId: 'changelog',
-    heading: 'Nulvix Changelog & Release History (v1.0.0 to v1.1.0)',
+    heading: 'Nulvix Changelog & Release History (v1.0.0 to v1.1.1)',
     subtitle:
       'Track every feature milestone, security hardening upgrade, and installer improvement across official MIT-licensed GitHub Releases.',
     introNote:
-      'Both the signed Nulvix-Setup-v1.1.0.exe installer (~56 MB) and portable Nulvix-win-x64.zip archive include self-contained .NET 8 and require no separate runtime installation.',
+      'Both the signed Nulvix-Setup-v1.1.1.exe installer (~56 MB) and portable Nulvix-win-x64.zip archive include self-contained .NET 8 and require no separate runtime installation.',
     blocks: [
       {
-        title: 'v1.1.0 — Startup/Tasks Manager, Orphaned Scanner & Hunter Mode',
+        title: 'v1.1.1 — In-App Binary SHA-256 & 1-Click VirusTotal Verification',
         badge: 'Latest Release',
+        description:
+          'Added runtime SHA-256 hashing of the running Nulvix.exe binary inside Settings → Cryptographic Signature Fingerprint with 1-click VirusTotal lookup, Copy Hash, and automated release checksum tables.',
+        items: [
+          'Live App Binary SHA-256 + Verify on VirusTotal & Copy Hash buttons in Settings',
+          'Interactive SHA-256 & VirusTotal verifier on nulvix.vercel.app/#virustotal-verify and /security',
+          'Automated SHA-256 & VirusTotal verification tables appended to every GitHub Release',
+        ],
+      },
+      {
+        title: 'v1.1.0 — Startup/Tasks Manager, Orphaned Scanner & Hunter Mode',
+        badge: 'Major Release',
         description:
           'Major Tier 1 release adding Startup/Scheduled Tasks/Explorer Context Menu control, Ghost App & Orphaned Leftover scanning with Quarantine Undo, and Win32 Hunter Mode crosshair.',
         items: [
