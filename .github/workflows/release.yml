@@ -71,7 +71,7 @@ jobs:
       - name: Build Windows Setup Installer (.exe)
         run: |
           $cleanVersion = "${{ github.ref_name }}".TrimStart('v')
-          if ([string]::IsNullOrWhiteSpace($cleanVersion)) { $cleanVersion = "1.0.4" }
+          if ([string]::IsNullOrWhiteSpace($cleanVersion)) { $cleanVersion = "1.0.5" }
           $isccPath = (Get-Command iscc -ErrorAction SilentlyContinue)?.Source
           if (-not $isccPath) {
             if (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe") {

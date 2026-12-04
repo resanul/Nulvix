@@ -1,6 +1,6 @@
 === RALPH LOOP PROGRESS LOG ===
 Last Updated: 2026-12-03 09:00:00
-Current Phase: Phase 4 & 7 - Verification & Release (v1.0.4)
+Current Phase: Phase 4 & 7 - Verification & Release (v1.0.5)
 Current Active Task: REQ-14 - In-App Auto-Updater Popup & Dedicated Update Buttons
 
 [COMPLETED TASKS]
@@ -14,13 +14,13 @@ Current Active Task: REQ-14 - In-App Auto-Updater Popup & Dedicated Update Butto
 - [x] Embedded UI resources inside `Nulvix.dll`, enabled 2048-bit Strong-Name signing (`Nulvix.snk`), strict anti-tamper runtime blocking, and Obfuscar IL obfuscation
 - [x] REQ-14: Built `AppUpdateService` (`Nulvix.Core.Updates`) with GitHub REST API + HTML redirect fallback, trusted HTTPS origin guard, PE `MZ` header check, and one-click upgrade launch
 - [x] REQ-14: Built centered `<UpdateModal />`, automatic startup update popup, and manual "Check for Updates / Update" buttons in Sidebar and Settings tab
-- [x] Bumped unified release version to `1.0.4` across .NET assemblies, Desktop UI, README, and Website
+- [x] Bumped unified release version to `1.0.5` across .NET assemblies, Desktop UI, README, and Website
 - [x] Verified 56/56 .NET unit tests passing (`AppUpdateServiceTests` + `IntegrityGuardTests` + Core tests)
 
 [IN PROGRESS]
-- Rebuilding React UI & Website, running E2E verification, pushing v1.0.4 tag to GitHub & Vercel
+- Rebuilding React UI & Website, running E2E verification, pushing v1.0.5 tag to GitHub & Vercel
 
 [NEXT ACTIONS]
 1. Run final UI build, Website SSR build, and E2E verification.
-2. Push to `origin/main` and release tag `v1.0.4`.
-3. Verify GitHub Actions v1.0.4 CI build & Vercel v1.0.4 deployment succeed.
+2. Push to `origin/main` and release tag `v1.0.5`.
+3. Verify GitHub Actions v1.0.5 CI build & Vercel v1.0.5 deployment succeed.

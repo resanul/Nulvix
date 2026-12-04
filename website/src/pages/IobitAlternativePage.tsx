@@ -13,9 +13,9 @@ export function IobitAlternativePage() {
       faqs={faqs}
     >
       <section className="rounded-xl border border-white/10 bg-[#111726] p-6 space-y-4 text-slate-300">
-        <h2 className="text-xl font-bold text-white">Zero Bloat, Zero Kernel Drivers (.sys), 100% Free MIT Open Source</h2>
+        <h2 className="text-xl font-bold text-white">Bloat-Free, No Kernel Drivers (.sys), 100% Free MIT Open Source</h2>
         <p className="leading-relaxed">
-          Unlike commercial tools that install always-on background service daemons and low-level kernel driver (.sys) files, Nulvix operates purely in user mode with zero persistent drivers and zero telemetry. It never installs adware, promo notifications, or upsell bundles.
+          Unlike commercial tools that install always-on background service daemons and low-level kernel driver (.sys) files, Nulvix operates purely in user mode with no persistent drivers and no telemetry. It never installs adware, promo notifications, or upsell bundles.
         </p>
         <p className="leading-relaxed">
           Nulvix runs as a portable standard-user WebView2 desktop app and elevates{' '}

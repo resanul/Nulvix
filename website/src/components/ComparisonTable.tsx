@@ -23,7 +23,7 @@ export function ComparisonTable({
   heading = 'Head-to-Head Comparison: Nulvix vs Others',
   headingId = 'comparison-heading',
   subtitle = 'See how Nulvix compares to commercial uninstallers and default Windows Add/Remove Programs.',
-  caption = 'Feature comparison between Nulvix v1.0.4, IObit Uninstaller, Revo Uninstaller, and Windows Settings',
+  caption = 'Feature comparison between Nulvix v1.0.5, IObit Uninstaller, Revo Uninstaller, and Windows Settings',
   columns,
   showIobit = true,
   showRevo = true,

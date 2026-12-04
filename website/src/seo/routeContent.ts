@@ -26,12 +26,12 @@ const ROUTE_FAQS: Record<RouteId, readonly FaqEntry[]> = {
     {
       question: 'Is Nulvix truly free and open source without hidden upsells?',
       answer:
-        'Yes. Nulvix v1.0.4 is 100% free and open source under the MIT License. There are no Pro tiers, no nag popups, no bundled offers, and zero telemetry.',
+        'Yes. Nulvix v1.0.5 is 100% free and open source under the MIT License. There are no Pro tiers, no nag popups, no bundled offers, and no telemetry.',
     },
     {
       question: 'Do I need to install Node.js, npm, or the .NET runtime to run Nulvix?',
       answer:
-        'No. Download Nulvix-Setup-v1.0.4.exe (~56 MB) and run the installer. Nulvix is a fully self-contained Windows x64 application with .NET 8, embedded WebView2 UI, and anti-tamper protection bundled. No technical setup, Node.js, or npm required.',
+        'No. Download Nulvix-Setup-v1.0.5.exe (~56 MB) and run the installer. Nulvix is a fully self-contained Windows x64 application with .NET 8, embedded WebView2 UI, and anti-tamper protection bundled. No technical setup, Node.js, or npm required.',
     },
     {
       question: 'How does Nulvix prevent accidental deletion of critical Windows files?',
@@ -53,7 +53,7 @@ const ROUTE_FAQS: Record<RouteId, readonly FaqEntry[]> = {
     {
       question: 'Does Nulvix run portably without installing background services?',
       answer:
-        'Yes. Nulvix runs from an extracted portable ZIP with zero permanent background services. Elevated privileges are requested on demand only for Nulvix.Helper.exe over a SID-restricted Named Pipe.',
+        'Yes. Nulvix runs from an extracted portable ZIP with no permanent background services. Elevated privileges are requested on demand only for Nulvix.Helper.exe over a SID-restricted Named Pipe.',
     },
     {
       question: 'Can I undo an uninstallation if something goes wrong?',
@@ -65,7 +65,7 @@ const ROUTE_FAQS: Record<RouteId, readonly FaqEntry[]> = {
     {
       question: 'What makes Nulvix a cleaner IObit Uninstaller alternative?',
       answer:
-        'Unlike ad-supported freemium uninstallers, Nulvix contains zero promotional popups, zero bundleware, zero telemetry, and zero persistent background tray daemons.',
+        'Unlike ad-supported freemium uninstallers, Nulvix contains no promotional popups, no bundleware, no telemetry, and no persistent background tray daemons.',
     },
     {
       question: 'Can Nulvix remove stubborn locked programs and browser extensions?',
@@ -118,15 +118,15 @@ const HOW_TO_GUIDES: Record<'uninstall-guide' | 'extensions-guide', HowToGuideEn
   'uninstall-guide': {
     name: 'How to Completely Uninstall Programs on Windows 10 & 11 with Nulvix',
     description:
-      'Remove desktop Win32 and Windows Store UWP apps along with AppData, ProgramData, and Registry leftovers using Nulvix v1.0.4.',
+      'Remove desktop Win32 and Windows Store UWP apps along with AppData, ProgramData, and Registry leftovers using Nulvix v1.0.5.',
     totalTime: 'PT3M',
     image: '/images/04-residual-cleanup-modal.png',
-    tools: ['Nulvix Uninstaller v1.0.4 (Windows x64 Setup Installer)'],
+    tools: ['Nulvix Uninstaller v1.0.5 (Windows x64 Setup Installer)'],
     supplies: ['Windows 10 (1903+) or Windows 11 (x64)'],
     steps: [
       {
         name: 'Install and launch Nulvix',
-        text: 'Download Nulvix-Setup-v1.0.4.exe from official GitHub Releases and run the setup wizard. Nulvix launches immediately without extra dependencies.',
+        text: 'Download Nulvix-Setup-v1.0.5.exe from official GitHub Releases and run the setup wizard. Nulvix launches immediately without extra dependencies.',
         image: '/images/01-programs.png',
       },
       {
@@ -149,10 +149,10 @@ const HOW_TO_GUIDES: Record<'uninstall-guide' | 'extensions-guide', HowToGuideEn
   'extensions-guide': {
     name: 'How to Remove Browser Extensions on Windows Across Chrome, Edge, Brave & Firefox',
     description:
-      'Audit disk usage and cleanly remove unwanted browser extensions across multiple Windows browser profiles using Nulvix v1.0.4.',
+      'Audit disk usage and cleanly remove unwanted browser extensions across multiple Windows browser profiles using Nulvix v1.0.5.',
     totalTime: 'PT2M',
     image: '/images/03-browser-extensions.png',
-    tools: ['Nulvix Uninstaller v1.0.4 (Windows x64 Portable ZIP)'],
+    tools: ['Nulvix Uninstaller v1.0.5 (Windows x64 Portable ZIP)'],
     supplies: ['Google Chrome, Microsoft Edge, Brave, or Mozilla Firefox on Windows'],
     steps: [
       {

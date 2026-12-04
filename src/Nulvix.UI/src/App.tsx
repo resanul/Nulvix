@@ -761,7 +761,7 @@ export default function App() {
         <div className="text-[11px] px-2 pt-4 border-t space-y-2" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
           <div className="flex items-center justify-between gap-2">
             <span className="font-semibold text-zinc-300">
-              Nulvix v{updateInfo?.currentVersion ?? '1.0.4'}
+              Nulvix v{updateInfo?.currentVersion ?? '1.0.5'}
             </span>
             <button
               type="button"
@@ -788,7 +788,7 @@ export default function App() {
             </button>
           </div>
           <div>{hasNativeHost() ? 'Native Win32 Host Active' : 'Browser Preview Mode'}</div>
-          <div>Zero ads • Zero telemetry</div>
+          <div>No ads • No telemetry</div>
           <div className="pt-2 text-[10px] text-zinc-400 border-t border-white/5 flex items-center justify-between">
             <span>Author</span>
             <span className="font-semibold text-cyan-400">Mir Resanul Karim</span>
@@ -1176,7 +1176,7 @@ export default function App() {
             <div>
               <h1 className="text-xl font-semibold">Live Install Monitor</h1>
               <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
-                Zero-driver ETW + snapshot diffing records every file, registry key, service, and task created by an installer.
+                Driverless ETW + snapshot diffing records every file, registry key, service, and task created by an installer.
               </p>
             </div>
 
@@ -1489,7 +1489,7 @@ export default function App() {
                     <h2 className="text-sm font-semibold flex items-center gap-2">
                       Nulvix Uninstaller
                       <span className="text-[10px] px-2 py-0.5 rounded-full font-mono bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                        v{updateInfo?.currentVersion ?? '1.0.4'} • Verified
+                        v{updateInfo?.currentVersion ?? '1.0.5'} • Verified
                       </span>
                     </h2>
                     <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
@@ -1575,7 +1575,7 @@ export default function App() {
                 <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                   {updateInfo?.updateAvailable
                     ? `A new release (v${updateInfo.latestVersion}) is ready to download & install.`
-                    : `Current installed version: v${updateInfo?.currentVersion ?? '1.0.4'}`}
+                    : `Current installed version: v${updateInfo?.currentVersion ?? '1.0.5'}`}
                 </p>
               </div>
               <button

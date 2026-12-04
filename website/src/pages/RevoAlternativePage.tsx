@@ -8,7 +8,7 @@ export function RevoAlternativePage() {
     <PageShell
       currentPath="/revo-uninstaller-alternative"
       heading="Free, Open-Source Revo Uninstaller Alternative"
-      subtitle="Nulvix gives you real-time ETW install monitoring, Windows Store UWP app removal, multi-browser extension management, and Force Unlocker in a portable MIT-licensed Windows x64 ZIP—with zero paid tiers or upsell banners."
+      subtitle="Nulvix gives you real-time ETW install monitoring, Windows Store UWP app removal, multi-browser extension management, and Force Unlocker in a portable MIT-licensed Windows x64 ZIP—with no paid tiers or upsell banners."
       faqs={faqs}
     >
       <section className="rounded-xl border border-white/10 bg-[#111726] p-5 space-y-2 text-slate-300">

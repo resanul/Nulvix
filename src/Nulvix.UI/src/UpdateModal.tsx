@@ -111,7 +111,7 @@ export function UpdateModal({
                   ? 'Checking GitHub Releases...'
                   : updateInfo?.error
                   ? 'Could not reach update server'
-                  : `You are running the latest version (v${updateInfo?.currentVersion ?? '1.0.4'})`}
+                  : `You are running the latest version (v${updateInfo?.currentVersion ?? '1.0.5'})`}
               </p>
             </div>
           </div>
@@ -137,7 +137,7 @@ export function UpdateModal({
             <div>
               <div style={{ color: 'var(--text-secondary)' }}>Installed Version</div>
               <div className="text-sm font-mono font-semibold mt-0.5">
-                v{updateInfo?.currentVersion ?? '1.0.4'}
+                v{updateInfo?.currentVersion ?? '1.0.5'}
               </div>
             </div>
             <div>

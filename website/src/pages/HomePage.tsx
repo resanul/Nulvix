@@ -105,7 +105,7 @@ export function HomePage() {
           </h1>
 
           <p className="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
-            Rated the <strong>best windows uninstaller</strong> and <strong>free windows uninstaller</strong>: a modern <strong>open-source uninstaller</strong> built as the premier <strong>revo uninstaller alternative</strong> and <strong>iobit uninstaller alternative</strong> for a truly <strong>clean uninstaller without bloat</strong>. Install in one click with <strong className="text-white font-semibold">{PRODUCT_FACTS.packageArchive}</strong> (or extract portable ZIP) and run <code className="font-mono text-cyan-300">{PRODUCT_FACTS.executable}</code> on Windows 10 &amp; 11 with zero ads, zero telemetry, embedded UI assets, Strong-Name anti-tamper protection, and Obfuscar IL hardening. Created &amp; signed by{' '}
+            Rated the <strong>best windows uninstaller</strong> and <strong>free windows uninstaller</strong>: a modern <strong>open-source uninstaller</strong> built as the premier <strong>revo uninstaller alternative</strong> and <strong>iobit uninstaller alternative</strong> for a truly <strong>clean uninstaller without bloat</strong>. Install in one click with <strong className="text-white font-semibold">{PRODUCT_FACTS.packageArchive}</strong> (or extract portable ZIP) and run <code className="font-mono text-cyan-300">{PRODUCT_FACTS.executable}</code> on Windows 10 &amp; 11 with no ads, no telemetry, embedded UI assets, Strong-Name anti-tamper protection, and Obfuscar IL hardening. Created &amp; signed by{' '}
             <a
               href={LINKEDIN_URL}
               target="_blank"
@@ -155,7 +155,7 @@ export function HomePage() {
             </li>
             <li className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#111726]/80 px-3.5 py-2.5">
               <CheckCircle2 className="h-4 w-4 text-emerald-300 shrink-0" aria-hidden="true" />
-              <span>Zero Ads &amp; Zero Telemetry</span>
+              <span>No Ads &amp; No Telemetry</span>
             </li>
             <li className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#111726]/80 px-3.5 py-2.5">
               <CheckCircle2 className="h-4 w-4 text-emerald-300 shrink-0" aria-hidden="true" />
@@ -179,7 +179,7 @@ export function HomePage() {
             id="capabilities-heading"
             className="text-2xl sm:text-3xl font-bold tracking-tight text-white"
           >
-            6 Core Capabilities Built for Zero-Leftover Cleanup
+            6 Core Capabilities Built for Complete Leftover Cleanup
           </h2>
           <p className="text-sm sm:text-base text-slate-300 max-w-3xl">
             Every capability ships unlocked in Nulvix v{PRODUCT_FACTS.version}—no paid Pro tier, no trial timers, and no third-party kernel drivers.

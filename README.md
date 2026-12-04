@@ -4,7 +4,7 @@
 
 # Nulvix
 
-**The Next-Gen, Zero-Bloat, Ultra-Fast Windows Uninstaller & System Cleaner**
+**The Next-Gen, Bloat-Free, Ultra-Fast Windows Uninstaller & System Cleaner**
 
 [![Release](https://img.shields.io/badge/Download-Nulvix%20Setup%20EXE-00c853?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/resanul/Nulvix/releases/latest)
 [![Website](https://img.shields.io/badge/Official%20Website-nulvix.vercel.app-06b6d4?style=for-the-badge&logo=vercel&logoColor=white)](https://nulvix.vercel.app)
@@ -18,7 +18,7 @@
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Mir%20Resanul%20Karim-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/resanul/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-*Zero telemetry. Zero advertisements. Zero hidden upsells. Pure performance.*
+*No telemetry. No advertisements. No hidden upsells. Pure performance.*
 
 </div>
 
@@ -29,7 +29,7 @@
 **For clients and users:** You do **NOT** need to install Node.js, npm, or any .NET SDKs! Nulvix is packaged as a ready-to-run Windows application.
 
 ### Option 1: One-Click Windows Setup Installer (Recommended)
-1. **[👉 Download Nulvix Setup Installer (.exe)](https://github.com/resanul/Nulvix/releases/latest)** — grab **`Nulvix-Setup-v1.0.4.exe`** (~56 MB).
+1. **[👉 Download Nulvix Setup Installer (.exe)](https://github.com/resanul/Nulvix/releases/latest)** — grab **`Nulvix-Setup-v1.0.5.exe`** (~56 MB).
 2. Double-click the installer and follow the setup wizard.
 3. Automatically creates Desktop and Start Menu shortcuts and registers a clean Windows uninstaller.
 
@@ -74,7 +74,7 @@ Unlike bloated commercial uninstallers that spam upgrade promotions or hog syste
 ---
 
 ### 5. Live Installation Monitor (ETW)
-*Zero-driver kernel tracing logging every created file, folder, registry entry, and scheduled task during installation.*
+*Driverless kernel tracing logging every created file, folder, registry entry, and scheduled task during installation.*
 ![Install Monitor](docs/images/05-install-monitor.png)
 
 ---
@@ -115,7 +115,7 @@ Unlike bloated commercial uninstallers that spam upgrade promotions or hog syste
 - Computes on-disk extension footprints, resolves localized manifests (`_locales`), and extracts icons.
 - Single and batch extension uninstallation with safe quarantine backups.
 
-### 🛡️ 4. Quarantine & 1-Click Rollback (Zero-Risk Guarantee)
+### 🛡️ 4. Quarantine & 1-Click Rollback (Risk-Free Guarantee)
 - Every file, folder, and registry entry removed during uninstallation is safely archived into a compressed quarantine store.
 - If anything ever breaks, restore it with a single click from the **Quarantine & Undo** manager.
 - Integrates with native Windows System Restore Point creation prior to uninstallation.
@@ -224,7 +224,7 @@ dotnet test --logger "console;verbosity=detailed"
       <h3>Mir Resanul Karim</h3>
       <p><b>Founder, Lead Systems Architect &amp; Creator of Nulvix Uninstaller</b></p>
       <p>
-        Designed and engineered from the ground up as a fast, privacy-first, zero-bloat Windows uninstaller and system sanitizer—without telemetry, ads, or background bloatware.
+        Designed and engineered from the ground up as a fast, privacy-first, bloat-free Windows uninstaller and system sanitizer—without telemetry, ads, or background bloatware.
       </p>
       <ul>
         <li><b>LinkedIn:</b> <a href="https://www.linkedin.com/in/resanul/">linkedin.com/in/resanul</a></li>

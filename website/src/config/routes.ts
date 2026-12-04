@@ -26,7 +26,7 @@ export const ROUTES: readonly RouteMeta[] = [
   {
     id: 'home',
     path: '/',
-    title: 'Nulvix — Best Free, Open-Source Windows Uninstaller (v1.0.4)',
+    title: 'Nulvix — Best Free, Open-Source Windows Uninstaller (v1.0.5)',
     description:
       'Free, open-source Windows 10 & 11 uninstaller without bloat. 1-click Setup EXE with browser extension cleaner, ETW monitor & 1-click rollback.',
     keywords: [

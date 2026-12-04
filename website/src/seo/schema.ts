@@ -187,7 +187,7 @@ export function buildSoftwareApplicationSchema(
       'Win32 & Windows Store (UWP/MSIX) App Separation',
       'Deep Residual Scanner with 3-tier SafetyGuard (Safe, Review, Protected)',
       'Multi-Browser Extension Manager (Chrome, Edge, Brave, Firefox)',
-      'Zero-Driver Live ETW Kernel Install Monitor',
+      'Driverless Live ETW Kernel Install Monitor',
       'Quarantine Vault & 1-Click Rollback + Optional System Restore Point',
       'Restart Manager Process Unlocker & Boot-Time MoveFileExW Cleanup',
     ],

@@ -82,12 +82,12 @@ export const CAPABILITIES_GRID: readonly CapabilityItem[] = [
   {
     id: 'etw-monitor',
     number: '04',
-    title: 'Zero-Driver Live ETW Install Monitor',
+    title: 'Driverless Live ETW Install Monitor',
     badge: 'Native Windows ETW',
     iconId: 'activity',
     description:
       'Uses Event Tracing for Windows (ETW) and snapshot diffing to log every file, folder, registry key, and service written during an installer run.',
-    highlights: ['Zero kernel drivers installed', 'Deterministic install manifests'],
+    highlights: ['No kernel drivers installed', 'Deterministic install manifests'],
   },
   {
     id: 'quarantine-rollback',
@@ -121,7 +121,7 @@ export const COMPARISON_ROWS: readonly ComparisonRow[] = [
   },
   {
     feature: 'Telemetry, Popups & Ads',
-    nulvix: 'Zero Ads, Zero Telemetry, Zero Upsells',
+    nulvix: 'No Ads, No Telemetry, No Upsells',
     iobit: 'Promotional popups & bundleware prompts',
     revo: 'Pro upgrade banners in Free edition',
     windowsDefault: 'OS diagnostics only',
@@ -142,7 +142,7 @@ export const COMPARISON_ROWS: readonly ComparisonRow[] = [
   },
   {
     feature: 'Real-Time Install Monitoring',
-    nulvix: 'Built-in Zero-Driver ETW + Snapshot Diff',
+    nulvix: 'Built-in Driverless ETW + Snapshot Diff',
     iobit: 'Install Monitor (Pro tier)',
     revo: 'Real-Time Monitor (Pro tier only)',
     windowsDefault: 'Not supported',
@@ -183,10 +183,10 @@ export const ARCHITECTURE_CARDS: readonly ArchitectureCard[] = [
   {
     id: 'webview2-host',
     title: 'WebView2 Desktop Host',
-    subtitle: 'OLED Dark Mode • Zero Telemetry',
+    subtitle: 'OLED Dark Mode • No Telemetry',
     iconId: 'shield',
     description:
-      'Uses Windows Evergreen WebView2 instead of bundling Electron, delivering a fast 60 FPS hardware-accelerated UI with zero background daemons or telemetry.',
+      'Uses Windows Evergreen WebView2 instead of bundling Electron, delivering a fast 60 FPS hardware-accelerated UI with no background daemons or telemetry.',
   },
 ] as const;
 
@@ -215,7 +215,7 @@ export const SEO_GUIDE_CARDS: readonly GuideLinkCard[] = [
     badge: 'Comparison',
     title: 'Revo Uninstaller Alternative',
     description:
-      'Compare Nulvix v1.0.4 against Revo Free and Pro—get live ETW install tracking, Force Unlocker, and Quarantine rollback free under MIT.',
+      'Compare Nulvix v1.0.5 against Revo Free and Pro—get live ETW install tracking, Force Unlocker, and Quarantine rollback free under MIT.',
     ctaLabel: 'Compare vs Revo',
   },
   {

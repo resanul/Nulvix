@@ -226,10 +226,10 @@ export const WALKTHROUGH_STEPS: readonly WalkthroughStep[] = [
     iconId: 'install-monitor',
     image: '/images/05-install-monitor.png',
     webp: '/images/05-install-monitor.webp',
-    alt: 'Nulvix Live Install Monitor using zero-driver ETW tracing and saved install manifests',
-    desc: 'Zero-driver kernel tracing via Event Tracing for Windows (ETW) plus snapshot diffing records files, registry keys, services, and tasks.',
+    alt: 'Nulvix Live Install Monitor using driverless ETW tracing and saved install manifests',
+    desc: 'Driverless kernel tracing via Event Tracing for Windows (ETW) plus snapshot diffing records files, registry keys, services, and tasks.',
     workflowSummary:
-      'Pick any .exe or .msi installer to capture a deterministic install manifest with zero third-party kernel drivers.',
+      'Pick any .exe or .msi installer to capture a deterministic install manifest with no third-party kernel drivers.',
     hotspots: [
       {
         id: 'etw-picker',
@@ -243,7 +243,7 @@ export const WALKTHROUGH_STEPS: readonly WalkthroughStep[] = [
       },
       {
         id: 'etw-launch',
-        label: 'Zero-Driver ETW Session',
+        label: 'Driverless ETW Session',
         controlName: 'Launch & Monitor Installer',
         description:
           'Combines native Windows ETW kernel events with pre/post snapshot diffing to capture every created directory and registry value.',
