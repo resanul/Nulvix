@@ -37,6 +37,11 @@ interface HostBridge {
 }
 
 declare global {
+  interface External {
+    sendMessage?: (msg: string) => void;
+    receiveMessage?: (listener: (msg: string) => void) => void;
+  }
+
   interface Window {
     chrome?: {
       webview?: HostBridge;
@@ -56,45 +61,65 @@ export function onHostEvent<T = unknown>(event: string, listener: (data: T) => v
   return () => { eventListeners.get(event)?.delete(listener as EventListener); };
 }
 
-function ensureListener() {
-  if (listenerAttached || !window.chrome?.webview) return;
-  listenerAttached = true;
-  window.chrome.webview.addEventListener('message', (event: MessageEvent) => {
-    try {
-      const msg = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
-      if (msg?.event) {
-        eventListeners.get(msg.event)?.forEach((fn) => fn(msg.data));
-        return;
-      }
-      if (!msg?.id || !pending.has(msg.id)) return;
-      const entry = pending.get(msg.id)!;
-      pending.delete(msg.id);
-      if (msg.ok) entry.resolve(msg.result);
-      else entry.reject(new Error(msg.error || 'Host error'));
-    } catch {
-      // ignore malformed bridge message
+function handleIncomingMessage(rawData: unknown) {
+  try {
+    const msg = typeof rawData === 'string' ? JSON.parse(rawData) : rawData;
+    if (msg?.event) {
+      eventListeners.get(msg.event)?.forEach((fn) => fn(msg.data));
+      return;
     }
-  });
+    if (!msg?.id || !pending.has(msg.id)) return;
+    const entry = pending.get(msg.id)!;
+    pending.delete(msg.id);
+    if (msg.ok) entry.resolve(msg.result);
+    else entry.reject(new Error(msg.error || 'Host error'));
+  } catch {
+    // ignore malformed bridge message
+  }
+}
+
+function ensureListener() {
+  if (listenerAttached) return;
+
+  if (window.chrome?.webview) {
+    listenerAttached = true;
+    window.chrome.webview.addEventListener('message', (event: MessageEvent) => {
+      handleIncomingMessage(event.data);
+    });
+    return;
+  }
+
+  if (window.external?.receiveMessage) {
+    listenerAttached = true;
+    window.external.receiveMessage((msg: string) => {
+      handleIncomingMessage(msg);
+    });
+  }
 }
 
 export function hasNativeHost(): boolean {
-  return Boolean(window.chrome?.webview);
+  return Boolean(window.chrome?.webview || window.external?.sendMessage);
 }
 
 async function invokeHost<T>(method: string, params?: unknown): Promise<T> {
-  if (window.chrome?.webview) {
+  if (window.chrome?.webview || window.external?.sendMessage) {
     ensureListener();
     const id = crypto.randomUUID();
+    const payload = JSON.stringify({ id, method, params });
     return new Promise<T>((resolve, reject) => {
       pending.set(id, {
         resolve: (v) => resolve(v as T),
         reject
       });
-      window.chrome!.webview!.postMessage(JSON.stringify({ id, method, params }));
+      if (window.chrome?.webview) {
+        window.chrome.webview.postMessage(payload);
+      } else {
+        window.external!.sendMessage!(payload);
+      }
     });
   }
 
-  // Fallback preview data when running Vite dev server outside WebView2
+  // Fallback preview data when running Vite dev server outside native host
   return mockPreviewHandler<T>(method, params);
 }
 

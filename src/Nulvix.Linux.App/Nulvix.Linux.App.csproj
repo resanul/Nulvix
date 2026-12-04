@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>nulvix</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>12.0</LangVersion>
+    <SignAssembly>false</SignAssembly>
+    <Authors>Mir Resanul Karim</Authors>
+    <Company>Mir Resanul Karim</Company>
+    <Product>Nulvix Uninstaller (Linux Desktop)</Product>
+    <Copyright>Copyright © 2026 Mir Resanul Karim. All rights reserved.</Copyright>
+    <Version>2.0.0-alpha.1</Version>
+    <AssemblyVersion>2.0.0.1</AssemblyVersion>
+    <FileVersion>2.0.0.1</FileVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Photino.NET" Version="3.2.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Nulvix.Linux.Core\Nulvix.Linux.Core.csproj" />
+  </ItemGroup>
+</Project>

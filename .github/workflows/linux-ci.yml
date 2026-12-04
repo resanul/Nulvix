@@ -6,6 +6,9 @@ on:
     paths:
       - 'src/Nulvix.Linux.Core/**'
       - 'src/Nulvix.Linux.Cli/**'
+      - 'src/Nulvix.Linux.App/**'
+      - 'src/Nulvix.UI/src/bridge.ts'
+      - 'src/Nulvix.UI/src/types.ts'
       - 'tests/Nulvix.Linux.Tests/**'
       - 'Nulvix.Linux.sln'
       - 'packaging/linux/**'
@@ -15,6 +18,9 @@ on:
     paths:
       - 'src/Nulvix.Linux.Core/**'
       - 'src/Nulvix.Linux.Cli/**'
+      - 'src/Nulvix.Linux.App/**'
+      - 'src/Nulvix.UI/src/bridge.ts'
+      - 'src/Nulvix.UI/src/types.ts'
       - 'tests/Nulvix.Linux.Tests/**'
       - 'Nulvix.Linux.sln'
       - 'packaging/linux/**'
@@ -34,10 +40,21 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Install RPM packaging tools
         run: |
           sudo apt-get update
           sudo apt-get install -y rpm
+
+      - name: Build Shared React UI (src/Nulvix.UI)
+        working-directory: src/Nulvix.UI
+        run: |
+          npm ci
+          npm run build
 
       - name: Restore & Run Nulvix.Linux.Tests
         run: |
@@ -52,22 +69,44 @@ jobs:
             --self-contained true \
             -p:PublishSingleFile=true \
             -p:PublishTrimmed=false \
-            -o publish/linux-x64
+            -o publish/linux-cli-x64
 
-      - name: Build .deb, .rpm & .tar.gz Packages
+      - name: Publish Photino.NET Linux Desktop GUI (linux-x64)
+        run: |
+          dotnet publish src/Nulvix.Linux.App/Nulvix.Linux.App.csproj \
+            -c Release \
+            -r linux-x64 \
+            --self-contained true \
+            -p:PublishTrimmed=false \
+            -o publish/linux-gui-x64
+
+      - name: Build .deb, .rpm & .tar.gz Packages (CLI + GUI)
         run: |
           sed -i 's/\r$//' packaging/linux/build-packages.sh
           chmod +x packaging/linux/build-packages.sh
-          bash packaging/linux/build-packages.sh "2.0.0-alpha.1" "publish/linux-x64" "publish/linux-packages"
+          bash packaging/linux/build-packages.sh \
+            "2.0.0-alpha.1" \
+            "publish/linux-cli-x64" \
+            "publish/linux-gui-x64" \
+            "src/Nulvix.UI/dist" \
+            "publish/linux-packages"
 
-      - name: Smoke Test Generated .deb Installation & Verify .rpm Payload
+      - name: Smoke Test .deb Installation (CLI + GUI Assets) & Inspect .rpm Payload
         run: |
-          DEB_PATH="$(ls publish/linux-packages/Nulvix-cli-*.deb | head -n 1)"
-          RPM_PATH="$(ls publish/linux-packages/Nulvix-cli-*.rpm | head -n 1)"
+          DEB_PATH="$(ls publish/linux-packages/Nulvix-*.deb | head -n 1)"
+          RPM_PATH="$(ls publish/linux-packages/Nulvix-*.rpm | head -n 1)"
 
           sudo dpkg -i "${DEB_PATH}"
           command -v nulvix-cli
+          command -v nulvix
+
+          test -f /opt/nulvix/nulvix
+          test -f /opt/nulvix/wwwroot/index.html
+          test -f /usr/share/applications/nulvix.desktop
+          test -f /usr/share/polkit-1/actions/com.nulvix.uninstaller.policy
+
           nulvix-cli --version
+          nulvix --version
           nulvix-cli --distro --json
           nulvix-cli --list --source=apt --json | head -c 500
           echo ""
@@ -76,7 +115,7 @@ jobs:
           nulvix-cli --uninstall bash --source=apt --dry-run --json
 
           echo "Inspecting RPM payload:"
-          rpm -qpl "${RPM_PATH}"
+          rpm -qpl "${RPM_PATH}" | head -n 40
           rpm -qpi "${RPM_PATH}"
 
       - name: Upload Linux Packages & Checksums

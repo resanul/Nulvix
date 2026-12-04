@@ -8,6 +8,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nulvix.Linux.Cli", "src\Nul
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nulvix.Linux.Tests", "tests\Nulvix.Linux.Tests\Nulvix.Linux.Tests.csproj", "{B1B2C3D4-3333-4A4A-9B9B-300000000003}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nulvix.Linux.App", "src\Nulvix.Linux.App\Nulvix.Linux.App.csproj", "{B1B2C3D4-4444-4A4A-9B9B-400000000004}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -26,5 +28,9 @@ Global
 		{B1B2C3D4-3333-4A4A-9B9B-300000000003}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B1B2C3D4-3333-4A4A-9B9B-300000000003}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B1B2C3D4-3333-4A4A-9B9B-300000000003}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B1B2C3D4-4444-4A4A-9B9B-400000000004}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B1B2C3D4-4444-4A4A-9B9B-400000000004}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B1B2C3D4-4444-4A4A-9B9B-400000000004}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B1B2C3D4-4444-4A4A-9B9B-400000000004}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

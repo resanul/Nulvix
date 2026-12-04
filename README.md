@@ -52,6 +52,36 @@ Verify the integrity of your download locally with PowerShell (`Get-FileHash .\N
 
 ---
 
+## 🐧 Linux Edition (Debian / Ubuntu / Mint & Rocky / RHEL / Fedora)
+
+Nulvix provides a native cross-distro Linux **Desktop GUI** (`Photino.NET` / WebKitGTK sharing `src/Nulvix.UI` + Polkit `pkexec` elevation) alongside a fast standalone **CLI** (`nulvix-cli`). Both `.deb` and `.rpm` packages are built automatically by [`.github/workflows/linux-ci.yml`](.github/workflows/linux-ci.yml).
+
+- **Supported Distributions:** Debian 12+, Ubuntu 22.04/24.04+, Linux Mint 21/22+, Rocky Linux 8/9, RHEL 8/9, AlmaLinux, Fedora
+- **Package Sources:** `apt` / `dpkg`, `dnf` / `yum` / `rpm`, `flatpak`, `snap`, and portable `.AppImage`
+- **Core Capabilities:** Surgical package purge, XDG residual scanning with protected-path guards (`~/.ssh`, `~/.gnupg`, `/etc`, `/usr`), SHA-256 quarantine rollback (`~/.local/share/nulvix/quarantine`), `.desktop` + `systemd` startup manager, Chrome/Chromium/Brave/Edge/Firefox extension cleanup, and `/proc/<pid>/fd` lock detection.
+
+### Install on Debian / Ubuntu / Linux Mint (`.deb`)
+```bash
+sudo apt install ./Nulvix-2.0.0-alpha.1-amd64.deb
+```
+
+### Install on Rocky Linux / RHEL / AlmaLinux / Fedora (`.rpm`)
+```bash
+sudo dnf install ./Nulvix-2.0.0-alpha.1-1.x86_64.rpm
+```
+
+### Quick Usage (GUI & CLI)
+```bash
+nulvix                                   # Launch native Linux Desktop GUI (or from App Menu)
+nulvix-cli --distro --json               # Detect distro family & available package managers
+nulvix-cli --list --source=apt --json    # List APT/RPM/Flatpak/Snap/AppImage packages
+nulvix-cli --scan-leftovers vlc          # Safely scan ~/.config, ~/.local/share, ~/.cache residuals
+nulvix-cli --uninstall vlc --purge-leftovers --dry-run
+nulvix-cli --quarantine-list             # Inspect & restore quarantined batches (--quarantine-restore)
+```
+
+---
+
 ## 📌 Overview
 
 **Nulvix** is a modern, high-performance uninstaller engineered for Windows power users and professionals. Standard Windows uninstallation routines frequently leave behind gigabytes of leftover files, registry hives, scheduled tasks, and orphaned services. 

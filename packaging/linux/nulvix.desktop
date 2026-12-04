@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Nulvix Uninstaller
+GenericName=Clean Linux Uninstaller
+Comment=Deep uninstaller, residual scanner, quarantine undo, startup and extension manager
+Exec=/usr/bin/nulvix
+Icon=nulvix
+Terminal=false
+Categories=System;Utility;PackageManager;
+Keywords=uninstall;cleaner;deb;rpm;apt;dnf;flatpak;snap;residuals;
+StartupNotify=true
+StartupWMClass=nulvix

@@ -9,7 +9,12 @@ export type AppSource =
   | 'EpicGames'
   | 'Scoop'
   | 'Chocolatey'
-  | 'Portable';
+  | 'Portable'
+  | 'Apt'
+  | 'Rpm'
+  | 'Flatpak'
+  | 'Snap'
+  | 'AppImage';
 
 export type InstallerFramework =
   | 'Unknown'
@@ -25,7 +30,12 @@ export type InstallerFramework =
   | 'EpicGames'
   | 'Scoop'
   | 'Chocolatey'
-  | 'Portable';
+  | 'Portable'
+  | 'Apt'
+  | 'Rpm'
+  | 'Flatpak'
+  | 'Snap'
+  | 'AppImage';
 
 export type RiskTier = 'Safe' | 'Review' | 'Protected';
 
