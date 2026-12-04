@@ -44,8 +44,9 @@ Verify the integrity of your download locally with PowerShell (`Get-FileHash .\N
 
 | Release Asset | SHA-256 Checksum | VirusTotal Report |
 | :--- | :--- | :--- |
-| **`Nulvix-Setup-v1.3.1.exe`** | `035461a9167419ff31278223ff653e4baa15920d6759d8dc7ccf556f4fcbe25b` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/035461a9167419ff31278223ff653e4baa15920d6759d8dc7ccf556f4fcbe25b) |
-| **`Nulvix-win-x64.zip`** | `bdf2a90779cde4f5ee5c44265edee7489921cfefca45aaa072ff68de2e97c686` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/bdf2a90779cde4f5ee5c44265edee7489921cfefca45aaa072ff68de2e97c686) |
+| **`Nulvix-Setup-v1.3.1.exe`** *(Setup Installer)* | `035461a9167419ff31278223ff653e4baa15920d6759d8dc7ccf556f4fcbe25b` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/035461a9167419ff31278223ff653e4baa15920d6759d8dc7ccf556f4fcbe25b) |
+| **`Nulvix-win-x64.zip`** *(Portable ZIP)* | `bdf2a90779cde4f5ee5c44265edee7489921cfefca45aaa072ff68de2e97c686` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/bdf2a90779cde4f5ee5c44265edee7489921cfefca45aaa072ff68de2e97c686) |
+| **`Nulvix.exe`** *(Installed App Binary)* | `d8171f9b88b2f2924532f9cbf24b0e097dba867b2756d407f3daa1a938729052` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/d8171f9b88b2f2924532f9cbf24b0e097dba867b2756d407f3daa1a938729052) |
 
 > You can also verify any SHA-256 hash directly from the web at **[nulvix.vercel.app/#virustotal-verify](https://nulvix.vercel.app/#virustotal-verify)** or inside Nulvix using **Hunter Mode** (`1-Click VirusTotal` lookup on any running Windows executable).
 

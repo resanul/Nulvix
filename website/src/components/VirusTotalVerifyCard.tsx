@@ -25,6 +25,13 @@ const RELEASE_HASHES: readonly ReleaseHashItem[] = [
     sha256: PRODUCT_FACTS.portableSha256,
     virusTotalUrl: PRODUCT_FACTS.virusTotalPortableUrl,
   },
+  {
+    id: 'app-binary-exe',
+    fileName: PRODUCT_FACTS.executable,
+    label: 'Installed App Binary (Settings SHA-256)',
+    sha256: PRODUCT_FACTS.appBinarySha256,
+    virusTotalUrl: PRODUCT_FACTS.virusTotalAppBinaryUrl,
+  },
 ];
 
 const SHA256_REGEX = /^[a-f0-9]{64}$/i;
@@ -82,14 +89,15 @@ export function VirusTotalVerifyCard() {
             Verify Nulvix v{PRODUCT_FACTS.version} Binaries on VirusTotal
           </h2>
           <p className="text-sm text-slate-300 max-w-3xl leading-relaxed">
-            Compare your downloaded file&apos;s SHA-256 digest against the official GitHub Release
-            checksums below or open the direct VirusTotal file report in one click.
+            Compare your downloaded packages or the installed <code>Nulvix.exe</code> binary shown
+            inside Nulvix Settings against the official GitHub Release checksums below, or open
+            the direct VirusTotal file report in one click.
           </p>
         </div>
       </div>
 
       {/* Official Release Hash Rows */}
-      <div className="grid gap-4 lg:grid-cols-2 min-w-0">
+      <div className="grid gap-4 lg:grid-cols-3 min-w-0">
         {RELEASE_HASHES.map((item) => (
           <div
             key={item.id}

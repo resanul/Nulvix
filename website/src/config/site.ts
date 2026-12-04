@@ -90,10 +90,13 @@ export const PRODUCT_FACTS = {
   downloadSize: '~56 MB',
   setupSha256: '035461a9167419ff31278223ff653e4baa15920d6759d8dc7ccf556f4fcbe25b',
   portableSha256: 'bdf2a90779cde4f5ee5c44265edee7489921cfefca45aaa072ff68de2e97c686',
+  appBinarySha256: 'd8171f9b88b2f2924532f9cbf24b0e097dba867b2756d407f3daa1a938729052',
   virusTotalSetupUrl:
     'https://www.virustotal.com/gui/file/035461a9167419ff31278223ff653e4baa15920d6759d8dc7ccf556f4fcbe25b',
   virusTotalPortableUrl:
     'https://www.virustotal.com/gui/file/bdf2a90779cde4f5ee5c44265edee7489921cfefca45aaa072ff68de2e97c686',
+  virusTotalAppBinaryUrl:
+    'https://www.virustotal.com/gui/file/d8171f9b88b2f2924532f9cbf24b0e097dba867b2756d407f3daa1a938729052',
   runtimeRequirement:
     'Self-contained Windows Setup Installer (.exe); no extra runtimes, Node.js, npm, or manual zip extraction required',
   architectureSummary:

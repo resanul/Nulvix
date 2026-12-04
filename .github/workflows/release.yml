@@ -121,6 +121,10 @@ jobs:
             $h = (Get-FileHash -Path "Nulvix-win-x64.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
             $checksumRows += "| ``Nulvix-win-x64.zip`` | ``$h`` | [Check on VirusTotal](https://www.virustotal.com/gui/file/$h) |"
           }
+          if (Test-Path "publish\Nulvix-win-x64\Nulvix.exe") {
+            $h = (Get-FileHash -Path "publish\Nulvix-win-x64\Nulvix.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+            $checksumRows += "| ``Nulvix.exe`` *(Installed App Binary)* | ``$h`` | [Check on VirusTotal](https://www.virustotal.com/gui/file/$h) |"
+          }
           if ($checksumRows.Count -gt 0) {
             $notes += "`n`n### SHA-256 Checksums & VirusTotal Verification`n`n| Asset | SHA-256 | VirusTotal |`n| :--- | :--- | :--- |`n" + ($checksumRows -join "`n")
           }
