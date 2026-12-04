@@ -282,6 +282,89 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* Linux Edition Showcase (Debian / Ubuntu / Mint + Rocky / RHEL / Fedora) */}
+      <section
+        id="linux-edition"
+        aria-labelledby="linux-edition-heading"
+        className="rounded-3xl border border-cyan-500/25 bg-[#0D1424] p-5 sm:p-8 space-y-6"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-2 max-w-3xl">
+            <div className="inline-flex items-center gap-2 text-xs font-mono text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 rounded-full px-3 py-1">
+              <Terminal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Linux Edition (v2.0 Alpha — Debian, Ubuntu, Mint, Rocky &amp; RHEL)</span>
+            </div>
+            <h2
+              id="linux-edition-heading"
+              className="text-2xl sm:text-3xl font-bold tracking-tight text-white"
+            >
+              Same Clean Nulvix UI &amp; CLI for Debian &amp; Rocky Linux
+            </h2>
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+              Native <strong className="text-white">Photino.NET (WebKitGTK)</strong> desktop UI sharing our React frontend alongside a fast <code className="font-mono text-cyan-300">nulvix-cli</code> automation binary. Supports <strong className="text-white">APT / dpkg</strong>, <strong className="text-white">DNF / RPM</strong>, <strong className="text-white">Flatpak</strong>, <strong className="text-white">Snap</strong>, and portable <strong className="text-white">AppImage</strong> with Polkit <code className="font-mono text-cyan-300">pkexec</code> elevation, protected XDG residual scanning, SHA-256 quarantine rollback, systemd/autostart control, and <code className="font-mono text-cyan-300">/proc</code> file lock inspection.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <a
+              href="https://github.com/resanul/Nulvix/actions/workflows/linux-ci.yml"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-4 py-2.5 text-xs sm:text-sm font-bold text-[#090D16] hover:bg-cyan-400 transition-colors"
+            >
+              <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Get Linux .deb &amp; .rpm Builds</span>
+              <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-5 items-start min-w-0">
+          <div className="lg:col-span-3 rounded-2xl border border-white/10 bg-[#090D16] overflow-hidden min-w-0">
+            <picture>
+              <source srcSet="/images/15-linux-edition.webp" type="image/webp" />
+              <img
+                src="/images/15-linux-edition.png"
+                alt="Nulvix Linux Edition desktop interface managing Apt, Rpm, Flatpak, Snap, and AppImage packages"
+                width={1280}
+                height={820}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-auto block"
+              />
+            </picture>
+          </div>
+
+          <div className="lg:col-span-2 space-y-4 min-w-0">
+            <div className="rounded-xl border border-white/10 bg-[#090D16] p-4 space-y-2 min-w-0">
+              <div className="text-xs font-mono uppercase tracking-wider text-cyan-300">
+                Debian / Ubuntu / Linux Mint (.deb)
+              </div>
+              <pre className="font-mono text-xs text-slate-200 overflow-x-auto whitespace-pre-wrap break-all">
+                <code>sudo apt install ./Nulvix-2.0.0-alpha.1-amd64.deb</code>
+              </pre>
+            </div>
+
+            <div className="rounded-xl border border-white/10 bg-[#090D16] p-4 space-y-2 min-w-0">
+              <div className="text-xs font-mono uppercase tracking-wider text-emerald-300">
+                Rocky Linux / RHEL / Alma / Fedora (.rpm)
+              </div>
+              <pre className="font-mono text-xs text-slate-200 overflow-x-auto whitespace-pre-wrap break-all">
+                <code>sudo dnf install ./Nulvix-2.0.0-alpha.1-1.x86_64.rpm</code>
+              </pre>
+            </div>
+
+            <div className="rounded-xl border border-white/10 bg-[#090D16] p-4 space-y-2 min-w-0">
+              <div className="text-xs font-mono uppercase tracking-wider text-slate-300">
+                GUI &amp; Headless CLI Examples
+              </div>
+              <pre className="font-mono text-xs text-cyan-200 overflow-x-auto whitespace-pre-wrap break-all leading-relaxed">
+                <code>{`nulvix\nnulvix-cli --distro --json\nnulvix-cli --list --source=apt --json\nnulvix-cli --scan-leftovers vlc\nnulvix-cli --quarantine-list`}</code>
+              </pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Head-to-Head Comparison Matrix Preview */}
       <div className="space-y-4">
         <ComparisonTable rows={COMPARISON_ROWS} />

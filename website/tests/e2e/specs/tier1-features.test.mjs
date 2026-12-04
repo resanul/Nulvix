@@ -300,7 +300,7 @@ describe('Tier 1 — Feature Coverage (42 Tests across F1–F7)', () => {
         assert.equal(firstSelected, 'true', 'Expected Step 1 tab to have aria-selected="true" by default');
 
         const lastText = await tabs.nth(WALKTHROUGH_SCREENSHOTS.length - 1).innerText();
-        assert.match(lastText, /hygiene|debloat|settings|hash/i, `Expected last tab to represent System Hygiene or Settings, got "${lastText}"`);
+        assert.match(lastText, /linux|hygiene|debloat|settings|hash/i, `Expected last tab to represent Linux Edition, System Hygiene, or Settings, got "${lastText}"`);
       } finally {
         await page.close();
       }

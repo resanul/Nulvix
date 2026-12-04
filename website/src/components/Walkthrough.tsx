@@ -17,6 +17,7 @@ import {
   RotateCcw,
   ShieldCheck,
   Sparkles,
+  Terminal,
   Zap,
 } from 'lucide-react';
 import { DOWNLOAD_URL, PRODUCT_FACTS } from '../config/site.ts';
@@ -62,6 +63,8 @@ function StepIcon({
       return <Sparkles className={className} aria-hidden="true" />;
     case 'system-hygiene':
       return <RefreshCw className={className} aria-hidden="true" />;
+    case 'linux-edition':
+      return <Terminal className={className} aria-hidden="true" />;
   }
 }
 

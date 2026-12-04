@@ -12,7 +12,8 @@ export type WalkthroughIconId =
   | 'auto-updater'
   | 'settings-virustotal'
   | 'win11-debloat'
-  | 'system-hygiene';
+  | 'system-hygiene'
+  | 'linux-edition';
 
 export interface WalkthroughHotspot {
   id: string;
@@ -680,6 +681,52 @@ export const WALKTHROUGH_STEPS: readonly WalkthroughStep[] = [
           'Moves every cleaned shortcut, empty folder, or temp file into Quarantine Vault so 1-click Undo stays available.',
         xPercent: 41,
         yPercent: 19,
+        tone: 'amber',
+      },
+    ],
+  },
+  {
+    id: 'linux-edition',
+    stepNumber: 15,
+    title: '15. Linux Edition (Debian & Rocky)',
+    shortTitle: 'Linux Edition',
+    badge: 'DEB, RPM & CLI',
+    iconId: 'linux-edition',
+    image: '/images/15-linux-edition.png',
+    webp: '/images/15-linux-edition.webp',
+    alt: 'Nulvix Linux Edition native Photino desktop UI displaying Apt, Rpm, Flatpak, Snap, and AppImage packages across Debian, Ubuntu, Mint, Rocky Linux, and RHEL',
+    desc: 'Cross-distro Linux Uninstaller & CLI built for Debian, Ubuntu, Linux Mint (.deb) and Rocky Linux, RHEL, AlmaLinux, Fedora (.rpm) — unifying APT, DNF/RPM, Flatpak, Snap, and AppImage cleanup.',
+    workflowSummary:
+      'Launch the native Photino/WebKitGTK GUI with Polkit pkexec elevation or run nulvix-cli in headless servers with protected XDG residual quarantine.',
+    hotspots: [
+      {
+        id: 'linux-sources',
+        label: 'APT, RPM, Flatpak, Snap & AppImage',
+        controlName: 'Multi-Source Linux Discovery',
+        description:
+          'Automatically classifies dpkg/apt, rpm/dnf, Flatpak, Snap, and portable AppImage software from one unified table.',
+        xPercent: 70,
+        yPercent: 40,
+        tone: 'cyan',
+      },
+      {
+        id: 'linux-quarantine',
+        label: 'Safe XDG Residual & Quarantine Vault',
+        controlName: 'Quarantine & Undo Sidebar',
+        description:
+          'Protects /, /etc, /usr, ~/.ssh, and ~/.gnupg while archiving cleaned ~/.config and ~/.cache leftovers with SHA-256 restore.',
+        xPercent: 10,
+        yPercent: 58,
+        tone: 'emerald',
+      },
+      {
+        id: 'linux-polkit',
+        label: 'Native WebKitGTK + Polkit Elevation',
+        controlName: 'Uninstall + pkexec Policy',
+        description:
+          'Runs package purges with graphical pkexec prompts on Ubuntu, Mint, and Rocky Linux, or headless via nulvix-cli.',
+        xPercent: 95,
+        yPercent: 27,
         tone: 'amber',
       },
     ],

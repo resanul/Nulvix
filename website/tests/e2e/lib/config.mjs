@@ -52,6 +52,7 @@ export const WALKTHROUGH_SCREENSHOTS = [
   '12-settings-virustotal',
   '13-win11-debloat',
   '14-system-hygiene',
+  '15-linux-edition',
 ];
 
 export const EXTRA_MEDIA_ASSETS = [

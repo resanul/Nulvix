@@ -60,6 +60,8 @@ Nulvix provides a native cross-distro Linux **Desktop GUI** (`Photino.NET` / Web
 - **Package Sources:** `apt` / `dpkg`, `dnf` / `yum` / `rpm`, `flatpak`, `snap`, and portable `.AppImage`
 - **Core Capabilities:** Surgical package purge, XDG residual scanning with protected-path guards (`~/.ssh`, `~/.gnupg`, `/etc`, `/usr`), SHA-256 quarantine rollback (`~/.local/share/nulvix/quarantine`), `.desktop` + `systemd` startup manager, Chrome/Chromium/Brave/Edge/Firefox extension cleanup, and `/proc/<pid>/fd` lock detection.
 
+![Nulvix Linux Edition — Debian, Ubuntu, Mint, Rocky & RHEL](docs/images/15-linux-edition.png)
+
 ### Install on Debian / Ubuntu / Linux Mint (`.deb`)
 ```bash
 sudo apt install ./Nulvix-2.0.0-alpha.1-amd64.deb
@@ -173,6 +175,12 @@ Unlike bloated commercial uninstallers that spam upgrade promotions or hog syste
 ### 14. Safe System Hygiene Cleaner, Authenticode Trust & Shell Integration *(New in v1.3.1)*
 *Inspect any app's Authenticode digital signature & SHA-256 in 1 click directly from Programs, toggle zero-UAC Explorer right-click integration (`"Uninstall with Nulvix"` / `"Unlock & Delete"`) in Settings, and safely reclaim disk space from stale `%TEMP%` files (>7 days), empty leftover folders, and broken `.lnk` shortcuts with Quarantine Undo.*
 ![Safe System Hygiene Cleaner](docs/images/14-system-hygiene.png)
+
+---
+
+### 15. Linux Edition — Debian / Ubuntu / Mint & Rocky / RHEL / Fedora *(New in v2.0 Alpha)*
+*Native `Photino.NET` (WebKitGTK) desktop UI sharing our React frontend alongside `nulvix-cli` — managing `APT/dpkg`, `DNF/RPM`, `Flatpak`, `Snap`, and portable `.AppImage` packages with Polkit `pkexec` elevation, safe XDG residual quarantine, `systemd`/`.desktop` startup control, and `/proc` file lock inspection.*
+![Linux Edition Desktop UI](docs/images/15-linux-edition.png)
 
 ---
 
