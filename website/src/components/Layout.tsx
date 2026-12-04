@@ -221,18 +221,146 @@ export function Layout({ currentPath, children }: LayoutProps) {
           </div>
 
           <nav
-            aria-label="Footer navigation"
-            className="flex flex-wrap gap-x-6 gap-y-2 border-t border-white/10 pt-5 text-xs sm:text-sm"
+            aria-label="Footer directory"
+            className="grid gap-6 sm:grid-cols-3 border-t border-white/10 pt-6 text-xs sm:text-sm"
           >
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.path}
-                href={link.path}
-                className="text-slate-300 hover:text-white transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
+            <div className="space-y-2">
+              <p className="font-semibold text-white">Product &amp; Trust</p>
+              <ul className="space-y-1">
+                <li>
+                  <a
+                    href="/"
+                    className="inline-flex min-h-[28px] items-center py-0.5 text-slate-300 hover:text-cyan-300 transition-colors"
+                  >
+                    Nulvix Home
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/security"
+                    className="inline-flex min-h-[28px] items-center py-0.5 text-slate-300 hover:text-cyan-300 transition-colors"
+                  >
+                    Security &amp; IntegrityGuard
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/changelog"
+                    className="inline-flex min-h-[28px] items-center py-0.5 text-slate-300 hover:text-cyan-300 transition-colors"
+                  >
+                    Changelog (v1.0.5)
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/fix-file-in-use-uninstall-windows"
+                    className="inline-flex min-h-[28px] items-center py-0.5 text-slate-300 hover:text-cyan-300 transition-colors"
+                  >
+                    Fix File In Use Errors
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-2">
+              <p className="font-semibold text-white">Uninstaller Comparisons</p>
+              <ul className="space-y-1">
+                <li>
+                  <a
+                    href="/revo-uninstaller-alternative"
+                    className="inline-flex min-h-[28px] items-center py-0.5 text-slate-300 hover:text-cyan-300 transition-colors"
+                  >
+                    Revo Uninstaller Alternative
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/iobit-uninstaller-alternative"
+                    className="inline-flex min-h-[28px] items-center py-0.5 text-slate-300 hover:text-cyan-300 transition-colors"
+                  >
+                    IObit Uninstaller Alternative
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/geek-uninstaller-alternative"
+                    className="inline-flex min-h-[28px] items-center py-0.5 text-slate-300 hover:text-cyan-300 transition-colors"
+                  >
+                    Geek Uninstaller Alternative
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/bcuninstaller-alternative"
+                    className="inline-flex min-h-[28px] items-center py-0.5 text-slate-300 hover:text-cyan-300 transition-colors"
+                  >
+                    BCUninstaller Alternative
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/hibit-uninstaller-alternative"
+                    className="inline-flex min-h-[28px] items-center py-0.5 text-slate-300 hover:text-cyan-300 transition-colors"
+                  >
+                    HiBit Uninstaller Alternative
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-2">
+              <p className="font-semibold text-white">Removal Guides</p>
+              <ul className="space-y-1">
+                <li>
+                  <a
+                    href="/how-to-completely-uninstall-programs-windows"
+                    className="inline-flex min-h-[28px] items-center py-0.5 text-slate-300 hover:text-cyan-300 transition-colors"
+                  >
+                    Completely Uninstall Programs
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/how-to-remove-browser-extensions-windows"
+                    className="inline-flex min-h-[28px] items-center py-0.5 text-slate-300 hover:text-cyan-300 transition-colors"
+                  >
+                    Remove Browser Extensions
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/uninstall-adobe-creative-cloud-completely"
+                    className="inline-flex min-h-[28px] items-center py-0.5 text-slate-300 hover:text-cyan-300 transition-colors"
+                  >
+                    Uninstall Adobe Creative Cloud
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/uninstall-onedrive-windows-11"
+                    className="inline-flex min-h-[28px] items-center py-0.5 text-slate-300 hover:text-cyan-300 transition-colors"
+                  >
+                    Uninstall OneDrive (Win 11)
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/uninstall-riot-vanguard-valorant"
+                    className="inline-flex min-h-[28px] items-center py-0.5 text-slate-300 hover:text-cyan-300 transition-colors"
+                  >
+                    Uninstall Riot Vanguard &amp; Valorant
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/uninstall-mcafee-norton-completely"
+                    className="inline-flex min-h-[28px] items-center py-0.5 text-slate-300 hover:text-cyan-300 transition-colors"
+                  >
+                    Uninstall McAfee &amp; Norton
+                  </a>
+                </li>
+              </ul>
+            </div>
           </nav>
         </div>
       </footer>

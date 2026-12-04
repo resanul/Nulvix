@@ -23,6 +23,16 @@ export const CANONICAL_ROUTES = [
   '/iobit-uninstaller-alternative',
   '/how-to-completely-uninstall-programs-windows',
   '/how-to-remove-browser-extensions-windows',
+  '/security',
+  '/changelog',
+  '/geek-uninstaller-alternative',
+  '/bcuninstaller-alternative',
+  '/hibit-uninstaller-alternative',
+  '/uninstall-adobe-creative-cloud-completely',
+  '/uninstall-onedrive-windows-11',
+  '/uninstall-riot-vanguard-valorant',
+  '/uninstall-mcafee-norton-completely',
+  '/fix-file-in-use-uninstall-windows',
 ];
 
 export const SUB_ROUTES = CANONICAL_ROUTES.filter((r) => r !== '/');

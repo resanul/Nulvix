@@ -81,9 +81,9 @@ export function FaqAccordion({
                 role="region"
                 aria-labelledby={buttonId}
                 hidden={!isOpen}
-                className="border-t border-white/5 px-5 py-4 text-sm sm:text-base text-slate-300 leading-relaxed"
+                className="border-t border-white/5 px-5 py-4 text-sm sm:text-base text-slate-300 leading-relaxed min-w-0"
               >
-                <p>{faq.answer}</p>
+                <p style={{ overflowWrap: 'anywhere' }}>{faq.answer}</p>
               </div>
             </div>
           );

@@ -1,9 +1,22 @@
+export type HowToRouteId =
+  | 'uninstall-guide'
+  | 'extensions-guide'
+  | 'adobe-cc-guide'
+  | 'onedrive-guide'
+  | 'riot-vanguard-guide'
+  | 'antivirus-guide'
+  | 'file-in-use-guide';
+
 export type RouteId =
   | 'home'
   | 'revo-alternative'
   | 'iobit-alternative'
-  | 'uninstall-guide'
-  | 'extensions-guide';
+  | 'geek-alternative'
+  | 'bcuninstaller-alternative'
+  | 'hibit-alternative'
+  | 'security'
+  | 'changelog'
+  | HowToRouteId;
 
 export interface BreadcrumbItem {
   name: string;
@@ -134,6 +147,210 @@ export const ROUTES: readonly RouteMeta[] = [
         name: 'How to Remove Browser Extensions on Windows',
         path: '/how-to-remove-browser-extensions-windows',
       },
+    ],
+  },
+  {
+    id: 'security',
+    path: '/security',
+    title: 'Nulvix Security Architecture, Signing & IntegrityGuard',
+    description:
+      'Inspect how Nulvix v1.0.5 uses IntegrityGuard anti-tamper, Strong-Name RSA signing, 3-Tier SafetyGuard, and SID-restricted Named Pipe IPC.',
+    keywords: [
+      'nulvix security architecture',
+      'integrityguard anti-tamper',
+      '3-tier safetyguard windows',
+      'driverless etw windows uninstaller',
+      'open-source uninstaller',
+    ],
+    ogImage: '/images/05-install-monitor.png',
+    changefreq: 'monthly',
+    priority: '0.8',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Security & Architecture', path: '/security' },
+    ],
+  },
+  {
+    id: 'changelog',
+    path: '/changelog',
+    title: 'Nulvix Changelog & Release History (v1.0.0 to v1.0.5)',
+    description:
+      'Full release notes for Nulvix Windows Uninstaller from v1.0.0 through v1.0.5, covering ETW install tracing, SafetyGuard, and Setup EXE builds.',
+    keywords: [
+      'nulvix changelog',
+      'nulvix v1.0.5 release notes',
+      'windows uninstaller releases',
+      'nulvix github releases',
+    ],
+    ogImage: '/images/01-programs.png',
+    changefreq: 'weekly',
+    priority: '0.7',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Release Changelog', path: '/changelog' },
+    ],
+  },
+  {
+    id: 'geek-alternative',
+    path: '/geek-uninstaller-alternative',
+    title: 'Free Open-Source Geek Uninstaller Alternative | Nulvix',
+    description:
+      'Compare Nulvix v1.0.5 vs Geek Uninstaller Free & Pro: built-in ETW monitor, Windows Store UWP tab, Quarantine Vault, and browser extension removal.',
+    keywords: [
+      'geek uninstaller alternative',
+      'open source geek uninstaller replacement',
+      'free windows uninstaller with etw monitor',
+      'geek uninstaller pro alternative',
+    ],
+    ogImage: '/images/06-quarantine-undo.png',
+    changefreq: 'weekly',
+    priority: '0.8',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Geek Uninstaller Alternative', path: '/geek-uninstaller-alternative' },
+    ],
+  },
+  {
+    id: 'bcuninstaller-alternative',
+    path: '/bcuninstaller-alternative',
+    title: 'Lightweight Bulk Crap Uninstaller Alternative | Nulvix',
+    description:
+      'Looking for a modern Bulk Crap Uninstaller (BCUninstaller) alternative? Nulvix brings a fast OLED UI, ETW install tracking, and 3-tier SafetyGuard.',
+    keywords: [
+      'bcuninstaller alternative',
+      'bulk crap uninstaller alternative',
+      'modern windows uninstaller mit',
+      'clean uninstaller without bloat',
+    ],
+    ogImage: '/images/01-programs.png',
+    changefreq: 'weekly',
+    priority: '0.8',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'BCUninstaller Alternative', path: '/bcuninstaller-alternative' },
+    ],
+  },
+  {
+    id: 'hibit-alternative',
+    path: '/hibit-uninstaller-alternative',
+    title: 'Open-Source HiBit Uninstaller Alternative | Nulvix',
+    description:
+      'Compare Nulvix (MIT Open Source) vs HiBit Uninstaller: open source C#/.NET code, preview-first 3-tier SafetyGuard, and 1-click Quarantine undo.',
+    keywords: [
+      'hibit uninstaller alternative',
+      'open source uninstaller vs hibit',
+      'free portable windows uninstaller',
+      'windows 11 residual cleaner',
+    ],
+    ogImage: '/images/04-residual-cleanup-modal.png',
+    changefreq: 'weekly',
+    priority: '0.8',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'HiBit Uninstaller Alternative', path: '/hibit-uninstaller-alternative' },
+    ],
+  },
+  {
+    id: 'adobe-cc-guide',
+    path: '/uninstall-adobe-creative-cloud-completely',
+    title: 'How to Completely Uninstall Adobe Creative Cloud (Win)',
+    description:
+      'Cleanly remove Adobe Creative Cloud, CoreSync, CCXProcess, and leftover AppData, ProgramData, and Registry entries on Windows 10 & 11 with Nulvix.',
+    keywords: [
+      'how to completely uninstall adobe creative cloud',
+      'remove adobe creative cloud leftovers windows',
+      'delete coresync ccxprocess windows 11',
+      'adobe cleaner tool alternative',
+    ],
+    ogImage: '/images/04-residual-cleanup-modal.png',
+    changefreq: 'monthly',
+    priority: '0.9',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      {
+        name: 'Uninstall Adobe Creative Cloud',
+        path: '/uninstall-adobe-creative-cloud-completely',
+      },
+    ],
+  },
+  {
+    id: 'onedrive-guide',
+    path: '/uninstall-onedrive-windows-11',
+    title: 'How to Uninstall OneDrive Completely on Windows 11 & 10',
+    description:
+      'Step-by-step guide to unlink, disable auto-reinstall policies, and remove Microsoft OneDrive leftovers and Explorer shell pins safely with Nulvix.',
+    keywords: [
+      'how to uninstall onedrive windows 11',
+      'completely remove onedrive windows 10',
+      'delete onedrive leftover folders registry',
+      'remove onedrive explorer sidebar',
+    ],
+    ogImage: '/images/02-windows-apps.png',
+    changefreq: 'monthly',
+    priority: '0.9',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Uninstall OneDrive Windows 11', path: '/uninstall-onedrive-windows-11' },
+    ],
+  },
+  {
+    id: 'riot-vanguard-guide',
+    path: '/uninstall-riot-vanguard-valorant',
+    title: 'How to Completely Uninstall Riot Vanguard & Valorant',
+    description:
+      'Safely stop vgc/vgk kernel anti-cheat services, uninstall Riot Vanguard and Riot Client, and purge leftover AppData and Registry keys via Nulvix.',
+    keywords: [
+      'how to uninstall riot vanguard',
+      'completely remove valorant windows 11',
+      'remove vgk vgc service leftovers',
+      'riot client force uninstall',
+    ],
+    ogImage: '/images/07-force-unlocker.png',
+    changefreq: 'monthly',
+    priority: '0.9',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Uninstall Riot Vanguard', path: '/uninstall-riot-vanguard-valorant' },
+    ],
+  },
+  {
+    id: 'antivirus-guide',
+    path: '/uninstall-mcafee-norton-completely',
+    title: 'How to Completely Uninstall McAfee & Norton on Windows',
+    description:
+      'Remove stubborn pre-installed McAfee and Norton services, scheduled tasks, locked DLLs, and leftover registry hives cleanly on Windows 10 & 11.',
+    keywords: [
+      'how to uninstall mcafee completely',
+      'remove norton antivirus completely windows 11',
+      'clean bloatware antivirus leftovers',
+      'force remove stubborn antivirus',
+    ],
+    ogImage: '/images/04-residual-cleanup-modal.png',
+    changefreq: 'monthly',
+    priority: '0.8',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Uninstall McAfee & Norton', path: '/uninstall-mcafee-norton-completely' },
+    ],
+  },
+  {
+    id: 'file-in-use-guide',
+    path: '/fix-file-in-use-uninstall-windows',
+    title: "Fix 'File In Use' Error When Uninstalling on Windows",
+    description:
+      "Resolve stubborn Windows 'The action cannot be completed because the file is open' errors using Nulvix Force Unlocker, Restart Manager & MoveFileExW.",
+    keywords: [
+      'file in use error uninstall windows',
+      'folder in use cannot delete windows 11',
+      'windows restart manager unlock dll',
+      'movefileexw boot time delete',
+    ],
+    ogImage: '/images/07-force-unlocker.png',
+    changefreq: 'monthly',
+    priority: '0.8',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Fix File In Use Uninstall Error', path: '/fix-file-in-use-uninstall-windows' },
     ],
   },
 ] as const;

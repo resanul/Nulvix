@@ -290,7 +290,7 @@ export function HomePage() {
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          {SEO_GUIDE_CARDS.map((guide) => (
+          {SEO_GUIDE_CARDS.slice(0, 4).map((guide) => (
             <article
               key={guide.path}
               className="rounded-2xl border border-white/10 bg-[#111726] p-5 flex flex-col justify-between gap-4 hover:border-cyan-500/40 transition-colors"
@@ -313,6 +313,24 @@ export function HomePage() {
               </div>
             </article>
           ))}
+        </div>
+
+        <div className="min-w-0 rounded-2xl border border-white/10 bg-[#111726] p-5 space-y-3">
+          <h3 className="text-base font-bold text-white">
+            More Comparisons, Security Architecture &amp; Removal Guides
+          </h3>
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 min-w-0">
+            {SEO_GUIDE_CARDS.slice(4).map((guide) => (
+              <a
+                key={guide.path}
+                href={guide.path}
+                className="min-w-0 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0B111E] px-3.5 py-2.5 text-sm text-slate-200 hover:border-cyan-400/50 hover:text-cyan-300 transition-colors"
+              >
+                <span className="min-w-0 break-words">{guide.title}</span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-cyan-300" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
         </div>
       </section>
 

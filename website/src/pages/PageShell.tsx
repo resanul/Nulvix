@@ -70,7 +70,9 @@ export function PageShell({
                 <h3 className="text-lg font-semibold text-white">
                   Step {index + 1}: {step.name}
                 </h3>
-                <p className="text-slate-300">{step.text}</p>
+                <p className="text-slate-300" style={{ overflowWrap: 'anywhere' }}>
+                  {step.text}
+                </p>
               </li>
             ))}
           </ol>

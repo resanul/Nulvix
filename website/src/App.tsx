@@ -15,7 +15,9 @@ import {
   normalizePath,
 } from './config/routes.ts';
 import { getSiteUrl } from './config/site.ts';
+import { SEO_PAGE_SPECS } from './data/seoPages.ts';
 import { ExtensionsGuidePage } from './pages/ExtensionsGuidePage.tsx';
+import { GuideDetailPage } from './pages/GuideDetailPage.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { IobitAlternativePage } from './pages/IobitAlternativePage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
@@ -183,25 +185,35 @@ export default function App({ initialPath }: AppProps) {
     [currentPath, navigate],
   );
 
+  const matchedRoute = getRouteByPath(currentPath);
+
   let pageElement;
-  switch (currentPath) {
-    case '/':
+  switch (matchedRoute?.id) {
+    case 'home':
       pageElement = <HomePage />;
       break;
-    case '/revo-uninstaller-alternative':
+    case 'revo-alternative':
       pageElement = <RevoAlternativePage />;
       break;
-    case '/iobit-uninstaller-alternative':
+    case 'iobit-alternative':
       pageElement = <IobitAlternativePage />;
       break;
-    case '/how-to-completely-uninstall-programs-windows':
+    case 'uninstall-guide':
       pageElement = <UninstallGuidePage />;
       break;
-    case '/how-to-remove-browser-extensions-windows':
+    case 'extensions-guide':
       pageElement = <ExtensionsGuidePage />;
       break;
     default:
-      pageElement = <NotFoundPage requestedPath={currentPath} />;
+      if (matchedRoute && matchedRoute.id in SEO_PAGE_SPECS) {
+        pageElement = (
+          <GuideDetailPage
+            routeId={matchedRoute.id as keyof typeof SEO_PAGE_SPECS}
+          />
+        );
+      } else {
+        pageElement = <NotFoundPage requestedPath={currentPath} />;
+      }
       break;
   }
 

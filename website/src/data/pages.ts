@@ -227,9 +227,49 @@ export const SEO_GUIDE_CARDS: readonly GuideLinkCard[] = [
     ctaLabel: 'Compare vs IObit',
   },
   {
+    path: '/geek-uninstaller-alternative',
+    badge: 'Comparison',
+    title: 'Geek Uninstaller Alternative',
+    description:
+      'Get real-time ETW monitoring, Store UWP separation, browser cleanup, and Quarantine undo free and open source.',
+    ctaLabel: 'Compare vs Geek',
+  },
+  {
+    path: '/bcuninstaller-alternative',
+    badge: 'Comparison',
+    title: 'BCUninstaller Alternative',
+    description:
+      'Faster hardware-accelerated OLED UI with driverless ETW tracking and preview-first 3-tier SafetyGuard.',
+    ctaLabel: 'Compare vs BCUninstaller',
+  },
+  {
+    path: '/hibit-uninstaller-alternative',
+    badge: 'Comparison',
+    title: 'HiBit Uninstaller Alternative',
+    description:
+      'Transparent MIT-licensed C#/.NET codebase instead of closed-source shell extensions and bundled tweaks.',
+    ctaLabel: 'Compare vs HiBit',
+  },
+  {
+    path: '/security',
+    badge: 'Security & Trust',
+    title: 'Security & IntegrityGuard',
+    description:
+      'Inspect Strong-Name RSA signing, startup IntegrityGuard checks, 3-Tier SafetyGuard, and SID-restricted Named Pipe IPC.',
+    ctaLabel: 'Inspect Security Architecture',
+  },
+  {
+    path: '/changelog',
+    badge: 'Releases',
+    title: 'Changelog & Release Notes',
+    description:
+      'Review what shipped from v1.0.0 through v1.0.5 including Setup EXE installer builds and .NET 8 hardening.',
+    ctaLabel: 'View Changelog',
+  },
+  {
     path: '/how-to-completely-uninstall-programs-windows',
     badge: 'How-To Guide',
-    title: 'How to Completely Uninstall Programs on Windows',
+    title: 'How to Completely Uninstall Programs',
     description:
       'Step-by-step workflow to remove Win32 & Store apps, preview AppData and Registry leftovers safely, and unlock locked files.',
     ctaLabel: 'Read Uninstall Guide',
@@ -237,9 +277,49 @@ export const SEO_GUIDE_CARDS: readonly GuideLinkCard[] = [
   {
     path: '/how-to-remove-browser-extensions-windows',
     badge: 'How-To Guide',
-    title: 'How to Remove Browser Extensions on Windows',
+    title: 'Remove Browser Extensions',
     description:
       'Audit extension disk usage and batch-clean Chrome, Edge, Brave, and Firefox profiles with automatic Quarantine backup.',
     ctaLabel: 'Read Extensions Guide',
+  },
+  {
+    path: '/uninstall-adobe-creative-cloud-completely',
+    badge: 'Stubborn App Guide',
+    title: 'Uninstall Adobe Creative Cloud',
+    description:
+      'Stop CoreSync and CCXProcess locks and clean lingering Creative Cloud AppData, Common Files, and Registry hives.',
+    ctaLabel: 'Read Adobe Removal Guide',
+  },
+  {
+    path: '/uninstall-onedrive-windows-11',
+    badge: 'Stubborn App Guide',
+    title: 'Uninstall OneDrive on Windows 11',
+    description:
+      'Safely unlink your account, remove OneDrive binaries, and clear orphaned Explorer sidebar CLSID pins.',
+    ctaLabel: 'Read OneDrive Guide',
+  },
+  {
+    path: '/uninstall-riot-vanguard-valorant',
+    badge: 'Stubborn App Guide',
+    title: 'Uninstall Riot Vanguard & Valorant',
+    description:
+      'Stop vgc/vgk services cleanly, uninstall Vanguard + Valorant + Riot Client in sequence, and purge AppData traces.',
+    ctaLabel: 'Read Vanguard Guide',
+  },
+  {
+    path: '/uninstall-mcafee-norton-completely',
+    badge: 'Stubborn App Guide',
+    title: 'Uninstall McAfee & Norton Remnants',
+    description:
+      'Eliminate stubborn OEM security suite folders, locked shell DLLs, and WebAdvisor/Safe Web browser add-ons.',
+    ctaLabel: 'Read Antivirus Cleanup Guide',
+  },
+  {
+    path: '/fix-file-in-use-uninstall-windows',
+    badge: 'Error Troubleshooting',
+    title: 'Fix "File In Use" Uninstall Errors',
+    description:
+      'Resolve stubborn locked-file errors using Nulvix Force Unlocker (Windows Restart Manager + MoveFileExW boot cleanup).',
+    ctaLabel: 'Fix Locked Files',
   },
 ] as const;

@@ -273,16 +273,21 @@ export function getSchemasForRoute(
     case 'home':
     case 'revo-alternative':
     case 'iobit-alternative':
+    case 'geek-alternative':
+    case 'bcuninstaller-alternative':
+    case 'hibit-alternative':
+    case 'security':
+    case 'changelog':
       return [buildSoftwareApplicationSchema(siteUrl), faqSchema, breadcrumbSchema];
     case 'uninstall-guide':
-      return [
-        buildHowToSchema(getRouteHowTo('uninstall-guide'), siteUrl),
-        faqSchema,
-        breadcrumbSchema,
-      ];
     case 'extensions-guide':
+    case 'adobe-cc-guide':
+    case 'onedrive-guide':
+    case 'riot-vanguard-guide':
+    case 'antivirus-guide':
+    case 'file-in-use-guide':
       return [
-        buildHowToSchema(getRouteHowTo('extensions-guide'), siteUrl),
+        buildHowToSchema(getRouteHowTo(route.id), siteUrl),
         faqSchema,
         breadcrumbSchema,
       ];

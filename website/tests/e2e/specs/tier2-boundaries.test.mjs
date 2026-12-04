@@ -70,7 +70,7 @@ describe('Tier 2 — Boundary & Corner Cases (37 Tests across F1–F7)', () => {
       }
     });
 
-    test('T2-F1-02: Uniqueness of <title>, <meta name="description">, and <link rel="canonical"> across all 5 routes', () => {
+    test('T2-F1-02: Uniqueness of <title>, <meta name="description">, and <link rel="canonical"> across all routes', () => {
       const titles = new Set();
       const descriptions = new Set();
       const canonicals = new Set();
@@ -82,9 +82,21 @@ describe('Tier 2 — Boundary & Corner Cases (37 Tests across F1–F7)', () => {
         if (meta.canonical[0]) canonicals.add(meta.canonical[0]);
       }
 
-      assert.equal(titles.size, 5, `Expected 5 unique <title> values, got ${titles.size}`);
-      assert.equal(descriptions.size, 5, `Expected 5 unique meta descriptions, got ${descriptions.size}`);
-      assert.equal(canonicals.size, 5, `Expected 5 unique canonical URLs, got ${canonicals.size}`);
+      assert.equal(
+        titles.size,
+        CANONICAL_ROUTES.length,
+        `Expected ${CANONICAL_ROUTES.length} unique <title> values, got ${titles.size}`
+      );
+      assert.equal(
+        descriptions.size,
+        CANONICAL_ROUTES.length,
+        `Expected ${CANONICAL_ROUTES.length} unique meta descriptions, got ${descriptions.size}`
+      );
+      assert.equal(
+        canonicals.size,
+        CANONICAL_ROUTES.length,
+        `Expected ${CANONICAL_ROUTES.length} unique canonical URLs, got ${canonicals.size}`
+      );
     });
 
     test('T2-F1-03: Single <h1> invariant & no skipped heading levels across all 5 routes + 404.html', () => {
