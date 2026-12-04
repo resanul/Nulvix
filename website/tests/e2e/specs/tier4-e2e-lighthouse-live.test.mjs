@@ -359,6 +359,7 @@ describe('Tier 4 — Real-World E2E Journeys, Lighthouse 100/100 & Live Verifica
 
     const res = await fetch(DOWNLOAD_URL, { redirect: 'follow' });
     assert.equal(res.status, 200, `Expected HTTP 200 for ${DOWNLOAD_URL}, got ${res.status}`);
-    assert.match(res.url, /\/releases\/tag\/v1\.0\.3/i, `Expected latest release to resolve to v1.0.4, got ${res.url}`);
+    const escapedVer = PRODUCT_TRUTH.version.replace(/\./g, '\\.');
+    assert.match(res.url, new RegExp(`/releases/tag/v${escapedVer}$`, 'i'), `Expected latest release to resolve to v${PRODUCT_TRUTH.version}, got ${res.url}`);
   });
 });
