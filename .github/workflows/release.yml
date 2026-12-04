@@ -138,3 +138,43 @@ jobs:
           files: |
             publish/Nulvix-Setup-*.exe
             Nulvix-win-x64.zip
+
+      - name: Sync Release Binaries to Download Server
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${DEPLOY_HOST}" || -z "${DEPLOY_USER}" || -z "${DEPLOY_SSH_KEY}" ]]; then
+            echo "Download server deploy secrets not configured; skipping mirror sync."
+            exit 0
+          fi
+
+          PORT="${DEPLOY_PORT:-22}"
+          TMP_SSH_DIR="$(mktemp -d)"
+          trap 'rm -rf "${TMP_SSH_DIR}"' EXIT
+
+          KEY_FILE="${TMP_SSH_DIR}/deploy_key"
+          KNOWN_HOSTS="${TMP_SSH_DIR}/known_hosts"
+          printf '%s\n' "${DEPLOY_SSH_KEY}" | tr -d '\r' > "${KEY_FILE}"
+          chmod 600 "${KEY_FILE}"
+
+          ssh-keyscan -p "${PORT}" -H "${DEPLOY_HOST}" > "${KNOWN_HOSTS}" 2>/dev/null
+
+          SSH_OPTS=(-i "${KEY_FILE}" -p "${PORT}" -o "UserKnownHostsFile=${KNOWN_HOSTS}" -o StrictHostKeyChecking=yes)
+          SCP_OPTS=(-i "${KEY_FILE}" -P "${PORT}" -o "UserKnownHostsFile=${KNOWN_HOSTS}" -o StrictHostKeyChecking=yes)
+
+          SETUP_FILE="$(ls publish/Nulvix-Setup-*.exe | head -n 1)"
+          SETUP_NAME="$(basename "${SETUP_FILE}")"
+          ZIP_NAME="Nulvix-win-x64-${TAG_NAME}.zip"
+
+          scp "${SCP_OPTS[@]}" "${SETUP_FILE}" "${DEPLOY_USER}@${DEPLOY_HOST}:/var/www/nulvix-downloads/${SETUP_NAME}"
+          scp "${SCP_OPTS[@]}" "Nulvix-win-x64.zip" "${DEPLOY_USER}@${DEPLOY_HOST}:/var/www/nulvix-downloads/${ZIP_NAME}"
+
+          ssh "${SSH_OPTS[@]}" "${DEPLOY_USER}@${DEPLOY_HOST}" "chmod 644 /var/www/nulvix-downloads/${SETUP_NAME} /var/www/nulvix-downloads/${ZIP_NAME} && ln -sfn /var/www/nulvix-downloads/${SETUP_NAME} /var/www/nulvix-downloads/Nulvix-Setup-latest.exe && ln -sfn /var/www/nulvix-downloads/${ZIP_NAME} /var/www/nulvix-downloads/Nulvix-win-x64-latest.zip"
+          echo "Synced ${SETUP_NAME} and ${ZIP_NAME} to download server successfully."
