@@ -163,11 +163,11 @@ describe('Tier 2 — Boundary & Corner Cases (37 Tests across F1–F7)', () => {
           const res = await page.goto(`${session.baseUrl}${route}`, { waitUntil: 'domcontentloaded' });
           assert.equal(res?.status(), 200, `Expected HTTP 200 for ${route} with JS disabled`);
 
-          const info = await page.evaluate(() => ({
+          const info = await page.evaluate((ctaHref) => ({
             h1: document.querySelector('h1')?.innerText?.trim() || '',
             mainTextLen: (document.querySelector('main')?.innerText || '').trim().length,
-            hasCta: Boolean(document.querySelector('a[href*="releases/latest"]')),
-          }));
+            hasCta: Boolean(document.querySelector(`a[href="${ctaHref}"]`)),
+          }), DOWNLOAD_URL);
           assert.ok(info.h1.length > 3, `Expected visible <h1> with JS disabled on ${route}`);
           assert.ok(info.mainTextLen > 500, `Expected > 500 chars in <main> with JS disabled on ${route}, got ${info.mainTextLen}`);
           assert.equal(info.hasCta, true, `Expected download CTA with JS disabled on ${route}`);

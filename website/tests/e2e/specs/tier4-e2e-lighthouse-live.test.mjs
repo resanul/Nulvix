@@ -357,9 +357,16 @@ describe('Tier 4 — Real-World E2E Journeys, Lighthouse 100/100 & Live Verifica
       return;
     }
 
-    const res = await fetch(DOWNLOAD_URL, { redirect: 'follow' });
+    const res = await fetch(DOWNLOAD_URL, { method: 'HEAD', redirect: 'follow' });
     assert.equal(res.status, 200, `Expected HTTP 200 for ${DOWNLOAD_URL}, got ${res.status}`);
+    const contentLen = Number(res.headers.get('content-length') || 0);
+    assert.ok(contentLen > 10_000_000, `Expected installer binary >10 MB at ${DOWNLOAD_URL}, got ${contentLen}`);
+    assert.match(String(res.headers.get('content-disposition') || ''), /attachment/i, 'Expected attachment Content-Disposition');
+
+    const ghUrl = 'https://github.com/resanul/Nulvix/releases/latest';
+    const ghRes = await fetch(ghUrl, { redirect: 'follow' });
+    assert.equal(ghRes.status, 200, `Expected HTTP 200 for ${ghUrl}, got ${ghRes.status}`);
     const escapedVer = PRODUCT_TRUTH.version.replace(/\./g, '\\.');
-    assert.match(res.url, new RegExp(`/releases/tag/v${escapedVer}$`, 'i'), `Expected latest release to resolve to v${PRODUCT_TRUTH.version}, got ${res.url}`);
+    assert.match(ghRes.url, new RegExp(`/releases/tag/v${escapedVer}$`, 'i'), `Expected latest release to resolve to v${PRODUCT_TRUTH.version}, got ${ghRes.url}`);
   });
 });

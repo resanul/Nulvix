@@ -13,7 +13,7 @@ export const PUBLIC_IMAGES_DIR = path.join(WEBSITE_DIR, 'public', 'images');
 export const WEBSITE_VERCEL_JSON = path.join(WEBSITE_DIR, 'vercel.json');
 export const ROOT_VERCEL_JSON = path.join(REPO_ROOT, 'vercel.json');
 
-export const DOWNLOAD_URL = 'https://github.com/resanul/Nulvix/releases/latest';
+export const DOWNLOAD_URL = 'https://129-154-254-138.sslip.io/Nulvix-Setup-latest.exe';
 export const REPO_URL = 'https://github.com/resanul/Nulvix';
 export const DEFAULT_SITE_URL = 'https://nulvix.vercel.app';
 
@@ -56,7 +56,7 @@ export const EXTRA_MEDIA_ASSETS = [
 export const PRODUCT_TRUTH = {
   productName: 'Nulvix',
   fullName: 'Nulvix Uninstaller',
-  version: '1.1.0',
+  version: '1.1.1',
   license: 'MIT',
   author: 'Mir Resanul Karim',
   packageZip: 'Nulvix-win-x64.zip',

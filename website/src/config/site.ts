@@ -1,5 +1,9 @@
 export const DEFAULT_SITE_URL = 'https://nulvix.vercel.app' as const;
-export const DOWNLOAD_URL = 'https://github.com/resanul/Nulvix/releases/latest' as const;
+export const DOWNLOAD_URL = 'https://129-154-254-138.sslip.io/Nulvix-Setup-latest.exe' as const;
+export const PORTABLE_DOWNLOAD_URL =
+  'https://129-154-254-138.sslip.io/Nulvix-win-x64-latest.zip' as const;
+export const GITHUB_RELEASES_LATEST_URL =
+  'https://github.com/resanul/Nulvix/releases/latest' as const;
 export const RELEASES_URL = 'https://github.com/resanul/Nulvix/releases' as const;
 export const REPO_URL = 'https://github.com/resanul/Nulvix' as const;
 export const ISSUES_URL = 'https://github.com/resanul/Nulvix/issues' as const;

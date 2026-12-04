@@ -21,7 +21,14 @@ import { Layout } from '../components/Layout.tsx';
 import { VisitorCounter } from '../components/VisitorCounter.tsx';
 import { VirusTotalVerifyCard } from '../components/VirusTotalVerifyCard.tsx';
 import { Walkthrough } from '../components/Walkthrough.tsx';
-import { DOWNLOAD_URL, LINKEDIN_URL, PRODUCT_FACTS, REPO_URL } from '../config/site.ts';
+import {
+  DOWNLOAD_URL,
+  GITHUB_RELEASES_LATEST_URL,
+  LINKEDIN_URL,
+  PORTABLE_DOWNLOAD_URL,
+  PRODUCT_FACTS,
+  REPO_URL,
+} from '../config/site.ts';
 import {
   ARCHITECTURE_CARDS,
   CAPABILITIES_GRID,
@@ -427,6 +434,24 @@ export function HomePage() {
             <span>
               Download {PRODUCT_FACTS.packageArchive} ({PRODUCT_FACTS.downloadSize})
             </span>
+          </a>
+          <a
+            href={PORTABLE_DOWNLOAD_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold text-cyan-200 bg-[#111726] hover:bg-[#172033] border border-cyan-500/35 transition-colors"
+          >
+            <Download className="w-4 h-4 text-cyan-300" aria-hidden="true" />
+            <span>Portable ZIP</span>
+          </a>
+          <a
+            href={GITHUB_RELEASES_LATEST_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl text-sm font-medium text-slate-200 bg-[#111726] hover:bg-[#172033] border border-white/15 transition-colors"
+          >
+            <ExternalLink className="w-4 h-4" aria-hidden="true" />
+            <span>GitHub Mirror</span>
           </a>
           <a
             href={REPO_URL}
