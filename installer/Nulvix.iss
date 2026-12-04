@@ -2,7 +2,7 @@
 ; Generates a professional single-file Windows setup installer: Nulvix-Setup-v1.1.0.exe
 
 #ifndef MyAppVersion
-#define MyAppVersion "1.1.0"
+#define MyAppVersion "1.1.1"
 #endif
 #define MyAppName "Nulvix Uninstaller"
 #define MyAppPublisher "Mir Resanul Karim"

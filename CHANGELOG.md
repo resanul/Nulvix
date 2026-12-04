@@ -2,6 +2,13 @@
 
 All notable releases and improvements to **Nulvix Uninstaller** are documented below.
 
+## v1.1.1
+### What's New
+- **In-App Binary SHA-256 & 1-Click VirusTotal Verification:** The Settings → **Cryptographic Signature Fingerprint** card now computes the live SHA-256 digest of the running `Nulvix.exe` executable and adds **Verify on VirusTotal** and **Copy Binary SHA-256** actions for instant self-verification.
+- **Website & Release Checksum Verification:** Added official SHA-256 checksums, 1-click VirusTotal links, and an interactive SHA-256 lookup tool on `https://nulvix.vercel.app/#virustotal-verify` and `/security`, plus automated SHA-256 + VirusTotal checksum tables in GitHub Releases.
+
+**Full Changelog:** https://github.com/resanul/Nulvix/compare/v1.1.0...v1.1.1
+
 ## v1.1.0
 ### What's New
 - **Startup, Scheduled Tasks & Explorer Context Menu Manager:** Manage `HKCU/HKLM Run` startup entries, Startup folder shortcuts, third-party Windows Scheduled Tasks, and File Explorer right-click menu items with `Missing File` and `Protected` OS safeguards.
