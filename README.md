@@ -8,7 +8,7 @@
 
 [![Release](https://img.shields.io/badge/Download-Nulvix%20Setup%20EXE-00c853?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/resanul/Nulvix/releases/latest)
 [![Website](https://img.shields.io/badge/Official%20Website-nulvix.vercel.app-06b6d4?style=for-the-badge&logo=vercel&logoColor=white)](https://nulvix.vercel.app)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-Verify%20SHA--256-394EFF?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/21b50e58b2d34ebe9ce6150a2c1e38ded6fafc25960cd06902db55f23ac2effe)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal-Verify%20SHA--256-394EFF?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/062587e7b61017bea740d56acdc1e2ce8a516928804384e9db9d085bd8a3e5cc)
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?logo=windows&logoColor=white)](#)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](#)
@@ -30,7 +30,7 @@
 **For clients and users:** You do **NOT** need to install Node.js, npm, or any .NET SDKs! Nulvix is packaged as a ready-to-run Windows application.
 
 ### Option 1: One-Click Windows Setup Installer (Recommended)
-1. **[👉 Download Nulvix Setup Installer (.exe)](https://github.com/resanul/Nulvix/releases/latest)** — grab **`Nulvix-Setup-v1.1.1.exe`** (~56 MB).
+1. **[👉 Download Nulvix Setup Installer (.exe)](https://github.com/resanul/Nulvix/releases/latest)** — grab **`Nulvix-Setup-v1.2.0.exe`** (~56 MB).
 2. Double-click the installer and follow the setup wizard.
 3. Automatically creates Desktop and Start Menu shortcuts and registers a clean Windows uninstaller.
 
@@ -38,14 +38,14 @@
 1. **[👉 Download Nulvix Portable ZIP](https://github.com/resanul/Nulvix/releases/latest)** — grab **`Nulvix-win-x64.zip`**.
 2. Extract the folder anywhere and double-click **`Nulvix.exe`** (ideal for USB drives).
 
-### 🔐 SHA-256 Checksums & VirusTotal Verification (`v1.1.1`)
+### 🔐 SHA-256 Checksums & VirusTotal Verification (`v1.2.0`)
 
-Verify the integrity of your download locally with PowerShell (`Get-FileHash .\Nulvix-Setup-v1.1.1.exe -Algorithm SHA256`) or inspect the official binary report directly on **VirusTotal**:
+Verify the integrity of your download locally with PowerShell (`Get-FileHash .\Nulvix-Setup-v1.2.0.exe -Algorithm SHA256`) or inspect the official binary report directly on **VirusTotal**:
 
 | Release Asset | SHA-256 Checksum | VirusTotal Report |
 | :--- | :--- | :--- |
-| **`Nulvix-Setup-v1.1.1.exe`** | `21b50e58b2d34ebe9ce6150a2c1e38ded6fafc25960cd06902db55f23ac2effe` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/21b50e58b2d34ebe9ce6150a2c1e38ded6fafc25960cd06902db55f23ac2effe) |
-| **`Nulvix-win-x64.zip`** | `b34fedfab652d8a2f3d2addb8340f18b18bc872cacd051fbe69b814e13599621` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/b34fedfab652d8a2f3d2addb8340f18b18bc872cacd051fbe69b814e13599621) |
+| **`Nulvix-Setup-v1.2.0.exe`** | `062587e7b61017bea740d56acdc1e2ce8a516928804384e9db9d085bd8a3e5cc` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/062587e7b61017bea740d56acdc1e2ce8a516928804384e9db9d085bd8a3e5cc) |
+| **`Nulvix-win-x64.zip`** | `73cba3b11f8da0e16a0bd25b6d5d7cf5c59a78e7c8799d4bab0b60e28fbc9b1a` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/73cba3b11f8da0e16a0bd25b6d5d7cf5c59a78e7c8799d4bab0b60e28fbc9b1a) |
 
 > You can also verify any SHA-256 hash directly from the web at **[nulvix.vercel.app/#virustotal-verify](https://nulvix.vercel.app/#virustotal-verify)** or inside Nulvix using **Hunter Mode** (`1-Click VirusTotal` lookup on any running Windows executable).
 
@@ -133,6 +133,12 @@ Unlike bloated commercial uninstallers that spam upgrade promotions or hog syste
 
 ---
 
+### 13. Windows 11 Safe Debloat Presets, Unified Games/CLI & Export *(New in v1.2.0)*
+*Curated Windows 11 bloatware and OEM trialware removal with core OS protection (never touches Store, WebView2, or Defender), alongside unified Steam, Epic Games, Scoop, Chocolatey & Portable app discovery, one-click JSON/CSV inventory export, and headless CLI automation.*
+![Windows 11 Safe Debloat Presets](docs/images/13-win11-debloat.png)
+
+---
+
 ## 🚀 Key Features
 
 ### 🖥️ 1. Separate Programs & Windows Apps Management
@@ -189,6 +195,11 @@ Unlike bloated commercial uninstallers that spam upgrade promotions or hog syste
 - **Live Download Progress Bar:** Streams real-time `%` progress, `MB / Total MB` counter, and phase status (`Connecting → Downloading → Verifying → Launching`) over WebView2 events, verifying Windows PE `'MZ'` headers before launching the upgrade wizard.
 - **In-App Binary SHA-256 & 1-Click VirusTotal Verification (`v1.1.1`):** Computes the live SHA-256 digest of the running `Nulvix.exe` executable inside Settings → **Cryptographic Signature Fingerprint** with **Verify on VirusTotal** and **Copy Binary SHA-256** buttons.
 - **Adaptive Light & Dark Contrast:** Uses semantic `light-dark()` CSS tokens across every panel, modal, badge, and code fingerprint block for crisp WCAG AA/AAA readability in both Light and Dark themes.
+
+### 🎮 11. Unified Steam, Epic, Scoop, Chocolatey & Portable Discovery + CLI & Win11 Debloat *(v1.2.0)*
+- **Games & Developer Tooling Detection:** Parses Steam `libraryfolders.vdf` / `appmanifest_*.acf`, Epic Games `.item` manifests, Scoop packages, Chocolatey `.nuspec`, and standalone Portable app folders with a dedicated **Games & CLI** filter pill.
+- **Windows 11 Safe Debloat Presets:** Evaluates 14 curated presets (`Safe Bloatware`, `OEM Trialware`, `Optional Microsoft`) with Restore Point and Quarantine Undo safety, excluding Store, WebView2, and Windows Defender.
+- **App List Export & Headless CLI Mode:** Export installed inventory to **JSON / CSV / Winget** from the UI toolbar or run `Nulvix.exe --list --json`, `--export <path> --format json|csv|winget`, `--scan-orphans --json`, and `--uninstall "<pattern>" --silent --clean-safe`.
 
 ---
 

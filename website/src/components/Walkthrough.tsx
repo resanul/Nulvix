@@ -15,6 +15,7 @@ import {
   Rocket,
   RotateCcw,
   ShieldCheck,
+  Sparkles,
   Zap,
 } from 'lucide-react';
 import { DOWNLOAD_URL, PRODUCT_FACTS } from '../config/site.ts';
@@ -56,6 +57,8 @@ function StepIcon({
       return <DownloadCloud className={className} aria-hidden="true" />;
     case 'settings-virustotal':
       return <ShieldCheck className={className} aria-hidden="true" />;
+    case 'win11-debloat':
+      return <Sparkles className={className} aria-hidden="true" />;
   }
 }
 

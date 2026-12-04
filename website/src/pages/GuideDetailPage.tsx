@@ -66,7 +66,7 @@ export function GuideDetailPage({ routeId }: GuideDetailPageProps) {
             Technical Breakdown &amp; Windows Verification
           </h2>
           <p className="text-sm sm:text-base text-slate-300">
-            Verified paths, process handling, and cleanup protections in Nulvix v1.1.1.
+            Verified paths, process handling, and cleanup protections in Nulvix v1.2.0.
           </p>
         </div>
 

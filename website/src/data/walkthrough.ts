@@ -10,7 +10,8 @@ export type WalkthroughIconId =
   | 'orphaned-traces'
   | 'hunter-mode'
   | 'auto-updater'
-  | 'settings-virustotal';
+  | 'settings-virustotal'
+  | 'win11-debloat';
 
 export interface WalkthroughHotspot {
   id: string;
@@ -586,6 +587,52 @@ export const WALKTHROUGH_STEPS: readonly WalkthroughStep[] = [
           'Opens the official VirusTotal report for your exact running Nulvix.exe hash or copies the 64-char SHA-256 digest in one click.',
         xPercent: 32,
         yPercent: 72,
+        tone: 'amber',
+      },
+    ],
+  },
+  {
+    id: 'win11-debloat',
+    stepNumber: 13,
+    title: '13. Win11 Debloat',
+    shortTitle: 'Win11 Debloat',
+    badge: 'v1.2.0 Tier 2',
+    iconId: 'win11-debloat',
+    image: '/images/13-win11-debloat.png',
+    webp: '/images/13-win11-debloat.webp',
+    alt: 'Nulvix v1.2.0 Windows 11 Safe Debloat Presets showing bundled bloatware and OEM trialware controls',
+    desc: 'Curated, conservative Windows 11 bloatware and OEM trialware presets with explicit safety explanations while strictly protecting Microsoft Store and WebView2.',
+    workflowSummary:
+      'Filter installed bloatware by category (Safe Bloatware, OEM Trialware, Optional Microsoft) and remove selected items with System Restore Point and Quarantine rollback.',
+    hotspots: [
+      {
+        id: 'debloat-filters',
+        label: 'Conservative Category Pills',
+        controlName: 'Safe Bloatware / OEM Trialware / Optional Microsoft',
+        description:
+          'Separates risk-free bloatware (Clipchamp, Bing News, Solitaire) from optional tools and OEM trialware stubs.',
+        xPercent: 45,
+        yPercent: 27,
+        tone: 'cyan',
+      },
+      {
+        id: 'debloat-safety',
+        label: 'Restore Point & Core OS Guard',
+        controlName: 'System Protection Banner & Safety Notes',
+        description:
+          'Hard-excludes Windows Store, Edge WebView2, DesktopAppInstaller, and Windows Security from removal.',
+        xPercent: 52,
+        yPercent: 18,
+        tone: 'emerald',
+      },
+      {
+        id: 'debloat-remove',
+        label: 'Batch Bloat Removal',
+        controlName: 'Remove Selected Button',
+        description:
+          'Runs native Appx/Win32 removal cleanly followed by automated residual scanning and Quarantine Vault backup.',
+        xPercent: 90,
+        yPercent: 12,
         tone: 'amber',
       },
     ],

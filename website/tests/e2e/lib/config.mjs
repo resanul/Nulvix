@@ -50,6 +50,7 @@ export const WALKTHROUGH_SCREENSHOTS = [
   '10-hunter-mode',
   '11-updater-progress',
   '12-settings-virustotal',
+  '13-win11-debloat',
 ];
 
 export const EXTRA_MEDIA_ASSETS = [
@@ -61,7 +62,7 @@ export const EXTRA_MEDIA_ASSETS = [
 export const PRODUCT_TRUTH = {
   productName: 'Nulvix',
   fullName: 'Nulvix Uninstaller',
-  version: '1.1.1',
+  version: '1.2.0',
   license: 'MIT',
   author: 'Mir Resanul Karim',
   packageZip: 'Nulvix-win-x64.zip',

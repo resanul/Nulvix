@@ -160,7 +160,7 @@ describe('Tier 1 — Feature Coverage (42 Tests across F1–F7)', () => {
       }
     });
 
-    test('T1-F2-02: GitHub repository, version 1.1.1, MIT license, and author attribution accuracy', () => {
+    test('T1-F2-02: GitHub repository, version 1.2.0, MIT license, and author attribution accuracy', () => {
       const combinedText = CANONICAL_ROUTES.map((r) => extractVisibleText(readRouteHtml(r))).join('\n');
       const combinedLinks = CANONICAL_ROUTES.flatMap((r) => extractMetadata(readRouteHtml(r)).links.map((l) => l.href));
 
@@ -168,7 +168,7 @@ describe('Tier 1 — Feature Coverage (42 Tests across F1–F7)', () => {
         combinedLinks.some((href) => href === REPO_URL || href.startsWith(`${REPO_URL}/`)),
         `Expected link to repository ${REPO_URL}`
       );
-      assert.match(combinedText, /(?:v|\b)1\.1\.1\b/, 'Expected version 1.1.1');
+      assert.match(combinedText, /(?:v|\b)1\.2\.0\b/, 'Expected version 1.2.0');
       assert.match(combinedText, /\bMIT\b/, 'Expected MIT license');
       assert.match(combinedText, /Mir Resanul Karim/i, 'Expected author Mir Resanul Karim');
     });
@@ -300,7 +300,7 @@ describe('Tier 1 — Feature Coverage (42 Tests across F1–F7)', () => {
         assert.equal(firstSelected, 'true', 'Expected Step 1 tab to have aria-selected="true" by default');
 
         const lastText = await tabs.nth(WALKTHROUGH_SCREENSHOTS.length - 1).innerText();
-        assert.match(lastText, /settings|hash|virustotal|integrity/i, `Expected last tab to represent Settings & Hash / VirusTotal, got "${lastText}"`);
+        assert.match(lastText, /debloat|settings|hash|virustotal|integrity/i, `Expected last tab to represent Win11 Debloat or Settings, got "${lastText}"`);
       } finally {
         await page.close();
       }
@@ -539,7 +539,7 @@ describe('Tier 1 — Feature Coverage (42 Tests across F1–F7)', () => {
       assert.equal(app.applicationCategory, 'UtilitiesApplication');
       assert.match(String(app.operatingSystem || ''), /Windows\s*10/i);
       assert.match(String(app.operatingSystem || ''), /Windows\s*11/i);
-      assert.equal(app.softwareVersion, '1.1.1');
+      assert.equal(app.softwareVersion, '1.2.0');
       assert.equal(app.downloadUrl, DOWNLOAD_URL);
       assert.match(String(app.license || ''), /MIT|opensource\.org\/licenses\/MIT/i);
       assert.equal(String(app.offers?.price), '0');
