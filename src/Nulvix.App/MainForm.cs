@@ -16,6 +16,7 @@ using Nulvix.Core.Rollback;
 using Nulvix.Core.Safety;
 using Nulvix.Core.Scanner;
 using Nulvix.Core.Storage;
+using Nulvix.Core.SystemHygiene;
 using Nulvix.Core.Unlocker;
 using Nulvix.Core.Updates;
 
@@ -45,6 +46,8 @@ public sealed class MainForm : Form
     private readonly WindowsLockedFileUnlocker _unlocker;
     private readonly ElevatedHelperClient _helper;
     private readonly BrowserExtensionService _browserExt;
+    private readonly StartupManagerService _startupManager = new();
+    private readonly OrphanedTracesScanner _orphanedScanner;
     private readonly AppUpdateService _updater = new();
     private readonly bool _smokeTestMode;
 
@@ -72,6 +75,7 @@ public sealed class MainForm : Form
         _discovery = new AppDiscoveryService(_reg, _fs, _procRunner);
         _browserExt = new BrowserExtensionService(_fs);
         _scanner = new LeftoverScanner(_fs, _reg, _svc, _tasks, _safety);
+        _orphanedScanner = new OrphanedTracesScanner(_safety);
         _rollback = new RollbackEngine(_fs, _reg, _svc, _tasks, _rp, _safety);
         _unlocker = new WindowsLockedFileUnlocker(_fs, _safety);
 
@@ -296,6 +300,20 @@ public sealed class MainForm : Form
                 "getIntegrityReport" => Nulvix.Core.Security.IntegrityGuard.VerifyIntegrity(typeof(MainForm).Assembly),
                 "checkForUpdates" => await _updater.CheckForUpdatesAsync(typeof(MainForm).Assembly),
                 "installUpdate" => await HandleInstallUpdateAsync(pElem),
+                "getStartupEntries" => await Task.Run(() => _startupManager.GetStartupEntries()),
+                "setStartupEnabled" => HandleSetStartupEnabled(pElem),
+                "deleteStartupEntry" => HandleDeleteStartupEntry(pElem),
+                "getScheduledTasks" => await HandleGetScheduledTasksAsync(hasParams ? pElem : default),
+                "setScheduledTaskEnabled" => await HandleSetScheduledTaskEnabledAsync(pElem),
+                "deleteScheduledTask" => await HandleDeleteScheduledTaskAsync(pElem),
+                "getContextMenuEntries" => await Task.Run(() => _startupManager.GetContextMenuEntries()),
+                "setContextMenuEnabled" => HandleSetContextMenuEnabled(pElem),
+                "deleteContextMenuEntry" => HandleDeleteContextMenuEntry(pElem),
+                "scanOrphanedTraces" => await HandleScanOrphanedTracesAsync(pElem),
+                "cleanOrphanedTraces" => await HandleCleanOrphanedTracesAsync(pElem),
+                "launchHunterMode" => await HandleLaunchHunterModeAsync(pElem),
+                "terminateHunterProcess" => HandleTerminateHunterProcess(pElem),
+                "openPathInExplorer" => HandleOpenPathInExplorer(pElem),
                 _ => throw new InvalidOperationException($"Unknown host method '{method}'.")
             };
 
@@ -605,6 +623,179 @@ public sealed class MainForm : Form
             });
         }
         return result;
+    }
+
+    private SystemHygieneActionResult HandleSetStartupEnabled(JsonElement p)
+    {
+        var entry = p.GetProperty("entry").Deserialize<StartupEntry>(JsonOpts)!;
+        var enabled = p.GetProperty("enabled").GetBoolean();
+        return _startupManager.SetStartupEnabled(entry, enabled);
+    }
+
+    private SystemHygieneActionResult HandleDeleteStartupEntry(JsonElement p)
+    {
+        var entry = p.GetProperty("entry").Deserialize<StartupEntry>(JsonOpts)!;
+        return _startupManager.DeleteStartupEntry(entry);
+    }
+
+    private Task<IReadOnlyList<ManagedScheduledTask>> HandleGetScheduledTasksAsync(JsonElement p)
+    {
+        var includeSystem = p.ValueKind == JsonValueKind.Object
+            && p.TryGetProperty("includeSystem", out var v)
+            && v.GetBoolean();
+        return _startupManager.GetScheduledTasksAsync(includeSystem);
+    }
+
+    private Task<SystemHygieneActionResult> HandleSetScheduledTaskEnabledAsync(JsonElement p)
+    {
+        var taskPath = p.GetProperty("taskPath").GetString() ?? string.Empty;
+        var enabled = p.GetProperty("enabled").GetBoolean();
+        return _startupManager.SetScheduledTaskEnabledAsync(taskPath, enabled);
+    }
+
+    private Task<SystemHygieneActionResult> HandleDeleteScheduledTaskAsync(JsonElement p)
+    {
+        var taskPath = p.GetProperty("taskPath").GetString() ?? string.Empty;
+        return _startupManager.DeleteScheduledTaskAsync(taskPath);
+    }
+
+    private SystemHygieneActionResult HandleSetContextMenuEnabled(JsonElement p)
+    {
+        var entry = p.GetProperty("entry").Deserialize<ContextMenuEntry>(JsonOpts)!;
+        var enabled = p.GetProperty("enabled").GetBoolean();
+        return _startupManager.SetContextMenuEnabled(entry, enabled);
+    }
+
+    private SystemHygieneActionResult HandleDeleteContextMenuEntry(JsonElement p)
+    {
+        var entry = p.GetProperty("entry").Deserialize<ContextMenuEntry>(JsonOpts)!;
+        return _startupManager.DeleteContextMenuEntry(entry);
+    }
+
+    private Task<IReadOnlyList<OrphanedTraceItem>> HandleScanOrphanedTracesAsync(JsonElement p)
+    {
+        var allApps = p.TryGetProperty("allApps", out var aEl)
+            ? aEl.Deserialize<List<InstalledApp>>(JsonOpts) ?? []
+            : [];
+        return Task.Run(() => _orphanedScanner.Scan(allApps));
+    }
+
+    private async Task<RollbackTransaction> HandleCleanOrphanedTracesAsync(JsonElement p)
+    {
+        var items = p.GetProperty("items").Deserialize<List<OrphanedTraceItem>>(JsonOpts) ?? [];
+        var rp = p.TryGetProperty("createRestorePoint", out var rpEl) && rpEl.GetBoolean();
+
+        var leftoverItems = items.Select(item => new LeftoverItem
+        {
+            Id = item.Id,
+            Kind = item.Kind == "BrokenRegistryEntry" ? LeftoverKind.RegistryKey : LeftoverKind.Directory,
+            TargetPath = item.TargetPath,
+            Risk = item.Confidence,
+            ConfidenceScore = item.Confidence == RiskTier.Safe ? 90 : 65,
+            Reason = item.Reason,
+            SizeBytes = item.SizeBytes
+        }).ToList();
+
+        var syntheticApp = new InstalledApp
+        {
+            Id = $"OrphanCleanup:{Guid.NewGuid():N}",
+            DisplayName = $"Orphaned Traces ({leftoverItems.Count} item(s))",
+            Publisher = "Nulvix Hygiene",
+            Source = AppSource.Win32UserRegistry
+        };
+
+        if (IsAdministrator())
+            return CleanLeftoversInProcess(syntheticApp, leftoverItems, rp, false);
+
+        try
+        {
+            return await _helper.InvokeElevatedAsync<CleanLeftoversPayload, RollbackTransaction>(
+                "CleanLeftovers",
+                new CleanLeftoversPayload(syntheticApp, leftoverItems, rp, false));
+        }
+        catch (Exception ex)
+        {
+            Log($"Elevated helper failed during orphan cleanup ({ex.Message}), falling back to in-process.");
+            return CleanLeftoversInProcess(syntheticApp, leftoverItems, rp, false);
+        }
+    }
+
+    private Task<HunterTargetInfo?> HandleLaunchHunterModeAsync(JsonElement p)
+    {
+        var allApps = p.TryGetProperty("allApps", out var aEl)
+            ? aEl.Deserialize<List<InstalledApp>>(JsonOpts) ?? []
+            : [];
+
+        var tcs = new TaskCompletionSource<HunterTargetInfo?>();
+        BeginInvoke(() =>
+        {
+            var prevState = WindowState;
+            try
+            {
+                WindowState = FormWindowState.Minimized;
+                using var overlay = new HunterOverlayForm(allApps);
+                var dr = overlay.ShowDialog();
+                tcs.TrySetResult(dr == DialogResult.OK ? overlay.CapturedTarget : null);
+            }
+            catch (Exception ex)
+            {
+                Log($"Hunter mode error: {ex}");
+                tcs.TrySetResult(null);
+            }
+            finally
+            {
+                WindowState = prevState == FormWindowState.Minimized ? FormWindowState.Normal : prevState;
+                Activate();
+            }
+        });
+        return tcs.Task;
+    }
+
+    private static SystemHygieneActionResult HandleTerminateHunterProcess(JsonElement p)
+    {
+        var pid = p.GetProperty("processId").GetInt32();
+        var procName = p.TryGetProperty("processName", out var nEl) ? nEl.GetString() ?? string.Empty : string.Empty;
+
+        if (SafetyGuard.IsCriticalProcess(procName))
+            return new SystemHygieneActionResult { Succeeded = false, Error = $"Protected critical Windows process '{procName}' cannot be terminated." };
+
+        try
+        {
+            using var proc = System.Diagnostics.Process.GetProcessById(pid);
+            if (SafetyGuard.IsCriticalProcess(proc.ProcessName))
+                return new SystemHygieneActionResult { Succeeded = false, Error = $"Protected critical Windows process '{proc.ProcessName}' cannot be terminated." };
+
+            proc.Kill(entireProcessTree: true);
+            return new SystemHygieneActionResult { Succeeded = true, Message = $"Terminated '{proc.ProcessName}' (PID {pid})." };
+        }
+        catch (Exception ex)
+        {
+            return new SystemHygieneActionResult { Succeeded = false, Error = ex.Message };
+        }
+    }
+
+    private static bool HandleOpenPathInExplorer(JsonElement p)
+    {
+        var path = p.GetProperty("path").GetString();
+        if (string.IsNullOrWhiteSpace(path)) return false;
+        try
+        {
+            if (File.Exists(path))
+            {
+                System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{path}\"");
+                return true;
+            }
+            if (Directory.Exists(path))
+            {
+                System.Diagnostics.Process.Start("explorer.exe", $"\"{path}\"");
+                return true;
+            }
+            return false;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     private void PostEvent(string eventName, object? data)

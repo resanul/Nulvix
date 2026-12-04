@@ -3,13 +3,16 @@ import {
   Activity,
   ArchiveRestore,
   CheckCircle2,
+  Crosshair,
   ExternalLink,
   Flame,
   FolderSearch,
+  Ghost,
   Grid2X2,
   Package,
   Puzzle,
   RefreshCw,
+  Rocket,
   Search,
   Settings as SettingsIcon,
   ShieldCheck,
@@ -23,11 +26,15 @@ import { BatchUninstallDialog } from './BatchUninstallDialog';
 import { ResidualCleanedModal } from './ResidualCleanedModal';
 import { ResidualPromptModal } from './ResidualPromptModal';
 import { BrowserExtensionsView } from './BrowserExtensionsView';
+import { StartupAndTasksView } from './StartupAndTasksView';
+import { OrphanedScannerView } from './OrphanedScannerView';
+import { HunterTargetModal } from './HunterTargetModal';
 import { UpdateModal } from './UpdateModal';
 import { NulvixLogo } from './NulvixLogo';
 import type {
   AppSettings,
   BrowserExtension,
+  HunterTargetInfo,
   InstalledApp,
   IntegrityReport,
   LeftoverItem,
@@ -50,7 +57,16 @@ const defaultColWidths: Record<ColKey, number> = {
   date: 110
 };
 
-type NavTab = 'programs' | 'windows-apps' | 'extensions' | 'monitor' | 'force' | 'rollback' | 'settings';
+type NavTab =
+  | 'programs'
+  | 'windows-apps'
+  | 'extensions'
+  | 'startup-tasks'
+  | 'orphaned'
+  | 'monitor'
+  | 'force'
+  | 'rollback'
+  | 'settings';
 type QuickFilter = 'all' | 'large' | 'recent' | 'rarely' | 'monitored' | 'third-party' | 'system';
 type SortColumn = 'name' | 'publisher' | 'size' | 'date';
 type SortDir = 'ascending' | 'descending';
@@ -146,6 +162,8 @@ export default function App() {
   const [installingUpdate, setInstallingUpdate] = useState(false);
   const [installProgress, setInstallProgress] = useState<UpdateDownloadProgress | null>(null);
   const [installUpdateError, setInstallUpdateError] = useState<string | null>(null);
+  const [hunterTarget, setHunterTarget] = useState<HunterTargetInfo | null>(null);
+  const [hunterBusy, setHunterBusy] = useState(false);
 
   const runUpdateCheck = useCallback(async (openDialog: boolean) => {
     setCheckingUpdate(true);
@@ -704,10 +722,26 @@ export default function App() {
     }
   };
 
+  const handleLaunchHunterMode = async () => {
+    setHunterBusy(true);
+    try {
+      const captured = await api.launchHunterMode(apps);
+      if (captured) {
+        setHunterTarget(captured);
+      }
+    } catch (e) {
+      setBanner({ kind: 'error', text: (e as Error).message });
+    } finally {
+      setHunterBusy(false);
+    }
+  };
+
   const navItems: { id: NavTab; label: string; icon: typeof Package; count?: number }[] = [
     { id: 'programs', label: 'Programs', icon: Package, count: programsCount },
     { id: 'windows-apps', label: 'Windows Apps', icon: Grid2X2, count: windowsAppsCount },
     { id: 'extensions', label: 'Browser Extensions', icon: Puzzle, count: extensions.length },
+    { id: 'startup-tasks', label: 'Startup & Tasks', icon: Rocket },
+    { id: 'orphaned', label: 'Orphaned Traces', icon: Ghost },
     { id: 'monitor', label: 'Install Monitor', icon: Activity },
     { id: 'force', label: 'Force & Unlocker', icon: Flame },
     { id: 'rollback', label: 'Quarantine & Undo', icon: ArchiveRestore },
@@ -773,6 +807,19 @@ export default function App() {
               );
             })}
           </nav>
+
+          <div className="mt-3 pt-3 border-t" style={{ borderColor: 'var(--border-color)' }}>
+            <button
+              type="button"
+              disabled={hunterBusy}
+              onClick={() => void handleLaunchHunterMode()}
+              className="badge-info w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border text-xs font-semibold min-h-9 hover:opacity-90 disabled:opacity-50 transition-opacity"
+              title="Drag target crosshair onto any open desktop window to inspect or uninstall it"
+            >
+              <Crosshair className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{hunterBusy ? 'Hunting Window...' : 'Hunter Mode'}</span>
+            </button>
+          </div>
         </div>
 
         <div className="text-[11px] px-2 pt-4 border-t space-y-2" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
@@ -1450,6 +1497,21 @@ export default function App() {
           </section>
         )}
 
+        {tab === 'startup-tasks' && (
+          <StartupAndTasksView
+            onStatusBanner={(kind, text) => setBanner({ kind, text })}
+          />
+        )}
+
+        {tab === 'orphaned' && (
+          <OrphanedScannerView
+            allApps={apps}
+            createRestorePoint={settings.createRestorePointByDefault}
+            onStatusBanner={(kind, text) => setBanner({ kind, text })}
+            onCleaned={() => void refreshSecondaryData()}
+          />
+        )}
+
         {tab === 'settings' && (
           <section className="space-y-5 max-w-2xl">
             <div>
@@ -1750,6 +1812,29 @@ export default function App() {
           } catch { }
         }}
         onClose={() => setUpdateModalOpen(false)}
+      />
+
+      <HunterTargetModal
+        target={hunterTarget}
+        onUninstallMatched={(appId) => {
+          const found = apps.find((a) => a.id === appId);
+          if (found) void openUninstallModal(found);
+        }}
+        onSendToForceUnlocker={(targetPath) => {
+          setForcePath(targetPath);
+          setTab('force');
+        }}
+        onTerminateProcess={async (pid, processName) => {
+          const res = await api.terminateHunterProcess(pid, processName);
+          setBanner({
+            kind: res.succeeded ? 'info' : 'error',
+            text: res.succeeded ? (res.message ?? 'Process terminated.') : (res.error ?? 'Failed to terminate process.')
+          });
+        }}
+        onOpenLocation={(path) => {
+          void api.openPathInExplorer(path);
+        }}
+        onClose={() => setHunterTarget(null)}
       />
     </div>
   );

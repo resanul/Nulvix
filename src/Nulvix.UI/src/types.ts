@@ -201,3 +201,75 @@ export interface BrowserExtension {
   isEnabled: boolean;
   isSystemOrBuiltin: boolean;
 }
+
+export interface StartupEntry {
+  id: string;
+  name: string;
+  command: string;
+  executablePath?: string | null;
+  location: string;
+  scope: 'HKCU' | 'HKLM' | 'StartupFolder' | string;
+  isEnabled: boolean;
+  targetMissing: boolean;
+  publisher?: string | null;
+  isProtected: boolean;
+  registryKeyPath?: string | null;
+  valueName?: string | null;
+}
+
+export interface ScheduledTaskEntry {
+  id: string;
+  taskPath: string;
+  name: string;
+  author?: string | null;
+  state: string;
+  command: string;
+  nextRunTime?: string | null;
+  isEnabled: boolean;
+  isSystemTask: boolean;
+  isProtected: boolean;
+}
+
+export interface ContextMenuEntry {
+  id: string;
+  name: string;
+  targetScope: string;
+  registryPath: string;
+  command?: string | null;
+  handlerType: 'Shell' | 'ShellEx' | string;
+  isEnabled: boolean;
+  isProtected: boolean;
+  targetMissing: boolean;
+}
+
+export interface SystemHygieneActionResult {
+  succeeded: boolean;
+  message?: string | null;
+  requiresElevation: boolean;
+  error?: string | null;
+}
+
+export interface OrphanedTraceItem {
+  id: string;
+  kind: 'OrphanedFolder' | 'BrokenRegistryEntry' | string;
+  displayName: string;
+  targetPath: string;
+  category: string;
+  sizeBytes: number;
+  confidence: 'Safe' | 'Review' | 'Protected';
+  reason: string;
+}
+
+export interface HunterTargetInfo {
+  processId: number;
+  processName: string;
+  windowTitle?: string | null;
+  executablePath?: string | null;
+  installDirectory?: string | null;
+  publisher?: string | null;
+  fileDescription?: string | null;
+  sha256?: string | null;
+  isCriticalProcess: boolean;
+  matchedAppId?: string | null;
+  matchedAppName?: string | null;
+}

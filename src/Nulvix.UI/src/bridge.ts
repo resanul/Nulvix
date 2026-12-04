@@ -2,11 +2,17 @@ import type {
   AppSettings,
   AppUninstallOutcome,
   BrowserExtension,
+  ContextMenuEntry,
+  HunterTargetInfo,
   InstalledApp,
   IntegrityReport,
   LeftoverItem,
   LockingProcessInfo,
+  OrphanedTraceItem,
   RollbackTransaction,
+  ScheduledTaskEntry,
+  StartupEntry,
+  SystemHygieneActionResult,
   UninstallManifest,
   UnlockAndDeleteResult,
   UpdateDownloadProgress,
@@ -516,6 +522,161 @@ async function mockPreviewHandler<T>(method: string, params?: unknown): Promise<
         error: null
       } as T;
     }
+    case 'getStartupEntries':
+      return [
+        {
+          id: 'HKCU:Run:Discord',
+          name: 'Discord',
+          command: '"C:\\Users\\User\\AppData\\Local\\Discord\\Update.exe" --processStart Discord.exe',
+          executablePath: 'C:\\Users\\User\\AppData\\Local\\Discord\\Update.exe',
+          location: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run',
+          scope: 'HKCU',
+          isEnabled: true,
+          targetMissing: false,
+          publisher: 'Discord Inc.',
+          isProtected: false,
+          registryKeyPath: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run',
+          valueName: 'Discord'
+        },
+        {
+          id: 'HKCU:Run:OldUpdater',
+          name: 'AdobeGCInvoker-1.0',
+          command: '"C:\\Program Files (x86)\\Common Files\\Adobe\\AdobeGCClient\\AGCInvokerUtility.exe"',
+          executablePath: 'C:\\Program Files (x86)\\Common Files\\Adobe\\AdobeGCClient\\AGCInvokerUtility.exe',
+          location: 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run',
+          scope: 'HKLM',
+          isEnabled: true,
+          targetMissing: true,
+          publisher: 'Adobe Inc.',
+          isProtected: false,
+          registryKeyPath: 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run',
+          valueName: 'AdobeGCInvoker-1.0'
+        },
+        {
+          id: 'HKLM:Run:SecurityHealth',
+          name: 'SecurityHealth',
+          command: '%windir%\\system32\\SecurityHealthSystray.exe',
+          executablePath: 'C:\\Windows\\System32\\SecurityHealthSystray.exe',
+          location: 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run',
+          scope: 'HKLM',
+          isEnabled: true,
+          targetMissing: false,
+          publisher: 'Microsoft Corporation',
+          isProtected: true,
+          registryKeyPath: 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run',
+          valueName: 'SecurityHealth'
+        }
+      ] as T;
+    case 'getScheduledTasks':
+      return [
+        {
+          id: 'Task:\\Adobe Acrobat Update Task',
+          taskPath: '\\Adobe Acrobat Update Task',
+          name: 'Adobe Acrobat Update Task',
+          author: 'Adobe Inc.',
+          state: 'Ready',
+          command: 'C:\\Program Files (x86)\\Common Files\\Adobe\\ARM\\1.0\\AdobeARM.exe',
+          nextRunTime: 'Daily 10:00 AM',
+          isEnabled: true,
+          isSystemTask: false,
+          isProtected: false
+        },
+        {
+          id: 'Task:\\GoogleSystem\\GoogleUpdater\\GoogleUpdaterTaskUser',
+          taskPath: '\\GoogleSystem\\GoogleUpdater\\GoogleUpdaterTaskUser',
+          name: 'GoogleUpdaterTaskUser',
+          author: 'Google LLC',
+          state: 'Disabled',
+          command: '%LocalAppData%\\Google\\GoogleUpdater\\updater.exe --wake',
+          nextRunTime: 'N/A',
+          isEnabled: false,
+          isSystemTask: false,
+          isProtected: false
+        }
+      ] as T;
+    case 'getContextMenuEntries':
+      return [
+        {
+          id: 'HKLM:Classes:VSCode',
+          name: 'Open with Code',
+          targetScope: 'Directory Background',
+          registryPath: 'HKCU\\Software\\Classes\\Directory\\Background\\shell\\VSCode',
+          command: '"C:\\Users\\User\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe" "%V"',
+          handlerType: 'Shell',
+          isEnabled: true,
+          isProtected: false,
+          targetMissing: false
+        },
+        {
+          id: 'HKLM:Classes:OldWinRAR',
+          name: 'Add to Archive (Orphaned)',
+          targetScope: 'All Files',
+          registryPath: 'HKLM\\SOFTWARE\\Classes\\*\\shell\\OldArchiver',
+          command: '"C:\\Program Files\\OldArchiver\\arch.exe" "%1"',
+          handlerType: 'Shell',
+          isEnabled: true,
+          isProtected: false,
+          targetMissing: true
+        }
+      ] as T;
+    case 'setStartupEnabled':
+    case 'deleteStartupEntry':
+    case 'setScheduledTaskEnabled':
+    case 'deleteScheduledTask':
+    case 'setContextMenuEnabled':
+    case 'deleteContextMenuEntry':
+    case 'terminateHunterProcess':
+      return { succeeded: true, message: 'Preview action completed.', requiresElevation: false, error: null } as T;
+    case 'scanOrphanedTraces':
+      return [
+        {
+          id: 'GhostReg:HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\OldApp',
+          kind: 'BrokenRegistryEntry',
+          displayName: 'Legacy Media Converter (Broken Entry)',
+          targetPath: 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\OldApp',
+          category: 'Uninstall Registry',
+          sizeBytes: 0,
+          confidence: 'Safe',
+          reason: "Install folder 'C:\\Program Files\\LegacyMedia' no longer exists on disk."
+        },
+        {
+          id: 'OrphanDir:C:\\Users\\User\\AppData\\Local\\OldGameLauncher',
+          kind: 'OrphanedFolder',
+          displayName: 'OldGameLauncher',
+          targetPath: 'C:\\Users\\User\\AppData\\Local\\OldGameLauncher',
+          category: 'LocalAppData',
+          sizeBytes: 42819584,
+          confidence: 'Review',
+          reason: 'Unmatched folder untouched since 2026-09-12 (148 file(s)).'
+        }
+      ] as T;
+    case 'cleanOrphanedTraces':
+      return {
+        transactionId: `orphan-${Date.now()}`,
+        appId: 'OrphanCleanup',
+        appName: 'Orphaned Traces Cleanup',
+        createdAtUtc: new Date().toISOString(),
+        status: 'Completed',
+        quarantineDirectory: 'C:\\Users\\User\\AppData\\Local\\Nulvix\\Quarantine\\orphan',
+        entries: [],
+        errors: []
+      } as T;
+    case 'launchHunterMode':
+      return {
+        processId: 14288,
+        processName: 'Code',
+        windowTitle: 'Visual Studio Code',
+        executablePath: 'C:\\Users\\User\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe',
+        installDirectory: 'C:\\Users\\User\\AppData\\Local\\Programs\\Microsoft VS Code',
+        publisher: 'Microsoft Corporation',
+        fileDescription: 'Visual Studio Code',
+        sha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+        isCriticalProcess: false,
+        matchedAppId: 'Win32Registry64:VSCode',
+        matchedAppName: 'Microsoft Visual Studio Code'
+      } as T;
+    case 'openPathInExplorer':
+      return true as T;
     default:
       return null as T;
   }
@@ -592,5 +753,30 @@ export const api = {
   getIntegrityReport: () => invokeHost<IntegrityReport>('getIntegrityReport'),
   checkForUpdates: () => invokeHost<UpdateInfo>('checkForUpdates'),
   installUpdate: (downloadUrl: string, installerFileName?: string | null) =>
-    invokeHost<UpdateInstallResult>('installUpdate', { downloadUrl, installerFileName })
+    invokeHost<UpdateInstallResult>('installUpdate', { downloadUrl, installerFileName }),
+  getStartupEntries: () => invokeHost<StartupEntry[]>('getStartupEntries'),
+  setStartupEnabled: (entry: StartupEntry, enabled: boolean) =>
+    invokeHost<SystemHygieneActionResult>('setStartupEnabled', { entry, enabled }),
+  deleteStartupEntry: (entry: StartupEntry) =>
+    invokeHost<SystemHygieneActionResult>('deleteStartupEntry', { entry }),
+  getScheduledTasks: (includeSystem = false) =>
+    invokeHost<ScheduledTaskEntry[]>('getScheduledTasks', { includeSystem }),
+  setScheduledTaskEnabled: (taskPath: string, enabled: boolean) =>
+    invokeHost<SystemHygieneActionResult>('setScheduledTaskEnabled', { taskPath, enabled }),
+  deleteScheduledTask: (taskPath: string) =>
+    invokeHost<SystemHygieneActionResult>('deleteScheduledTask', { taskPath }),
+  getContextMenuEntries: () => invokeHost<ContextMenuEntry[]>('getContextMenuEntries'),
+  setContextMenuEnabled: (entry: ContextMenuEntry, enabled: boolean) =>
+    invokeHost<SystemHygieneActionResult>('setContextMenuEnabled', { entry, enabled }),
+  deleteContextMenuEntry: (entry: ContextMenuEntry) =>
+    invokeHost<SystemHygieneActionResult>('deleteContextMenuEntry', { entry }),
+  scanOrphanedTraces: (allApps: InstalledApp[]) =>
+    invokeHost<OrphanedTraceItem[]>('scanOrphanedTraces', { allApps }),
+  cleanOrphanedTraces: (items: OrphanedTraceItem[], createRestorePoint: boolean) =>
+    invokeHost<RollbackTransaction>('cleanOrphanedTraces', { items, createRestorePoint }),
+  launchHunterMode: (allApps: InstalledApp[]) =>
+    invokeHost<HunterTargetInfo | null>('launchHunterMode', { allApps }),
+  terminateHunterProcess: (processId: number, processName: string) =>
+    invokeHost<SystemHygieneActionResult>('terminateHunterProcess', { processId, processName }),
+  openPathInExplorer: (path: string) => invokeHost<boolean>('openPathInExplorer', { path })
 };
