@@ -590,7 +590,7 @@ async function mockPreviewHandler<T>(method: string, params?: unknown): Promise<
         signatureHash: '5C1D89A432B84FE38892A7F7C2B4B2197F9B4D1E8C3A',
         publicKeyToken: 'e8f92328119eb4c6',
         embeddedUiSha256: '007EFEA3E41BB8019CC41AD71F60B88625F85ED2940FB32AA2231131BFBA18C7',
-        executableSha256: '062587e7b61017bea740d56acdc1e2ce8a516928804384e9db9d085bd8a3e5cc',
+        executableSha256: 'cb68dcdd09f7c9a0e9bd4f97b1295ecb5c084b9a4a538f4d92c20311d744b707',
         executableFileName: 'Nulvix.exe',
         isAuthentic: true,
         tamperDetected: false,
@@ -599,13 +599,13 @@ async function mockPreviewHandler<T>(method: string, params?: unknown): Promise<
       } as T;
     case 'checkForUpdates':
       return {
-        currentVersion: '1.3.0',
-        latestVersion: '1.3.0',
+        currentVersion: '1.3.1',
+        latestVersion: '1.3.1',
         updateAvailable: false,
-        releaseTag: 'v1.3.0',
+        releaseTag: 'v1.3.1',
         releaseUrl: 'https://github.com/resanul/Nulvix/releases/latest',
-        downloadUrl: 'https://github.com/resanul/Nulvix/releases/download/v1.3.0/Nulvix-Setup-v1.3.0.exe',
-        installerFileName: 'Nulvix-Setup-v1.3.0.exe',
+        downloadUrl: 'https://github.com/resanul/Nulvix/releases/download/v1.3.1/Nulvix-Setup-v1.3.1.exe',
+        installerFileName: 'Nulvix-Setup-v1.3.1.exe',
         installerSizeBytes: 57917575,
         releaseNotes: 'Browser Preview Mode: App is up to date.',
         publishedAt: new Date().toISOString(),

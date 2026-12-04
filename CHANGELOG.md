@@ -2,6 +2,13 @@
 
 All notable releases and improvements to **Nulvix Uninstaller** are documented below.
 
+## v1.3.1
+### What's New
+- **System Hygiene View Polish:** Fixed duplicate view mount when navigating directly to the **System Hygiene** tab so scan results render in a single clean panel.
+- Includes all **v1.3.0** security & hygiene features (Authenticode Trust Shield + 1-Click App VirusTotal Check, Optional Right-Click Shell Integration, Safe System Hygiene Cleaner).
+
+**Full Changelog:** https://github.com/resanul/Nulvix/compare/v1.3.0...v1.3.1
+
 ## v1.3.0
 ### What's New
 - **Authenticode Digital Signature & 1-Click VirusTotal App Trust:** Added an embedded Trust shield inspector button on every Desktop Program row to inspect Authenticode certificate subject, missing binary status, and live SHA-256 checksum with 1-click VirusTotal lookup.
