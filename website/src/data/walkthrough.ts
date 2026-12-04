@@ -11,7 +11,8 @@ export type WalkthroughIconId =
   | 'hunter-mode'
   | 'auto-updater'
   | 'settings-virustotal'
-  | 'win11-debloat';
+  | 'win11-debloat'
+  | 'system-hygiene';
 
 export interface WalkthroughHotspot {
   id: string;
@@ -633,6 +634,52 @@ export const WALKTHROUGH_STEPS: readonly WalkthroughStep[] = [
           'Runs native Appx/Win32 removal cleanly followed by automated residual scanning and Quarantine Vault backup.',
         xPercent: 90,
         yPercent: 12,
+        tone: 'amber',
+      },
+    ],
+  },
+  {
+    id: 'system-hygiene',
+    stepNumber: 14,
+    title: '14. System Hygiene',
+    shortTitle: 'System Hygiene',
+    badge: 'v1.3.1 Tier 3',
+    iconId: 'system-hygiene',
+    image: '/images/14-system-hygiene.png',
+    webp: '/images/14-system-hygiene.webp',
+    alt: 'Nulvix v1.3.1 Safe System Hygiene Cleaner showing broken shortcuts, empty folders, and stale Temp files over 7 days',
+    desc: 'Conservative, non-registry system hygiene cleaner that finds stale %TEMP% files (>7 days), empty leftover AppData directories, and broken .lnk shortcuts — backed by Quarantine Undo.',
+    workflowSummary:
+      'Scan safely without risky registry cleaners, filter by Broken Shortcuts / Empty Folders / Stale Temp >7d, and clean into Quarantine Vault.',
+    hotspots: [
+      {
+        id: 'hygiene-scan',
+        label: 'Conservative Safe Scan',
+        controlName: 'Scan Safe Hygiene Action',
+        description:
+          'Inspects %TEMP% files older than 7 days, Desktop/Start Menu broken .lnk targets, and empty leftover directories.',
+        xPercent: 28,
+        yPercent: 19,
+        tone: 'cyan',
+      },
+      {
+        id: 'hygiene-filters',
+        label: 'Category Breakdown Pills',
+        controlName: 'Broken Shortcuts / Empty Folders / Stale Temp >7d',
+        description:
+          'Review exact file sizes, paths, and last-modified timestamps before selecting items for Quarantine cleanup.',
+        xPercent: 45,
+        yPercent: 26,
+        tone: 'emerald',
+      },
+      {
+        id: 'hygiene-clean',
+        label: 'Quarantine-Backed Cleanup',
+        controlName: 'Clean Selected Button',
+        description:
+          'Moves every cleaned shortcut, empty folder, or temp file into Quarantine Vault so 1-click Undo stays available.',
+        xPercent: 41,
+        yPercent: 19,
         tone: 'amber',
       },
     ],

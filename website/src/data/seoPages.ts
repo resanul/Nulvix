@@ -89,15 +89,26 @@ export const SEO_PAGE_SPECS: Record<SeoPageSpec['routeId'], SeoPageSpec> = {
   },
   changelog: {
     routeId: 'changelog',
-    heading: 'Nulvix Changelog & Release History (v1.0.0 to v1.2.0)',
+    heading: 'Nulvix Changelog & Release History (v1.0.0 to v1.3.1)',
     subtitle:
       'Track every feature milestone, security hardening upgrade, and installer improvement across official MIT-licensed GitHub Releases.',
     introNote:
-      'Both the signed Nulvix-Setup-v1.2.0.exe installer (~56 MB) and portable Nulvix-win-x64.zip archive include self-contained .NET 8 and require no separate runtime installation.',
+      'Both the signed Nulvix-Setup-v1.3.1.exe installer (~56 MB) and portable Nulvix-win-x64.zip archive include self-contained .NET 8 and require no separate runtime installation.',
     blocks: [
       {
-        title: 'v1.2.0 — Steam/Epic/Scoop/Choco Detection, Win11 Debloat & Headless CLI',
+        title: 'v1.3.1 — Authenticode Trust Shield, Right-Click Shell Menu & Safe System Hygiene',
         badge: 'Latest Release',
+        description:
+          'Major Tier 3 security & UX release with embedded Authenticode certificate inspection + 1-click VirusTotal per app, optional zero-UAC Explorer context menu verbs, and a conservative Safe System Hygiene cleaner.',
+        items: [
+          'Per-app Authenticode Digital Signature & SHA-256 inspector modal + 1-click VirusTotal check right from Programs rows',
+          'Optional HKCU Windows right-click integration ("Uninstall with Nulvix" & "Unlock & Delete with Nulvix") toggled in Settings',
+          'Safe System Hygiene tab for Broken Shortcuts, Empty Folders, and Stale Temp (>7 days) backed by Quarantine Vault',
+        ],
+      },
+      {
+        title: 'v1.2.0 — Steam/Epic/Scoop/Choco Detection, Win11 Debloat & Headless CLI',
+        badge: 'Previous Release',
         description:
           'Major Tier 2 release unifying Steam, Epic Games, Scoop, Chocolatey & Portable app discovery alongside Windows 11 Safe Debloat presets, JSON/CSV/Winget export, and headless CLI automation.',
         items: [

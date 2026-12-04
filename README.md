@@ -8,7 +8,7 @@
 
 [![Release](https://img.shields.io/badge/Download-Nulvix%20Setup%20EXE-00c853?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/resanul/Nulvix/releases/latest)
 [![Website](https://img.shields.io/badge/Official%20Website-nulvix.vercel.app-06b6d4?style=for-the-badge&logo=vercel&logoColor=white)](https://nulvix.vercel.app)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-Verify%20SHA--256-394EFF?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/062587e7b61017bea740d56acdc1e2ce8a516928804384e9db9d085bd8a3e5cc)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal-Verify%20SHA--256-394EFF?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/035461a9167419ff31278223ff653e4baa15920d6759d8dc7ccf556f4fcbe25b)
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?logo=windows&logoColor=white)](#)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](#)
@@ -30,7 +30,7 @@
 **For clients and users:** You do **NOT** need to install Node.js, npm, or any .NET SDKs! Nulvix is packaged as a ready-to-run Windows application.
 
 ### Option 1: One-Click Windows Setup Installer (Recommended)
-1. **[👉 Download Nulvix Setup Installer (.exe)](https://github.com/resanul/Nulvix/releases/latest)** — grab **`Nulvix-Setup-v1.2.0.exe`** (~56 MB).
+1. **[👉 Download Nulvix Setup Installer (.exe)](https://github.com/resanul/Nulvix/releases/latest)** — grab **`Nulvix-Setup-v1.3.1.exe`** (~56 MB).
 2. Double-click the installer and follow the setup wizard.
 3. Automatically creates Desktop and Start Menu shortcuts and registers a clean Windows uninstaller.
 
@@ -38,14 +38,14 @@
 1. **[👉 Download Nulvix Portable ZIP](https://github.com/resanul/Nulvix/releases/latest)** — grab **`Nulvix-win-x64.zip`**.
 2. Extract the folder anywhere and double-click **`Nulvix.exe`** (ideal for USB drives).
 
-### 🔐 SHA-256 Checksums & VirusTotal Verification (`v1.2.0`)
+### 🔐 SHA-256 Checksums & VirusTotal Verification (`v1.3.1`)
 
-Verify the integrity of your download locally with PowerShell (`Get-FileHash .\Nulvix-Setup-v1.2.0.exe -Algorithm SHA256`) or inspect the official binary report directly on **VirusTotal**:
+Verify the integrity of your download locally with PowerShell (`Get-FileHash .\Nulvix-Setup-v1.3.1.exe -Algorithm SHA256`) or inspect the official binary report directly on **VirusTotal**:
 
 | Release Asset | SHA-256 Checksum | VirusTotal Report |
 | :--- | :--- | :--- |
-| **`Nulvix-Setup-v1.2.0.exe`** | `062587e7b61017bea740d56acdc1e2ce8a516928804384e9db9d085bd8a3e5cc` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/062587e7b61017bea740d56acdc1e2ce8a516928804384e9db9d085bd8a3e5cc) |
-| **`Nulvix-win-x64.zip`** | `73cba3b11f8da0e16a0bd25b6d5d7cf5c59a78e7c8799d4bab0b60e28fbc9b1a` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/73cba3b11f8da0e16a0bd25b6d5d7cf5c59a78e7c8799d4bab0b60e28fbc9b1a) |
+| **`Nulvix-Setup-v1.3.1.exe`** | `035461a9167419ff31278223ff653e4baa15920d6759d8dc7ccf556f4fcbe25b` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/035461a9167419ff31278223ff653e4baa15920d6759d8dc7ccf556f4fcbe25b) |
+| **`Nulvix-win-x64.zip`** | `bdf2a90779cde4f5ee5c44265edee7489921cfefca45aaa072ff68de2e97c686` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/bdf2a90779cde4f5ee5c44265edee7489921cfefca45aaa072ff68de2e97c686) |
 
 > You can also verify any SHA-256 hash directly from the web at **[nulvix.vercel.app/#virustotal-verify](https://nulvix.vercel.app/#virustotal-verify)** or inside Nulvix using **Hunter Mode** (`1-Click VirusTotal` lookup on any running Windows executable).
 
@@ -139,6 +139,12 @@ Unlike bloated commercial uninstallers that spam upgrade promotions or hog syste
 
 ---
 
+### 14. Safe System Hygiene Cleaner, Authenticode Trust & Shell Integration *(New in v1.3.1)*
+*Inspect any app's Authenticode digital signature & SHA-256 in 1 click directly from Programs, toggle zero-UAC Explorer right-click integration (`"Uninstall with Nulvix"` / `"Unlock & Delete"`) in Settings, and safely reclaim disk space from stale `%TEMP%` files (>7 days), empty leftover folders, and broken `.lnk` shortcuts with Quarantine Undo.*
+![Safe System Hygiene Cleaner](docs/images/14-system-hygiene.png)
+
+---
+
 ## 🚀 Key Features
 
 ### 🖥️ 1. Separate Programs & Windows Apps Management
@@ -200,6 +206,11 @@ Unlike bloated commercial uninstallers that spam upgrade promotions or hog syste
 - **Games & Developer Tooling Detection:** Parses Steam `libraryfolders.vdf` / `appmanifest_*.acf`, Epic Games `.item` manifests, Scoop packages, Chocolatey `.nuspec`, and standalone Portable app folders with a dedicated **Games & CLI** filter pill.
 - **Windows 11 Safe Debloat Presets:** Evaluates 14 curated presets (`Safe Bloatware`, `OEM Trialware`, `Optional Microsoft`) with Restore Point and Quarantine Undo safety, excluding Store, WebView2, and Windows Defender.
 - **App List Export & Headless CLI Mode:** Export installed inventory to **JSON / CSV / Winget** from the UI toolbar or run `Nulvix.exe --list --json`, `--export <path> --format json|csv|winget`, `--scan-orphans --json`, and `--uninstall "<pattern>" --silent --clean-safe`.
+
+### 🛡️ 12. Authenticode Binary Trust, Right-Click Shell Menu & Safe System Hygiene *(v1.3.0 – v1.3.1)*
+- **Per-App Authenticode Signature & VirusTotal Check:** Click the shield icon on any Desktop Program row to inspect embedded Authenticode certificate status (`Verified Signed` / `Unsigned` / `Missing Binary`), signer subject, and binary SHA-256 with a 1-click **Check on VirusTotal** action.
+- **Optional Explorer Right-Click Integration:** Enable zero-UAC per-user (`HKCU\Software\Classes`) context menu items (`"Uninstall with Nulvix"` and `"Unlock & Delete with Nulvix"`) on `.exe`, `.lnk`, and directories directly from Settings.
+- **Safe System Hygiene Cleaner:** Conservative, zero-registry cleanup targeting broken `.lnk` shortcuts, empty leftover AppData directories, and stale `%TEMP%` files untouched for >7 days — backed by **Quarantine Vault** 1-click Undo.
 
 ---
 

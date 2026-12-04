@@ -12,6 +12,7 @@ import {
   Lock,
   Monitor,
   MousePointerClick,
+  RefreshCw,
   Rocket,
   RotateCcw,
   ShieldCheck,
@@ -59,6 +60,8 @@ function StepIcon({
       return <ShieldCheck className={className} aria-hidden="true" />;
     case 'win11-debloat':
       return <Sparkles className={className} aria-hidden="true" />;
+    case 'system-hygiene':
+      return <RefreshCw className={className} aria-hidden="true" />;
   }
 }
 
