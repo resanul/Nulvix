@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Copy,
   Crosshair,
+  Download,
   ExternalLink,
   Flame,
   FolderSearch,
@@ -30,6 +31,7 @@ import { ResidualPromptModal } from './ResidualPromptModal';
 import { BrowserExtensionsView } from './BrowserExtensionsView';
 import { StartupAndTasksView } from './StartupAndTasksView';
 import { OrphanedScannerView } from './OrphanedScannerView';
+import { DebloatPresetsView } from './DebloatPresetsView';
 import { HunterTargetModal } from './HunterTargetModal';
 import { UpdateModal } from './UpdateModal';
 import { NulvixLogo } from './NulvixLogo';
@@ -65,11 +67,20 @@ type NavTab =
   | 'extensions'
   | 'startup-tasks'
   | 'orphaned'
+  | 'debloat'
   | 'monitor'
   | 'force'
   | 'rollback'
   | 'settings';
-type QuickFilter = 'all' | 'large' | 'recent' | 'rarely' | 'monitored' | 'third-party' | 'system';
+type QuickFilter =
+  | 'all'
+  | 'large'
+  | 'recent'
+  | 'rarely'
+  | 'monitored'
+  | 'games-cli'
+  | 'third-party'
+  | 'system';
 type SortColumn = 'name' | 'publisher' | 'size' | 'date';
 type SortDir = 'ascending' | 'descending';
 type ThemeChoice = 'system' | 'light' | 'dark';
@@ -448,6 +459,15 @@ export default function App() {
           return now - new Date(a.lastUsedDate).getTime() >= 60 * 86400_000;
         }
         if (filter === 'monitored') return a.hasInstallMonitorManifest;
+        if (filter === 'games-cli') {
+          return (
+            a.source === 'Steam' ||
+            a.source === 'EpicGames' ||
+            a.source === 'Scoop' ||
+            a.source === 'Chocolatey' ||
+            a.source === 'Portable'
+          );
+        }
       } else if (tab === 'windows-apps') {
         if (filter === 'third-party') return !a.isSystemComponent;
         if (filter === 'system') return a.isSystemComponent;
@@ -725,6 +745,41 @@ export default function App() {
     }
   };
 
+  const handleExportApps = async (format: 'json' | 'csv') => {
+    try {
+      if (hasNativeHost()) {
+        const res = await api.exportAppList(filteredAndSortedApps, format);
+        if (res.saved) {
+          setBanner({ kind: 'info', text: `Exported ${res.appCount} application(s) (${format.toUpperCase()}) to ${res.path}.` });
+        }
+        return;
+      }
+
+      const content =
+        format === 'csv'
+          ? [
+              'Id,DisplayName,Publisher,Version,Source,Framework,EstimatedSizeBytes,InstallLocation',
+              ...filteredAndSortedApps.map((a) =>
+                [a.id, a.displayName, a.publisher, a.version, a.source, a.framework, a.estimatedSizeBytes, a.installLocation ?? '']
+                  .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+                  .join(',')
+              )
+            ].join('\n')
+          : JSON.stringify(filteredAndSortedApps, null, 2);
+
+      const blob = new Blob([content], { type: format === 'csv' ? 'text/csv;charset=utf-8' : 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nulvix-installed-apps.${format}`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setBanner({ kind: 'info', text: `Exported ${filteredAndSortedApps.length} application(s) as ${format.toUpperCase()}.` });
+    } catch (e) {
+      setBanner({ kind: 'error', text: (e as Error).message });
+    }
+  };
+
   const handleLaunchHunterMode = async () => {
     setHunterBusy(true);
     try {
@@ -745,6 +800,7 @@ export default function App() {
     { id: 'extensions', label: 'Browser Extensions', icon: Puzzle, count: extensions.length },
     { id: 'startup-tasks', label: 'Startup & Tasks', icon: Rocket },
     { id: 'orphaned', label: 'Orphaned Traces', icon: Ghost },
+    { id: 'debloat', label: 'Win11 Debloat', icon: Sparkles },
     { id: 'monitor', label: 'Install Monitor', icon: Activity },
     { id: 'force', label: 'Force & Unlocker', icon: Flame },
     { id: 'rollback', label: 'Quarantine & Undo', icon: ArchiveRestore },
@@ -828,7 +884,7 @@ export default function App() {
         <div className="text-[11px] px-2 pt-4 border-t space-y-2" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
           <div className="flex items-center justify-between gap-2">
             <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-              Nulvix v{updateInfo?.currentVersion ?? '1.1.1'}
+              Nulvix v{updateInfo?.currentVersion ?? '1.2.0'}
             </span>
             <button
               type="button"
@@ -899,11 +955,33 @@ export default function App() {
                 </h1>
                 <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
                   {tab === 'programs'
-                    ? 'Win32 Registry, MSI, and desktop application software'
+                    ? 'Win32 Registry, MSI, Steam, Epic, Scoop, Chocolatey & Portable software'
                     : 'Microsoft Store, Universal Windows Platform (UWP), and MSIX packages'}
                 </p>
               </div>
               <div className="flex items-center gap-2">
+                {tab === 'programs' && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => void handleExportApps('json')}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-medium min-h-9 hover:opacity-80"
+                      style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}
+                    >
+                      <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Export JSON</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleExportApps('csv')}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-medium min-h-9 hover:opacity-80"
+                      style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}
+                    >
+                      <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Export CSV</span>
+                    </button>
+                  </>
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -953,7 +1031,8 @@ export default function App() {
                         ['large', 'Large (>500 MB)'],
                         ['recent', 'Recent (30d)'],
                         ['rarely', 'Rarely Used'],
-                        ['monitored', 'Monitored']
+                        ['monitored', 'Monitored'],
+                        ['games-cli', 'Games & CLI']
                       ] as const
                     )
                   : (
@@ -1515,6 +1594,36 @@ export default function App() {
           />
         )}
 
+        {tab === 'debloat' && (
+          <DebloatPresetsView
+            allApps={apps}
+            busy={busyAction}
+            createRestorePoint={settings.createRestorePointByDefault}
+            onStatusBanner={(kind, text) => setBanner({ kind, text })}
+            onUninstallTargets={async (targets) => {
+              setBusyAction(true);
+              try {
+                const outcomes = await api.runBatchUninstall(targets, apps, {
+                  silentMode: settings.silentBatchByDefault,
+                  createRestorePointBeforeBatch: settings.createRestorePointByDefault,
+                  autoCleanSafeLeftovers: true,
+                  terminateLockingProcesses: settings.terminateLockingProcesses
+                });
+                const okCount = outcomes.filter((o) => o.nativeUninstallSucceeded).length;
+                setBanner({
+                  kind: 'info',
+                  text: `Debloat completed: removed ${okCount}/${outcomes.length} preset package(s) safely.`
+                });
+                await Promise.all([refreshApps(), refreshSecondaryData()]);
+              } catch (e) {
+                setBanner({ kind: 'error', text: (e as Error).message });
+              } finally {
+                setBusyAction(false);
+              }
+            }}
+          />
+        )}
+
         {tab === 'settings' && (
           <section className="space-y-5 max-w-2xl">
             <div>
@@ -1586,7 +1695,7 @@ export default function App() {
                     <h2 className="text-sm font-semibold flex items-center gap-2">
                       Nulvix Uninstaller
                       <span className="badge-info text-[10px] px-2 py-0.5 rounded-full font-mono border font-semibold">
-                        v{updateInfo?.currentVersion ?? '1.1.1'} • Verified
+                        v{updateInfo?.currentVersion ?? '1.2.0'} • Verified
                       </span>
                     </h2>
                     <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
@@ -1739,7 +1848,7 @@ export default function App() {
                 <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                   {updateInfo?.updateAvailable
                     ? `A new release (v${updateInfo.latestVersion}) is ready to download & install.`
-                    : `Current installed version: v${updateInfo?.currentVersion ?? '1.1.1'}`}
+                    : `Current installed version: v${updateInfo?.currentVersion ?? '1.2.0'}`}
                 </p>
               </div>
               <button

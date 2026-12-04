@@ -6,6 +6,8 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Nulvix.App.Services;
 using Nulvix.Core.Abstractions;
+using Nulvix.Core.Cli;
+using Nulvix.Core.Debloat;
 using Nulvix.Core.Discovery;
 using Nulvix.Core.Installers;
 using Nulvix.Core.Ipc;
@@ -48,6 +50,7 @@ public sealed class MainForm : Form
     private readonly BrowserExtensionService _browserExt;
     private readonly StartupManagerService _startupManager = new();
     private readonly OrphanedTracesScanner _orphanedScanner;
+    private readonly WindowsDebloatPresetService _debloatPresets = new();
     private readonly AppUpdateService _updater = new();
     private readonly bool _smokeTestMode;
 
@@ -314,6 +317,8 @@ public sealed class MainForm : Form
                 "launchHunterMode" => await HandleLaunchHunterModeAsync(pElem),
                 "terminateHunterProcess" => HandleTerminateHunterProcess(pElem),
                 "openPathInExplorer" => HandleOpenPathInExplorer(pElem),
+                "getDebloatPresets" => HandleGetDebloatPresets(pElem),
+                "exportAppList" => HandleExportAppList(pElem),
                 _ => throw new InvalidOperationException($"Unknown host method '{method}'.")
             };
 
@@ -796,6 +801,51 @@ public sealed class MainForm : Form
         {
             return false;
         }
+    }
+
+    private IReadOnlyList<DebloatPresetItem> HandleGetDebloatPresets(JsonElement p)
+    {
+        var allApps = p.ValueKind == JsonValueKind.Object && p.TryGetProperty("allApps", out var el)
+            ? el.Deserialize<List<InstalledApp>>(JsonOpts) ?? []
+            : [];
+        return _debloatPresets.EvaluatePresets(allApps);
+    }
+
+    private ExportAppListResult HandleExportAppList(JsonElement p)
+    {
+        var apps = p.ValueKind == JsonValueKind.Object && p.TryGetProperty("apps", out var appsEl)
+            ? appsEl.Deserialize<List<InstalledApp>>(JsonOpts) ?? []
+            : [];
+        var format = p.ValueKind == JsonValueKind.Object && p.TryGetProperty("format", out var fmtEl)
+            ? (fmtEl.GetString() ?? "json").Trim().ToLowerInvariant()
+            : "json";
+
+        if (format is not ("json" or "csv" or "winget")) format = "json";
+
+        var ext = format == "csv" ? "csv" : "json";
+        var defaultName = format == "winget"
+            ? $"nulvix-winget-export.{ext}"
+            : $"nulvix-installed-apps.{ext}";
+
+        using var dlg = new SaveFileDialog
+        {
+            Title = "Export Installed Applications",
+            FileName = defaultName,
+            Filter = format == "csv"
+                ? "CSV Files (*.csv)|*.csv|All Files (*.*)|*.*"
+                : "JSON Files (*.json)|*.json|All Files (*.*)|*.*",
+            DefaultExt = ext,
+            OverwritePrompt = true
+        };
+
+        if (dlg.ShowDialog(this) != DialogResult.OK || string.IsNullOrWhiteSpace(dlg.FileName))
+        {
+            return new ExportAppListResult(Saved: false, Path: null, Format: format, AppCount: apps.Count);
+        }
+
+        var content = NulvixCliParser.FormatAppExport(apps, format);
+        File.WriteAllText(dlg.FileName, content, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        return new ExportAppListResult(Saved: true, Path: dlg.FileName, Format: format, AppCount: apps.Count);
     }
 
     private void PostEvent(string eventName, object? data)

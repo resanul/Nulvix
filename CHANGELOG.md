@@ -2,6 +2,14 @@
 
 All notable releases and improvements to **Nulvix Uninstaller** are documented below.
 
+## v1.2.0
+### What's New
+- **Unified Steam, Epic Games, Scoop, Chocolatey & Portable App Detection:** Discovers Steam `libraryfolders.vdf` / `appmanifest_*.acf` games, Epic Games `.item` installs, Scoop & Chocolatey packages, and standalone Portable apps right inside Installed Programs with a new **Games & CLI** quick filter pill.
+- **Windows 11 Safe Debloat Presets:** Added the **Win11 Debloat** tab with 14 curated, conservative presets (`Safe Bloatware`, `OEM Trialware`, `Optional Microsoft`) featuring safety notes, System Restore Point & Quarantine Undo protection, and strict OS guards protecting Store, WebView2, and Windows Security.
+- **App List Export (JSON / CSV / Winget) & Headless CLI Mode (`Nulvix.exe`):** Export installed inventory directly from the Programs toolbar (`Export JSON` / `Export CSV`) or automate headlessly from scripts via `Nulvix.exe --list --json`, `--export <path> --format json|csv|winget`, `--scan-orphans --json`, and `--uninstall "<pattern>" --silent --clean-safe`.
+
+**Full Changelog:** https://github.com/resanul/Nulvix/compare/v1.1.1...v1.2.0
+
 ## v1.1.1
 ### What's New
 - **In-App Binary SHA-256 & 1-Click VirusTotal Verification:** The Settings → **Cryptographic Signature Fingerprint** card now computes the live SHA-256 digest of the running `Nulvix.exe` executable and adds **Verify on VirusTotal** and **Copy Binary SHA-256** actions for instant self-verification.

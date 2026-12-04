@@ -7,7 +7,12 @@ public enum AppSource
     Win32UserRegistry,
     MsiProduct,
     AppxUwp,
-    Winget
+    Winget,
+    Steam,
+    EpicGames,
+    Scoop,
+    Chocolatey,
+    Portable
 }
 
 public enum InstallerFramework
@@ -20,7 +25,12 @@ public enum InstallerFramework
     WixBurn,
     Squirrel,
     Appx,
-    Winget
+    Winget,
+    Steam,
+    EpicGames,
+    Scoop,
+    Chocolatey,
+    Portable
 }
 
 public sealed record InstalledApp
@@ -56,5 +66,7 @@ public sealed record InstalledApp
             or InstallerFramework.WixBurn
             or InstallerFramework.Squirrel
             or InstallerFramework.Appx
-            or InstallerFramework.Winget;
+            or InstallerFramework.Winget
+            or InstallerFramework.Scoop
+            or InstallerFramework.Chocolatey;
 }

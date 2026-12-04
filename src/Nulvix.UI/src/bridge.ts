@@ -3,6 +3,8 @@ import type {
   AppUninstallOutcome,
   BrowserExtension,
   ContextMenuEntry,
+  DebloatPresetItem,
+  ExportAppListResult,
   HunterTargetInfo,
   InstalledApp,
   IntegrityReport,
@@ -252,6 +254,107 @@ export const mockApps: InstalledApp[] = [
     isWindowsStoreApp: true,
     hasInstallMonitorManifest: false,
     supportsSilentUninstall: true
+  },
+  {
+    id: 'Steam:730',
+    displayName: 'Counter-Strike 2',
+    publisher: 'Valve / Steam',
+    version: 'Build 16492014',
+    source: 'Steam',
+    framework: 'Steam',
+    installLocation: 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive',
+    uninstallString: 'steam://uninstall/730',
+    estimatedSizeBytes: 34_800_000_000,
+    installDate: new Date(Date.now() - 18 * 86400_000).toISOString(),
+    lastUsedDate: new Date(Date.now() - 2 * 86400_000).toISOString(),
+    isSystemComponent: false,
+    isWindowsStoreApp: false,
+    hasInstallMonitorManifest: false,
+    supportsSilentUninstall: false
+  },
+  {
+    id: 'Scoop:ripgrep',
+    displayName: 'ripgrep',
+    publisher: 'Scoop',
+    version: '14.1.1',
+    source: 'Scoop',
+    framework: 'Scoop',
+    installLocation: 'C:\\Users\\User\\scoop\\apps\\ripgrep\\current',
+    uninstallString: 'scoop uninstall ripgrep',
+    quietUninstallString: 'scoop uninstall ripgrep',
+    estimatedSizeBytes: 6_200_000,
+    installDate: new Date(Date.now() - 12 * 86400_000).toISOString(),
+    lastUsedDate: new Date(Date.now() - 1 * 86400_000).toISOString(),
+    isSystemComponent: false,
+    isWindowsStoreApp: false,
+    hasInstallMonitorManifest: false,
+    supportsSilentUninstall: true
+  },
+  {
+    id: 'Chocolatey:7zip',
+    displayName: '7-Zip',
+    publisher: 'Igor Pavlov (Chocolatey)',
+    version: '24.08',
+    source: 'Chocolatey',
+    framework: 'Chocolatey',
+    installLocation: 'C:\\ProgramData\\chocolatey\\lib\\7zip',
+    uninstallString: 'choco uninstall 7zip -y',
+    quietUninstallString: 'choco uninstall 7zip -y',
+    estimatedSizeBytes: 5_400_000,
+    installDate: new Date(Date.now() - 45 * 86400_000).toISOString(),
+    lastUsedDate: new Date(Date.now() - 3 * 86400_000).toISOString(),
+    isSystemComponent: false,
+    isWindowsStoreApp: false,
+    hasInstallMonitorManifest: false,
+    supportsSilentUninstall: true
+  },
+  {
+    id: 'Appx:Clipchamp.Clipchamp',
+    displayName: 'Microsoft Clipchamp',
+    publisher: 'Microsoft Corporation',
+    version: '3.1.11620.0',
+    source: 'AppxUwp',
+    framework: 'Appx',
+    packageFullName: 'Clipchamp.Clipchamp_3.1.11620.0_neutral__yxz26nhyzhsrt',
+    estimatedSizeBytes: 142_000_000,
+    installDate: new Date(Date.now() - 180 * 86400_000).toISOString(),
+    lastUsedDate: null,
+    isSystemComponent: false,
+    isWindowsStoreApp: true,
+    hasInstallMonitorManifest: false,
+    supportsSilentUninstall: true
+  },
+  {
+    id: 'Appx:Microsoft.BingNews',
+    displayName: 'Microsoft News',
+    publisher: 'Microsoft Corporation',
+    version: '4.8.11001.0',
+    source: 'AppxUwp',
+    framework: 'Appx',
+    packageFullName: 'Microsoft.BingNews_4.8.11001.0_x64__8wekyb3d8bbwe',
+    estimatedSizeBytes: 54_000_000,
+    installDate: new Date(Date.now() - 180 * 86400_000).toISOString(),
+    lastUsedDate: null,
+    isSystemComponent: false,
+    isWindowsStoreApp: true,
+    hasInstallMonitorManifest: false,
+    supportsSilentUninstall: true
+  },
+  {
+    id: 'Appx:Microsoft.MicrosoftSolitaireCollection',
+    displayName: 'Microsoft Solitaire Collection',
+    publisher: 'Microsoft Studios',
+    version: '4.20.9120.0',
+    source: 'AppxUwp',
+    framework: 'Appx',
+    packageFullName: 'Microsoft.MicrosoftSolitaireCollection_4.20.9120.0_x64__8wekyb3d8bbwe',
+    estimatedSizeBytes: 165_000_000,
+    installDate: new Date(Date.now() - 180 * 86400_000).toISOString(),
+    lastUsedDate: null,
+    isSystemComponent: false,
+    isWindowsStoreApp: true,
+    hasInstallMonitorManifest: false,
+    supportsSilentUninstall: true
   }
 ];
 
@@ -492,13 +595,13 @@ async function mockPreviewHandler<T>(method: string, params?: unknown): Promise<
       } as T;
     case 'checkForUpdates':
       return {
-        currentVersion: '1.1.1',
-        latestVersion: '1.1.1',
+        currentVersion: '1.2.0',
+        latestVersion: '1.2.0',
         updateAvailable: false,
-        releaseTag: 'v1.1.1',
+        releaseTag: 'v1.2.0',
         releaseUrl: 'https://github.com/resanul/Nulvix/releases/latest',
-        downloadUrl: 'https://github.com/resanul/Nulvix/releases/download/v1.1.1/Nulvix-Setup-v1.1.1.exe',
-        installerFileName: 'Nulvix-Setup-v1.1.1.exe',
+        downloadUrl: 'https://github.com/resanul/Nulvix/releases/download/v1.2.0/Nulvix-Setup-v1.2.0.exe',
+        installerFileName: 'Nulvix-Setup-v1.2.0.exe',
         installerSizeBytes: 57917575,
         releaseNotes: 'Browser Preview Mode: App is up to date.',
         publishedAt: new Date().toISOString(),
@@ -679,6 +782,102 @@ async function mockPreviewHandler<T>(method: string, params?: unknown): Promise<
       } as T;
     case 'openPathInExplorer':
       return true as T;
+    case 'getDebloatPresets': {
+      const p = params as { allApps?: InstalledApp[] } | undefined;
+      const all = p?.allApps ?? mockApps;
+      const findMatch = (tokens: string[]) =>
+        all.find((a) =>
+          tokens.some((t) => `${a.displayName}|${a.id}|${a.packageFullName ?? ''}`.toLowerCase().includes(t.toLowerCase()))
+        ) ?? null;
+
+      const definitions: Array<{
+        id: string;
+        displayName: string;
+        packagePattern: string;
+        category: DebloatPresetItem['category'];
+        description: string;
+        safetyNote: string;
+        tokens: string[];
+      }> = [
+        {
+          id: 'clipchamp',
+          displayName: 'Microsoft Clipchamp',
+          packagePattern: 'Clipchamp.Clipchamp',
+          category: 'SafeBloatware',
+          description: 'Bundled cloud video editor pre-installed on Windows 11.',
+          safetyNote: 'Safe to remove unless you edit videos in Clipchamp.',
+          tokens: ['Clipchamp']
+        },
+        {
+          id: 'bing-news',
+          displayName: 'Microsoft News (Bing News)',
+          packagePattern: 'Microsoft.BingNews',
+          category: 'SafeBloatware',
+          description: 'Background news feed and Windows Widget data fetcher.',
+          safetyNote: 'Safe to remove; eliminates background news polling.',
+          tokens: ['BingNews', 'Microsoft News']
+        },
+        {
+          id: 'solitaire',
+          displayName: 'Microsoft Solitaire Collection',
+          packagePattern: 'Microsoft.MicrosoftSolitaireCollection',
+          category: 'SafeBloatware',
+          description: 'Ad-supported bundled card game suite.',
+          safetyNote: '100% safe to remove; does not affect Xbox sign-in.',
+          tokens: ['Solitaire']
+        },
+        {
+          id: 'teams-consumer',
+          displayName: 'Microsoft Teams (Personal Chat)',
+          packagePattern: 'MicrosoftTeams',
+          category: 'SafeBloatware',
+          description: 'Pre-installed consumer Chat / Teams Store package on Windows 11.',
+          safetyNote: 'Safe to remove if you do not use Personal Teams.',
+          tokens: ['MicrosoftTeams', 'MSTeams']
+        },
+        {
+          id: 'mcafee-oem',
+          displayName: 'McAfee LiveSafe / OEM Trialware',
+          packagePattern: '*McAfee*',
+          category: 'OemTrialware',
+          description: 'Pre-installed OEM antivirus trialware with renewal popups.',
+          safetyNote: 'Recommended removal when using built-in Windows Defender.',
+          tokens: ['McAfee']
+        },
+        {
+          id: 'feedback-hub',
+          displayName: 'Feedback Hub',
+          packagePattern: 'Microsoft.WindowsFeedbackHub',
+          category: 'OptionalMicrosoft',
+          description: 'Microsoft diagnostic feedback reporting tool.',
+          safetyNote: 'Safe to remove unless participating in Insider feedback.',
+          tokens: ['WindowsFeedbackHub', 'Feedback Hub']
+        }
+      ];
+
+      return definitions.map((d) => {
+        const matched = findMatch(d.tokens);
+        return {
+          id: d.id,
+          displayName: d.displayName,
+          packagePattern: d.packagePattern,
+          category: d.category,
+          description: d.description,
+          safetyNote: d.safetyNote,
+          isInstalled: Boolean(matched),
+          matchedApp: matched
+        };
+      }) as T;
+    }
+    case 'exportAppList': {
+      const p = params as { apps?: InstalledApp[]; format?: string } | undefined;
+      return {
+        saved: true,
+        path: `C:\\Users\\User\\Documents\\nulvix-installed-apps.${p?.format === 'csv' ? 'csv' : 'json'}`,
+        format: p?.format ?? 'json',
+        appCount: p?.apps?.length ?? 0
+      } as T;
+    }
     default:
       return null as T;
   }
@@ -780,5 +979,9 @@ export const api = {
     invokeHost<HunterTargetInfo | null>('launchHunterMode', { allApps }),
   terminateHunterProcess: (processId: number, processName: string) =>
     invokeHost<SystemHygieneActionResult>('terminateHunterProcess', { processId, processName }),
-  openPathInExplorer: (path: string) => invokeHost<boolean>('openPathInExplorer', { path })
+  openPathInExplorer: (path: string) => invokeHost<boolean>('openPathInExplorer', { path }),
+  getDebloatPresets: (allApps: InstalledApp[]) =>
+    invokeHost<DebloatPresetItem[]>('getDebloatPresets', { allApps }),
+  exportAppList: (apps: InstalledApp[], format: 'json' | 'csv' | 'winget') =>
+    invokeHost<ExportAppListResult>('exportAppList', { apps, format })
 };

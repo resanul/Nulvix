@@ -102,7 +102,19 @@ public static partial class InstallerDetector
 
         if (!string.IsNullOrWhiteSpace(app.UninstallString))
         {
-            var (exe, baseArgs) = SplitCommandLine(app.UninstallString);
+            var raw = app.UninstallString.Trim();
+            if (raw.StartsWith("steam://", StringComparison.OrdinalIgnoreCase) ||
+                raw.StartsWith("com.epicgames.launcher://", StringComparison.OrdinalIgnoreCase))
+            {
+                return new UninstallCommand("cmd.exe", $"/c start \"\" \"{raw}\"", IsSilent: false);
+            }
+
+            if (app.Source == AppSource.Scoop)
+            {
+                return new UninstallCommand("cmd.exe", $"/c {raw}", IsSilent: silent);
+            }
+
+            var (exe, baseArgs) = SplitCommandLine(raw);
             if (string.IsNullOrWhiteSpace(exe)) return null;
 
             if (!silent)

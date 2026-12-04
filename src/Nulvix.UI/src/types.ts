@@ -4,7 +4,12 @@ export type AppSource =
   | 'Win32UserRegistry'
   | 'MsiProduct'
   | 'AppxUwp'
-  | 'Winget';
+  | 'Winget'
+  | 'Steam'
+  | 'EpicGames'
+  | 'Scoop'
+  | 'Chocolatey'
+  | 'Portable';
 
 export type InstallerFramework =
   | 'Unknown'
@@ -15,7 +20,12 @@ export type InstallerFramework =
   | 'WixBurn'
   | 'Squirrel'
   | 'Appx'
-  | 'Winget';
+  | 'Winget'
+  | 'Steam'
+  | 'EpicGames'
+  | 'Scoop'
+  | 'Chocolatey'
+  | 'Portable';
 
 export type RiskTier = 'Safe' | 'Review' | 'Protected';
 
@@ -274,4 +284,25 @@ export interface HunterTargetInfo {
   isCriticalProcess: boolean;
   matchedAppId?: string | null;
   matchedAppName?: string | null;
+}
+
+export type DebloatCategory = 'SafeBloatware' | 'OemTrialware' | 'OptionalMicrosoft';
+
+export interface DebloatPresetItem {
+  id: string;
+  displayName: string;
+  packagePattern: string;
+  category: DebloatCategory;
+  description: string;
+  safetyNote: string;
+  isInstalled: boolean;
+  matchedApp?: InstalledApp | null;
+}
+
+export interface ExportAppListResult {
+  saved: boolean;
+  path?: string | null;
+  format: string;
+  appCount: number;
+  error?: string | null;
 }

@@ -198,6 +198,7 @@ public sealed class AppDiscoveryService
     private readonly MsiProductEnumerator _msi;
     private readonly AppxPackageEnumerator _appx;
     private readonly WingetEnumerator _winget;
+    private readonly UnifiedPackageEnumerator _unified = new();
 
     public AppDiscoveryService(
         IRegistryStore registry,
@@ -254,11 +255,20 @@ public sealed class AppDiscoveryService
             merged.TryAdd($"APPX|{appxApp.PackageFamilyName}", appxApp);
         }
 
-        // Enrich with Winget IDs
+        // Enrich with Winget IDs & merge Steam / Epic / Scoop / Chocolatey / Portable packages
+        var knownInstallDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var knownNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         var wingetMap = wingetTask.Result;
         var finalList = new List<InstalledApp>(merged.Count);
         foreach (var app in merged.Values)
         {
+            if (!string.IsNullOrWhiteSpace(app.InstallLocation))
+            {
+                knownInstallDirs.Add(app.InstallLocation.TrimEnd('\\', '/'));
+            }
+            knownNames.Add(app.DisplayName.Trim());
+
             if (wingetMap.TryGetValue(app.DisplayName, out var wingetId))
             {
                 finalList.Add(app with { WingetId = wingetId });
@@ -266,6 +276,25 @@ public sealed class AppDiscoveryService
             else
             {
                 finalList.Add(app);
+            }
+        }
+
+        var unifiedApps = await Task.Run(() => _unified.EnumerateAll(knownInstallDirs), ct);
+        foreach (var extra in unifiedApps)
+        {
+            var locKey = extra.InstallLocation?.TrimEnd('\\', '/');
+            if (!string.IsNullOrWhiteSpace(locKey) && knownInstallDirs.Contains(locKey))
+                continue;
+            if (extra.Source is AppSource.Steam or AppSource.EpicGames && knownNames.Contains(extra.DisplayName.Trim()))
+                continue;
+
+            if (wingetMap.TryGetValue(extra.DisplayName, out var wingetId))
+            {
+                finalList.Add(extra with { WingetId = wingetId });
+            }
+            else
+            {
+                finalList.Add(extra);
             }
         }
 
