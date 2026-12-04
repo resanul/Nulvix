@@ -15,7 +15,7 @@ if [[ $EUID -ne 0 ]]; then
   exit 1
 fi
 
-SERVER_IP="${1:-130.210.36.255}"
+SERVER_IP="${1:-129.154.254.138}"
 DOMAIN="${2:-${SERVER_IP//./-}.sslip.io}"
 CERTBOT_EMAIL="${3:-}"
 DEPLOY_USER="nulvix-deploy"
@@ -114,7 +114,25 @@ nginx -t
 systemctl enable --now nginx
 systemctl reload nginx
 
-echo "=== [4/7] Hardening Firewall (UFW) & Fail2ban ==="
+echo "=== [4/7] Hardening Firewall (UFW, OCI iptables) & Fail2ban ==="
+if command -v iptables &>/dev/null; then
+  REJECT_LINE="$(iptables -L INPUT --line-numbers -n 2>/dev/null | awk '/REJECT/ {print $1; exit}' || true)"
+  for PORT in 80 443; do
+    if ! iptables -C INPUT -p tcp -m state --state NEW -m tcp --dport "${PORT}" -j ACCEPT 2>/dev/null && \
+       ! iptables -C INPUT -p tcp --dport "${PORT}" -j ACCEPT 2>/dev/null; then
+      if [[ -n "${REJECT_LINE}" ]]; then
+        iptables -I INPUT "${REJECT_LINE}" -p tcp -m state --state NEW -m tcp --dport "${PORT}" -j ACCEPT || \
+        iptables -I INPUT "${REJECT_LINE}" -p tcp --dport "${PORT}" -j ACCEPT || true
+      else
+        iptables -I INPUT 1 -p tcp -m state --state NEW -m tcp --dport "${PORT}" -j ACCEPT || \
+        iptables -I INPUT 1 -p tcp --dport "${PORT}" -j ACCEPT || true
+      fi
+    fi
+  done
+  if command -v netfilter-persistent &>/dev/null; then
+    netfilter-persistent save || true
+  fi
+fi
 ufw allow OpenSSH
 ufw allow 'Nginx Full'
 ufw --force enable
