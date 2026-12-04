@@ -29,7 +29,7 @@
 **For clients and users:** You do **NOT** need to install Node.js, npm, or any .NET SDKs! Nulvix is packaged as a ready-to-run Windows application.
 
 ### Option 1: One-Click Windows Setup Installer (Recommended)
-1. **[👉 Download Nulvix Setup Installer (.exe)](https://github.com/resanul/Nulvix/releases/latest)** — grab **`Nulvix-Setup-v1.0.5.exe`** (~56 MB).
+1. **[👉 Download Nulvix Setup Installer (.exe)](https://github.com/resanul/Nulvix/releases/latest)** — grab **`Nulvix-Setup-v1.0.6.exe`** (~56 MB).
 2. Double-click the installer and follow the setup wizard.
 3. Automatically creates Desktop and Start Menu shortcuts and registers a clean Windows uninstaller.
 

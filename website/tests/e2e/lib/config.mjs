@@ -56,7 +56,7 @@ export const EXTRA_MEDIA_ASSETS = [
 export const PRODUCT_TRUTH = {
   productName: 'Nulvix',
   fullName: 'Nulvix Uninstaller',
-  version: '1.0.5',
+  version: '1.0.6',
   license: 'MIT',
   author: 'Mir Resanul Karim',
   packageZip: 'Nulvix-win-x64.zip',

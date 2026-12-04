@@ -82,22 +82,33 @@ export const SEO_PAGE_SPECS: Record<SeoPageSpec['routeId'], SeoPageSpec> = {
       },
     ],
     relatedLinks: [
-      { path: '/changelog', label: 'Release Changelog (v1.0.5)' },
+      { path: '/changelog', label: 'Release Changelog (v1.0.6)' },
       { path: '/how-to-completely-uninstall-programs-windows', label: 'Complete Uninstall Guide' },
       { path: '/fix-file-in-use-uninstall-windows', label: 'Fix File In Use Errors' },
     ],
   },
   changelog: {
     routeId: 'changelog',
-    heading: 'Nulvix Changelog & Release History (v1.0.0 to v1.0.5)',
+    heading: 'Nulvix Changelog & Release History (v1.0.0 to v1.0.6)',
     subtitle:
       'Track every feature milestone, security hardening upgrade, and installer improvement across official MIT-licensed GitHub Releases.',
     introNote:
-      'Both the signed Nulvix-Setup-v1.0.5.exe installer (~56 MB) and portable Nulvix-win-x64.zip archive include self-contained .NET 8 and require no separate runtime installation.',
+      'Both the signed Nulvix-Setup-v1.0.6.exe installer (~56 MB) and portable Nulvix-win-x64.zip archive include self-contained .NET 8 and require no separate runtime installation.',
     blocks: [
       {
-        title: 'v1.0.5 — Production Brand, Setup Installer & Icon Engineering',
+        title: 'v1.0.6 — Adaptive Light/Dark Theme Contrast & Expanded Guides',
         badge: 'Latest Release',
+        description:
+          'Upgraded desktop Light and Dark mode readability using adaptive light-dark() semantic color tokens, wider sidebar navigation labels, and an expanded 15-page Windows guide hub.',
+        items: [
+          'Semantic Light/Dark contrast tokens across Settings, Integrity card, Modals, and Browser Extensions',
+          'Expanded sidebar width so Browser Extensions displays cleanly without truncation',
+          'Updated Nulvix-Setup-v1.0.6.exe installer and 15 pre-rendered documentation & comparison routes',
+        ],
+      },
+      {
+        title: 'v1.0.5 — Production Brand, Setup Installer & Icon Engineering',
+        badge: 'Previous Release',
         description:
           'Completed the unified Nulvix brand migration across desktop engine, WebView2 UI, Inno Setup wizard, Strong-Name signing, and multi-resolution native Windows resources.',
         items: [
@@ -137,16 +148,16 @@ export const SEO_PAGE_SPECS: Record<SeoPageSpec['routeId'], SeoPageSpec> = {
   },
   'geek-alternative': {
     routeId: 'geek-alternative',
-    heading: 'Free & Open-Source Geek Uninstaller Alternative — Nulvix v1.0.5',
+    heading: 'Free & Open-Source Geek Uninstaller Alternative — Nulvix v1.0.6',
     subtitle:
       'Keep the speed and simplicity you like about Geek Uninstaller while unlocking real-time ETW install tracking, Windows Store management, multi-browser extension removal, and Quarantine rollback free.',
     introNote:
       'Nulvix runs cleanly on Windows 10 (1903+) & Windows 11 x64 under the MIT License—no commercial Pro upsell gates.',
     comparison: {
-      heading: 'Nulvix v1.0.5 vs Geek Uninstaller (Free & Pro)',
+      heading: 'Nulvix v1.0.6 vs Geek Uninstaller (Free & Pro)',
       subtitle:
         'Side-by-side comparison of open-source availability, ETW monitoring, safety guardrails, and pricing.',
-      caption: 'Feature comparison between Nulvix v1.0.5, Geek Uninstaller, and Windows Settings',
+      caption: 'Feature comparison between Nulvix v1.0.6, Geek Uninstaller, and Windows Settings',
       competitorLabel: 'Geek Uninstaller (Free / Pro)',
       rows: [
         {
@@ -213,10 +224,10 @@ export const SEO_PAGE_SPECS: Record<SeoPageSpec['routeId'], SeoPageSpec> = {
     introNote:
       'Nulvix delivers lightweight native Windows discovery with minimal visual clutter and built-in rollback protection.',
     comparison: {
-      heading: 'Nulvix v1.0.5 vs Bulk Crap Uninstaller (BCUninstaller)',
+      heading: 'Nulvix v1.0.6 vs Bulk Crap Uninstaller (BCUninstaller)',
       subtitle:
         'See how Nulvix compares to BCUninstaller for everyday cleanup speed, UX clarity, and leftover safety.',
-      caption: 'Feature comparison between Nulvix v1.0.5, BCUninstaller, and Windows Settings',
+      caption: 'Feature comparison between Nulvix v1.0.6, BCUninstaller, and Windows Settings',
       competitorLabel: 'BCUninstaller',
       rows: [
         {
@@ -279,14 +290,14 @@ export const SEO_PAGE_SPECS: Record<SeoPageSpec['routeId'], SeoPageSpec> = {
     routeId: 'hibit-alternative',
     heading: 'Open-Source HiBit Uninstaller Alternative — Transparent MIT Cleanup',
     subtitle:
-      'Compare Nulvix v1.0.5 against HiBit Uninstaller: replace closed-source utilities with verifiable C#/.NET code, driverless ETW install monitoring, and atomic Quarantine rollback.',
+      'Compare Nulvix v1.0.6 against HiBit Uninstaller: replace closed-source utilities with verifiable C#/.NET code, driverless ETW install monitoring, and atomic Quarantine rollback.',
     introNote:
       'HiBit offers many bundled tweaks, whereas Nulvix concentrates on surgical, auditable software removal and system hygiene.',
     comparison: {
-      heading: 'Nulvix v1.0.5 vs HiBit Uninstaller',
+      heading: 'Nulvix v1.0.6 vs HiBit Uninstaller',
       subtitle:
         'Compare source transparency, leftover safety checks, browser extension management, and locked-file unlocking.',
-      caption: 'Feature comparison between Nulvix v1.0.5, HiBit Uninstaller, and Windows Settings',
+      caption: 'Feature comparison between Nulvix v1.0.6, HiBit Uninstaller, and Windows Settings',
       competitorLabel: 'HiBit Uninstaller',
       rows: [
         {
@@ -453,7 +464,7 @@ export const SEO_PAGE_SPECS: Record<SeoPageSpec['routeId'], SeoPageSpec> = {
     relatedLinks: [
       { path: '/fix-file-in-use-uninstall-windows', label: 'Unlock Stubborn Processes' },
       { path: '/uninstall-adobe-creative-cloud-completely', label: 'Uninstall Adobe Creative Cloud' },
-      { path: '/changelog', label: 'See Nulvix v1.0.5 Changes' },
+      { path: '/changelog', label: 'See Nulvix v1.0.6 Changes' },
     ],
   },
   'antivirus-guide': {
