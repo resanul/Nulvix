@@ -1,0 +1,27 @@
+# Changelog
+
+All notable releases and improvements to **Nulvix Uninstaller** are documented below.
+
+## v1.0.7
+### What's New
+- **Live Updater Download Progress Bar:** Added real-time download streaming progress (`0%–100%`, `MB / Total MB` downloaded counter, and phase labels: Connecting, Downloading, Verifying, Launching) inside the in-app Update dialog via WebView2 events.
+- **Update Modal Layout Fix:** Fixed the outer `<dialog>` width alignment so no dark container margin extends past the modal card.
+- **Automated Release Notes Pipeline:** Added structured release notes extraction in CI and HTML release-notes parsing in fallback update checks when the GitHub API is rate-limited.
+
+**Full Changelog:** https://github.com/resanul/Nulvix/compare/v1.0.6...v1.0.7
+
+## v1.0.6
+### What's New
+- **Adaptive Light & Dark Theme Contrast:** Replaced static dark-only neutral/accent classes with semantic `light-dark()` CSS tokens (`--bg-code`, `--info-text`, `--success-text`, `--warning-text`, `--danger-text`) across Settings, Integrity verification card, Browser Extensions badges, and Modals.
+- **Sidebar Readability:** Widened navigation sidebar (`w-64`) so **Browser Extensions** renders in full without truncation.
+- **15 Pre-Rendered Guides & Comparisons:** Expanded the Nulvix site (`https://nulvix.vercel.app`) with Security Architecture, Changelog, Geek/BCUninstaller/HiBit comparisons, and stubborn app removal guides.
+
+**Full Changelog:** https://github.com/resanul/Nulvix/compare/v1.0.5...v1.0.6
+
+## v1.0.5
+### What's New
+- **One-Click Windows Setup Installer:** Added native Inno Setup EXE (`Nulvix-Setup-v1.0.5.exe`) with clean Start Menu/Desktop shortcuts and `Program Files` installation alongside portable `Nulvix-win-x64.zip`.
+- **Native Windows Multi-Layer Icon:** Regenerated standards-compliant `.ico` resources (`16px`–`256px`, 32-bit BGRA).
+- **Strong-Name Signing & Anti-Tamper:** Enabled RSA Strong-Name signing (`Nulvix.snk`), Obfuscar IL hardening, and startup `IntegrityGuard` SHA-256 verification.
+
+**Full Changelog:** https://github.com/resanul/Nulvix/compare/v1.0.4...v1.0.5

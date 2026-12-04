@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Net;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -205,9 +206,40 @@ public sealed class AppUpdateService
         }
     }
 
+    public static string? ExtractReleaseNotesFromReleaseHtml(string? html)
+    {
+        if (string.IsNullOrWhiteSpace(html)) return null;
+
+        var bodyMatch = Regex.Match(
+            html,
+            @"<div\b[^>]*data-test-selector=[""']body-content[""'][^>]*>(.*?)</div>\s*</div>",
+            RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        if (!bodyMatch.Success)
+        {
+            bodyMatch = Regex.Match(
+                html,
+                @"<div\b[^>]*class=[""'][^""']*markdown-body[^""']*[""'][^>]*>(.*?)</div>",
+                RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        }
+        if (!bodyMatch.Success) return null;
+
+        var raw = bodyMatch.Groups[1].Value;
+        raw = Regex.Replace(raw, @"<li[^>]*>", "\n- ", RegexOptions.IgnoreCase);
+        raw = Regex.Replace(raw, @"</(?:p|div|h[1-6]|ul|ol|li)>|<br\s*/?>", "\n", RegexOptions.IgnoreCase);
+        raw = Regex.Replace(raw, @"<[^>]+>", string.Empty);
+        var decoded = WebUtility.HtmlDecode(raw);
+        var lines = decoded
+            .Split('\n')
+            .Select(line => Regex.Replace(line, @"[ \t]+", " ").Trim())
+            .Where(line => !string.IsNullOrWhiteSpace(line));
+
+        var formatted = string.Join("\n", lines);
+        return string.IsNullOrWhiteSpace(formatted) ? null : formatted;
+    }
+
     private static async Task<UpdateInfo> CheckViaWebFallbackAsync(string currentVersion, CancellationToken ct)
     {
-        using var webResp = await SharedHttp.GetAsync(LatestWebUrl, HttpCompletionOption.ResponseHeadersRead, ct);
+        using var webResp = await SharedHttp.GetAsync(LatestWebUrl, HttpCompletionOption.ResponseContentRead, ct);
         webResp.EnsureSuccessStatusCode();
 
         var finalUrl = webResp.RequestMessage?.RequestUri?.ToString() ?? LatestWebUrl;
@@ -215,6 +247,17 @@ public sealed class AppUpdateService
         if (string.IsNullOrWhiteSpace(tag))
         {
             throw new InvalidOperationException("Could not resolve latest release tag from GitHub.");
+        }
+
+        string? releaseNotes = null;
+        try
+        {
+            var releaseHtml = await webResp.Content.ReadAsStringAsync(ct);
+            releaseNotes = ExtractReleaseNotesFromReleaseHtml(releaseHtml);
+        }
+        catch
+        {
+            // Keep release check functional if HTML body parse fails
         }
 
         var latestVersion = NormalizeVersionString(tag);
@@ -251,7 +294,7 @@ public sealed class AppUpdateService
             DownloadUrl = setupUrl,
             InstallerFileName = setupName,
             InstallerSizeBytes = 0,
-            ReleaseNotes = null,
+            ReleaseNotes = releaseNotes,
             PublishedAt = null,
             CheckedAtUtc = DateTime.UtcNow,
             Error = null

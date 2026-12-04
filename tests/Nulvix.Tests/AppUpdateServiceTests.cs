@@ -101,6 +101,27 @@ public class AppUpdateServiceTests
     }
 
     [Fact]
+    public void ExtractReleaseNotesFromReleaseHtml_ConvertsBulletsAndDecodesText()
+    {
+        const string html = """
+        <div data-pjax="true" data-test-selector="body-content" class="markdown-body">
+          <h3>What's New</h3>
+          <ul>
+            <li><strong>Download Progress:</strong> Live % bar &amp; MB tracker.</li>
+            <li>Adaptive Light/Dark contrast fixes.</li>
+          </ul>
+        </div></div>
+        """;
+
+        var parsed = AppUpdateService.ExtractReleaseNotesFromReleaseHtml(html);
+
+        Assert.NotNull(parsed);
+        Assert.Contains("What's New", parsed);
+        Assert.Contains("- Download Progress: Live % bar & MB tracker.", parsed);
+        Assert.Contains("- Adaptive Light/Dark contrast fixes.", parsed);
+    }
+
+    [Fact]
     public async Task CopyStreamWithProgressAsync_ReportsProgressFromZeroToHundred()
     {
         var payload = new byte[256 * 1024];
