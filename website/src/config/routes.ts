@@ -39,7 +39,7 @@ export const ROUTES: readonly RouteMeta[] = [
   {
     id: 'home',
     path: '/',
-    title: 'Nulvix — Best Free, Open-Source Windows Uninstaller (v1.0.6)',
+    title: 'Nulvix — Best Free, Open-Source Windows Uninstaller (v1.0.7)',
     description:
       'Free, open-source Windows 10 & 11 uninstaller without bloat. 1-click Setup EXE with browser extension cleaner, ETW monitor & 1-click rollback.',
     keywords: [
@@ -154,7 +154,7 @@ export const ROUTES: readonly RouteMeta[] = [
     path: '/security',
     title: 'Nulvix Security Architecture, Signing & IntegrityGuard',
     description:
-      'Inspect how Nulvix v1.0.6 uses IntegrityGuard anti-tamper, Strong-Name RSA signing, 3-Tier SafetyGuard, and SID-restricted Named Pipe IPC.',
+      'Inspect how Nulvix v1.0.7 uses IntegrityGuard anti-tamper, Strong-Name RSA signing, 3-Tier SafetyGuard, and SID-restricted Named Pipe IPC.',
     keywords: [
       'nulvix security architecture',
       'integrityguard anti-tamper',
@@ -173,12 +173,12 @@ export const ROUTES: readonly RouteMeta[] = [
   {
     id: 'changelog',
     path: '/changelog',
-    title: 'Nulvix Changelog & Release History (v1.0.0 to v1.0.6)',
+    title: 'Nulvix Changelog & Release History (v1.0.0 to v1.0.7)',
     description:
-      'Full release notes for Nulvix Windows Uninstaller from v1.0.0 through v1.0.6, covering adaptive Light/Dark UI, ETW tracing, and Setup EXE builds.',
+      'Full release notes for Nulvix Windows Uninstaller from v1.0.0 through v1.0.7, including download progress UI, Light/Dark contrast, and Setup EXE.',
     keywords: [
       'nulvix changelog',
-      'nulvix v1.0.6 release notes',
+      'nulvix v1.0.7 release notes',
       'windows uninstaller releases',
       'nulvix github releases',
     ],
@@ -195,7 +195,7 @@ export const ROUTES: readonly RouteMeta[] = [
     path: '/geek-uninstaller-alternative',
     title: 'Free Open-Source Geek Uninstaller Alternative | Nulvix',
     description:
-      'Compare Nulvix v1.0.6 vs Geek Uninstaller Free & Pro: built-in ETW monitor, Windows Store UWP tab, Quarantine Vault, and browser extension removal.',
+      'Compare Nulvix v1.0.7 vs Geek Uninstaller Free & Pro: built-in ETW monitor, Windows Store UWP tab, Quarantine Vault, and browser extension removal.',
     keywords: [
       'geek uninstaller alternative',
       'open source geek uninstaller replacement',
