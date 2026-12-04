@@ -19,6 +19,7 @@ import { ComparisonTable } from '../components/ComparisonTable.tsx';
 import { FaqAccordion } from '../components/FaqAccordion.tsx';
 import { Layout } from '../components/Layout.tsx';
 import { VisitorCounter } from '../components/VisitorCounter.tsx';
+import { VirusTotalVerifyCard } from '../components/VirusTotalVerifyCard.tsx';
 import { Walkthrough } from '../components/Walkthrough.tsx';
 import { DOWNLOAD_URL, LINKEDIN_URL, PRODUCT_FACTS, REPO_URL } from '../config/site.ts';
 import {
@@ -436,8 +437,18 @@ export function HomePage() {
             <ExternalLink className="w-4 h-4" aria-hidden="true" />
             <span>Source Code on GitHub</span>
           </a>
+          <a
+            href="#virustotal-verify"
+            className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold text-emerald-200 bg-emerald-950/50 hover:bg-emerald-950/80 border border-emerald-500/35 transition-colors"
+          >
+            <ShieldCheck className="w-4 h-4 text-emerald-300" aria-hidden="true" />
+            <span>Verify SHA-256 on VirusTotal</span>
+          </a>
         </div>
       </section>
+
+      {/* SHA-256 & VirusTotal Binary Verification */}
+      <VirusTotalVerifyCard />
 
       {/* Accessible FAQ Accordion */}
       <FaqAccordion faqs={faqs} />

@@ -111,6 +111,19 @@ jobs:
               $notes += "`n`n**Full Changelog:** https://github.com/${{ github.repository }}/compare/$prevTag...$tag"
             }
           }
+          $setupExe = Get-ChildItem -Path "publish" -Filter "Nulvix-Setup-*.exe" | Select-Object -First 1
+          $checksumRows = @()
+          if ($setupExe) {
+            $h = (Get-FileHash -Path $setupExe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            $checksumRows += "| ``$($setupExe.Name)`` | ``$h`` | [Check on VirusTotal](https://www.virustotal.com/gui/file/$h) |"
+          }
+          if (Test-Path "Nulvix-win-x64.zip") {
+            $h = (Get-FileHash -Path "Nulvix-win-x64.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+            $checksumRows += "| ``Nulvix-win-x64.zip`` | ``$h`` | [Check on VirusTotal](https://www.virustotal.com/gui/file/$h) |"
+          }
+          if ($checksumRows.Count -gt 0) {
+            $notes += "`n`n### SHA-256 Checksums & VirusTotal Verification`n`n| Asset | SHA-256 | VirusTotal |`n| :--- | :--- | :--- |`n" + ($checksumRows -join "`n")
+          }
           [System.IO.File]::WriteAllText((Join-Path (Resolve-Path "publish") "release-notes.md"), $notes, [System.Text.UTF8Encoding]::new($false))
 
       - name: Create GitHub Release

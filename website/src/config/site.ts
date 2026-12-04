@@ -79,10 +79,17 @@ export const PRODUCT_FACTS = {
   os: 'Windows 10 (1903+) & Windows 11 (x64)',
   operatingSystemSchema: 'Windows 10, Windows 11',
   packageArchive: 'Nulvix-Setup-v1.1.0.exe',
+  portableArchive: 'Nulvix-win-x64.zip',
   executable: 'Nulvix.exe',
   setupInstaller: 'Nulvix-Setup-v1.1.0.exe',
   elevatedHelper: 'Nulvix.Helper.exe',
   downloadSize: '~56 MB',
+  setupSha256: '82024d3f62cad10d24a6e7586d4f8828da4888c0d7624cdd18245830d3e2c24d',
+  portableSha256: '4a62685695b1ae0dfa3218b6faeb66f356f4cd76d8c705734b802d6cc54d3c02',
+  virusTotalSetupUrl:
+    'https://www.virustotal.com/gui/file/82024d3f62cad10d24a6e7586d4f8828da4888c0d7624cdd18245830d3e2c24d',
+  virusTotalPortableUrl:
+    'https://www.virustotal.com/gui/file/4a62685695b1ae0dfa3218b6faeb66f356f4cd76d8c705734b802d6cc54d3c02',
   runtimeRequirement:
     'Self-contained Windows Setup Installer (.exe); no extra runtimes, Node.js, npm, or manual zip extraction required',
   architectureSummary:

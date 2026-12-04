@@ -1,5 +1,6 @@
 import { ArrowRight, CheckCircle2, Shield } from 'lucide-react';
 import { ComparisonTable } from '../components/ComparisonTable.tsx';
+import { VirusTotalVerifyCard } from '../components/VirusTotalVerifyCard.tsx';
 import { getRouteByPath, ROUTES } from '../config/routes.ts';
 import { SEO_PAGE_SPECS, type SeoPageSpec } from '../data/seoPages.ts';
 import { getRouteFaqs, getRouteHowTo, type HowToGuideEntry } from '../seo/routeContent.ts';
@@ -42,6 +43,8 @@ export function GuideDetailPage({ routeId }: GuideDetailPageProps) {
         <Shield className="w-5 h-5 text-cyan-300 shrink-0 mt-0.5" aria-hidden="true" />
         <p className="text-sm sm:text-base text-slate-200 leading-relaxed">{spec.introNote}</p>
       </section>
+
+      {routeId === 'security' && <VirusTotalVerifyCard />}
 
       {spec.comparison && (
         <ComparisonTable
