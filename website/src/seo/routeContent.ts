@@ -26,12 +26,12 @@ const ROUTE_FAQS: Record<RouteId, readonly FaqEntry[]> = {
     {
       question: 'Is Nulvix truly free and open source without hidden upsells?',
       answer:
-        'Yes. Nulvix v1.0.7 is 100% free and open source under the MIT License. There are no Pro tiers, no nag popups, no bundled offers, and no telemetry.',
+        'Yes. Nulvix v1.1.0 is 100% free and open source under the MIT License. There are no Pro tiers, no nag popups, no bundled offers, and no telemetry.',
     },
     {
       question: 'Do I need to install Node.js, npm, or the .NET runtime to run Nulvix?',
       answer:
-        'No. Download Nulvix-Setup-v1.0.7.exe (~56 MB) and run the installer. Nulvix is a fully self-contained Windows x64 application with .NET 8, embedded WebView2 UI, and anti-tamper protection bundled. No technical setup, Node.js, or npm required.',
+        'No. Download Nulvix-Setup-v1.1.0.exe (~56 MB) and run the installer. Nulvix is a fully self-contained Windows x64 application with .NET 8, embedded WebView2 UI, and anti-tamper protection bundled. No technical setup, Node.js, or npm required.',
     },
     {
       question: 'How does Nulvix prevent accidental deletion of critical Windows files?',
@@ -131,14 +131,14 @@ const ROUTE_FAQS: Record<RouteId, readonly FaqEntry[]> = {
     ],
     changelog: [
       {
-        question: 'What changed in Nulvix v1.0.7?',
+        question: 'What changed in Nulvix v1.1.0?',
         answer:
-          'Nulvix v1.0.7 added a real-time in-app Setup download progress bar with percentage and MB readout streamed from the C# updater, fixed the outer UpdateModal dialog bounds, and built on v1.0.6 adaptive Light/Dark contrast tokens.',
+          'Nulvix v1.1.0 introduced the Startup, Scheduled Tasks & Explorer Context Menu Manager, the Orphaned Leftovers & Ghost App Scanner with Quarantine Undo, Win32 Hunter Mode crosshair inspection with SHA-256 + VirusTotal lookup, and automated GitHub Release notes.',
       },
       {
         question: 'Can I still download the portable Windows x64 ZIP build?',
         answer:
-          'Yes. Every GitHub Release publishes both the signed `Nulvix-Setup-v1.0.7.exe` wizard and the self-contained `Nulvix-win-x64.zip` portable archive with checksums.',
+          'Yes. Every GitHub Release publishes both the signed `Nulvix-Setup-v1.1.0.exe` wizard and the self-contained `Nulvix-win-x64.zip` portable archive with checksums.',
       },
       {
         question: 'Does upgrading from an older version preserve Quarantine backups?',
@@ -194,7 +194,7 @@ const ROUTE_FAQS: Record<RouteId, readonly FaqEntry[]> = {
       {
         question: 'Is there a portable version or Setup EXE?',
         answer:
-          'Both options are built via GitHub Actions on every release tag: one-click `Nulvix-Setup-v1.0.7.exe` and `Nulvix-win-x64.zip`.',
+          'Both options are built via GitHub Actions on every release tag: one-click `Nulvix-Setup-v1.1.0.exe` and `Nulvix-win-x64.zip`.',
       },
     ],
     'adobe-cc-guide': [
@@ -288,15 +288,15 @@ const HOW_TO_GUIDES: Record<HowToRouteId, HowToGuideEntry> = {
   'uninstall-guide': {
     name: 'How to Completely Uninstall Programs on Windows 10 & 11 with Nulvix',
     description:
-      'Remove desktop Win32 and Windows Store UWP apps along with AppData, ProgramData, and Registry leftovers using Nulvix v1.0.7.',
+      'Remove desktop Win32 and Windows Store UWP apps along with AppData, ProgramData, and Registry leftovers using Nulvix v1.1.0.',
     totalTime: 'PT3M',
     image: '/images/04-residual-cleanup-modal.png',
-    tools: ['Nulvix Uninstaller v1.0.7 (Windows x64 Setup Installer)'],
+    tools: ['Nulvix Uninstaller v1.1.0 (Windows x64 Setup Installer)'],
     supplies: ['Windows 10 (1903+) or Windows 11 (x64)'],
     steps: [
       {
         name: 'Install and launch Nulvix',
-        text: 'Download Nulvix-Setup-v1.0.7.exe from official GitHub Releases and run the setup wizard. Nulvix launches immediately without extra dependencies.',
+        text: 'Download Nulvix-Setup-v1.1.0.exe from official GitHub Releases and run the setup wizard. Nulvix launches immediately without extra dependencies.',
         image: '/images/01-programs.png',
       },
       {
@@ -319,10 +319,10 @@ const HOW_TO_GUIDES: Record<HowToRouteId, HowToGuideEntry> = {
   'extensions-guide': {
     name: 'How to Remove Browser Extensions on Windows Across Chrome, Edge, Brave & Firefox',
     description:
-      'Audit disk usage and cleanly remove unwanted browser extensions across multiple Windows browser profiles using Nulvix v1.0.7.',
+      'Audit disk usage and cleanly remove unwanted browser extensions across multiple Windows browser profiles using Nulvix v1.1.0.',
     totalTime: 'PT2M',
     image: '/images/03-browser-extensions.png',
-    tools: ['Nulvix Uninstaller v1.0.7 (Windows x64 Portable ZIP)'],
+    tools: ['Nulvix Uninstaller v1.1.0 (Windows x64 Portable ZIP)'],
     supplies: ['Google Chrome, Microsoft Edge, Brave, or Mozilla Firefox on Windows'],
     steps: [
       {
@@ -353,7 +353,7 @@ const HOW_TO_GUIDES: Record<HowToRouteId, HowToGuideEntry> = {
       'Stop Adobe CoreSync and CCXProcess locks, uninstall Creative Cloud, and safely clean leftover AppData, ProgramData, and Registry keys with Nulvix.',
     totalTime: 'PT5M',
     image: '/images/04-residual-cleanup-modal.png',
-    tools: ['Nulvix Uninstaller v1.0.7 (Windows x64)'],
+    tools: ['Nulvix Uninstaller v1.1.0 (Windows x64)'],
     supplies: ['Windows 10 (1903+) or Windows 11 (x64)'],
     steps: [
       {
@@ -384,7 +384,7 @@ const HOW_TO_GUIDES: Record<HowToRouteId, HowToGuideEntry> = {
       'Unlink Microsoft OneDrive safely without losing local files, run native removal inside Nulvix, and purge AppData and Explorer namespace leftovers.',
     totalTime: 'PT4M',
     image: '/images/02-windows-apps.png',
-    tools: ['Nulvix Uninstaller v1.0.7 (Windows x64)'],
+    tools: ['Nulvix Uninstaller v1.1.0 (Windows x64)'],
     supplies: ['Windows 10 or Windows 11 (x64)'],
     steps: [
       {
@@ -415,7 +415,7 @@ const HOW_TO_GUIDES: Record<HowToRouteId, HowToGuideEntry> = {
       'Safely exit the Riot Vanguard vgc/vgk driver service, remove Valorant and Riot Client, and purge leftover game caches and Registry keys with Nulvix.',
     totalTime: 'PT4M',
     image: '/images/07-force-unlocker.png',
-    tools: ['Nulvix Uninstaller v1.0.7 (Windows x64)'],
+    tools: ['Nulvix Uninstaller v1.1.0 (Windows x64)'],
     supplies: ['Windows 10 or Windows 11 (x64)'],
     steps: [
       {
@@ -443,10 +443,10 @@ const HOW_TO_GUIDES: Record<HowToRouteId, HowToGuideEntry> = {
   'antivirus-guide': {
     name: 'How to Completely Uninstall McAfee & Norton Antivirus Remnants on Windows',
     description:
-      'Remove stubborn OEM-installed McAfee and Norton services, locked DLLs, browser extensions, and registry traces cleanly using Nulvix v1.0.7.',
+      'Remove stubborn OEM-installed McAfee and Norton services, locked DLLs, browser extensions, and registry traces cleanly using Nulvix v1.1.0.',
     totalTime: 'PT5M',
     image: '/images/04-residual-cleanup-modal.png',
-    tools: ['Nulvix Uninstaller v1.0.7 (Windows x64)'],
+    tools: ['Nulvix Uninstaller v1.1.0 (Windows x64)'],
     supplies: ['Windows 10 or Windows 11 (x64)'],
     steps: [
       {
@@ -477,7 +477,7 @@ const HOW_TO_GUIDES: Record<HowToRouteId, HowToGuideEntry> = {
       'Use Windows Restart Manager process detection and MoveFileExW boot-time queueing inside Nulvix Force Unlocker to delete stubborn locked software folders.',
     totalTime: 'PT2M',
     image: '/images/07-force-unlocker.png',
-    tools: ['Nulvix Uninstaller v1.0.7 (Force & Unlocker module)'],
+    tools: ['Nulvix Uninstaller v1.1.0 (Force & Unlocker module)'],
     supplies: ['Windows 10 or Windows 11 (x64)'],
     steps: [
       {

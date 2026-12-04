@@ -41,7 +41,7 @@ public sealed class AppUpdateService
         }
 
         var v = target.GetName().Version;
-        return v is not null ? $"{v.Major}.{v.Minor}.{Math.Max(0, v.Build)}" : "1.0.7";
+        return v is not null ? $"{v.Major}.{v.Minor}.{Math.Max(0, v.Build)}" : "1.1.0";
     }
 
     public static string NormalizeVersionString(string? raw)

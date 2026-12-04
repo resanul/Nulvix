@@ -490,13 +490,13 @@ async function mockPreviewHandler<T>(method: string, params?: unknown): Promise<
       } as T;
     case 'checkForUpdates':
       return {
-        currentVersion: '1.0.7',
-        latestVersion: '1.0.7',
+        currentVersion: '1.1.0',
+        latestVersion: '1.1.0',
         updateAvailable: false,
-        releaseTag: 'v1.0.7',
+        releaseTag: 'v1.1.0',
         releaseUrl: 'https://github.com/resanul/Nulvix/releases/latest',
-        downloadUrl: 'https://github.com/resanul/Nulvix/releases/download/v1.0.7/Nulvix-Setup-v1.0.7.exe',
-        installerFileName: 'Nulvix-Setup-v1.0.7.exe',
+        downloadUrl: 'https://github.com/resanul/Nulvix/releases/download/v1.1.0/Nulvix-Setup-v1.1.0.exe',
+        installerFileName: 'Nulvix-Setup-v1.1.0.exe',
         installerSizeBytes: 57917575,
         releaseNotes: 'Browser Preview Mode: App is up to date.',
         publishedAt: new Date().toISOString(),

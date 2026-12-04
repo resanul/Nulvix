@@ -43,7 +43,7 @@ export function FaqAccordion({
           {heading}
         </h2>
         <p className="text-sm sm:text-base text-slate-300">
-          Verified technical details for Nulvix v1.0.7 on Windows 10 &amp; 11 (x64).
+          Verified technical details for Nulvix v1.1.0 on Windows 10 &amp; 11 (x64).
         </p>
       </div>
 

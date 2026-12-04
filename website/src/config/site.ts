@@ -72,15 +72,15 @@ export function getSiteUrl(overrideUrl?: string): string {
 export const PRODUCT_FACTS = {
   name: 'Nulvix',
   fullName: 'Nulvix Uninstaller',
-  version: '1.0.7',
+  version: '1.1.0',
   license: 'MIT',
   licenseUrl: 'https://github.com/resanul/Nulvix/blob/main/LICENSE',
   author: 'Mir Resanul Karim',
   os: 'Windows 10 (1903+) & Windows 11 (x64)',
   operatingSystemSchema: 'Windows 10, Windows 11',
-  packageArchive: 'Nulvix-Setup-v1.0.7.exe',
+  packageArchive: 'Nulvix-Setup-v1.1.0.exe',
   executable: 'Nulvix.exe',
-  setupInstaller: 'Nulvix-Setup-v1.0.7.exe',
+  setupInstaller: 'Nulvix-Setup-v1.1.0.exe',
   elevatedHelper: 'Nulvix.Helper.exe',
   downloadSize: '~56 MB',
   runtimeRequirement:

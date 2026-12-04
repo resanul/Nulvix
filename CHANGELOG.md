@@ -2,6 +2,15 @@
 
 All notable releases and improvements to **Nulvix Uninstaller** are documented below.
 
+## v1.1.0
+### What's New
+- **Startup, Scheduled Tasks & Explorer Context Menu Manager:** Manage `HKCU/HKLM Run` startup entries, Startup folder shortcuts, third-party Windows Scheduled Tasks, and File Explorer right-click menu items with `Missing File` and `Protected` OS safeguards.
+- **Orphaned Leftovers & Ghost App Scanner:** Detect broken Uninstall registry entries and stale AppData/ProgramData folders from previously removed software, with every cleanup backed up to Quarantine Vault for 1-click Undo.
+- **Win32 Hunter Mode (Drag-to-Inspect):** Launch a floating desktop crosshair widget, drop it onto any open window to inspect process/path/SHA-256 + 1-click VirusTotal, and directly Uninstall, Force Unlock, Open Location, or Terminate non-critical processes.
+- **Automated Release Notes & Rate-Limit Fallback:** GitHub Releases now ship full structured release notes automatically, and the in-app updater parses HTML release notes even when GitHub REST API is rate-limited.
+
+**Full Changelog:** https://github.com/resanul/Nulvix/compare/v1.0.7...v1.1.0
+
 ## v1.0.7
 ### What's New
 - **Live Updater Download Progress Bar:** Added real-time download streaming progress (`0%–100%`, `MB / Total MB` downloaded counter, and phase labels: Connecting, Downloading, Verifying, Launching) inside the in-app Update dialog via WebView2 events.

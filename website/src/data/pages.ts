@@ -215,7 +215,7 @@ export const SEO_GUIDE_CARDS: readonly GuideLinkCard[] = [
     badge: 'Comparison',
     title: 'Revo Uninstaller Alternative',
     description:
-      'Compare Nulvix v1.0.7 against Revo Free and Pro—get live ETW install tracking, Force Unlocker, and Quarantine rollback free under MIT.',
+      'Compare Nulvix v1.1.0 against Revo Free and Pro—get live ETW install tracking, Force Unlocker, and Quarantine rollback free under MIT.',
     ctaLabel: 'Compare vs Revo',
   },
   {
@@ -263,7 +263,7 @@ export const SEO_GUIDE_CARDS: readonly GuideLinkCard[] = [
     badge: 'Releases',
     title: 'Changelog & Release Notes',
     description:
-      'Review what shipped from v1.0.0 through v1.0.7 including live updater download progress bar, Light/Dark contrast fixes, and Setup EXE builds.',
+      'Review what shipped from v1.0.0 through v1.1.0 including Startup/Tasks/Context Menu Manager, Orphaned Scanner, and Win32 Hunter Mode.',
     ctaLabel: 'View Changelog',
   },
   {

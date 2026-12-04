@@ -1,8 +1,8 @@
 ; Nulvix Uninstaller - Inno Setup Script
-; Generates a professional single-file Windows setup installer: Nulvix-Setup-v1.0.7.exe
+; Generates a professional single-file Windows setup installer: Nulvix-Setup-v1.1.0.exe
 
 #ifndef MyAppVersion
-#define MyAppVersion "1.0.7"
+#define MyAppVersion "1.1.0"
 #endif
 #define MyAppName "Nulvix Uninstaller"
 #define MyAppPublisher "Mir Resanul Karim"

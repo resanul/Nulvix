@@ -248,7 +248,7 @@ export function Layout({ currentPath, children }: LayoutProps) {
                     href="/changelog"
                     className="inline-flex min-h-[28px] items-center py-0.5 text-slate-300 hover:text-cyan-300 transition-colors"
                   >
-                    Changelog (v1.0.7)
+                    Changelog (v1.1.0)
                   </a>
                 </li>
                 <li>
