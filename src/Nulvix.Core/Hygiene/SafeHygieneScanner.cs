@@ -70,13 +70,16 @@ public sealed class SafeHygieneScanner
         var leftovers = approved.Select(item => new LeftoverItem
         {
             Id = item.Id,
-            Kind = item.Kind == SafeHygieneKind.EmptyFolder ? LeftoverKind.Directory : LeftoverKind.File,
+            Kind = item.Kind == SafeHygieneKind.EmptyFolder
+                ? LeftoverKind.Directory
+                : item.Kind == SafeHygieneKind.BrokenShortcut
+                    ? LeftoverKind.Shortcut
+                    : LeftoverKind.File,
             TargetPath = item.TargetPath,
             SizeBytes = item.SizeBytes,
             ConfidenceScore = 95,
             Risk = RiskTier.Safe,
-            Reason = item.Reason,
-            IsSelectedByDefault = true
+            Reason = item.Reason
         });
 
         var pseudoApp = new InstalledApp
