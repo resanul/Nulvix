@@ -286,7 +286,7 @@ describe('Tier 1 — Feature Coverage (42 Tests across F1–F7)', () => {
       }
     });
 
-    test('T1-F3-02: Walkthrough renders ARIA tablist with 7 tabs (01..07) and Step 1 active by default', async () => {
+    test('T1-F3-02: Walkthrough renders ARIA tablist with 12 tabs (01..12) and Step 1 active by default', async () => {
       const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
       try {
         await page.goto(`${session.baseUrl}/`, { waitUntil: 'networkidle' });
@@ -294,26 +294,27 @@ describe('Tier 1 — Feature Coverage (42 Tests across F1–F7)', () => {
         await tablist.waitFor({ state: 'visible', timeout: 5000 });
         const tabs = tablist.locator('[role="tab"]');
         const count = await tabs.count();
-        assert.equal(count, 7, `Expected 7 walkthrough tabs, found ${count}`);
+        assert.equal(count, WALKTHROUGH_SCREENSHOTS.length, `Expected ${WALKTHROUGH_SCREENSHOTS.length} walkthrough tabs, found ${count}`);
 
         const firstSelected = await tabs.nth(0).getAttribute('aria-selected');
         assert.equal(firstSelected, 'true', 'Expected Step 1 tab to have aria-selected="true" by default');
 
-        const lastText = await tabs.nth(6).innerText();
-        assert.match(lastText, /force|unlock/i, `Expected 7th tab to represent Force & Unlocker, got "${lastText}"`);
+        const lastText = await tabs.nth(WALKTHROUGH_SCREENSHOTS.length - 1).innerText();
+        assert.match(lastText, /settings|hash|virustotal|integrity/i, `Expected last tab to represent Settings & Hash / VirusTotal, got "${lastText}"`);
       } finally {
         await page.close();
       }
     });
 
-    test('T1-F3-03: Clicking each of the 7 tabs switches screenshot (01..07) and loads valid image', async () => {
+    test('T1-F3-03: Clicking each of the 12 tabs switches screenshot (01..12) and loads valid image', async () => {
       const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
       try {
         await page.goto(`${session.baseUrl}/`, { waitUntil: 'networkidle' });
         const tabs = page.locator('[role="tablist"]').first().locator('[role="tab"]');
-        assert.equal(await tabs.count(), 7);
+        const total = WALKTHROUGH_SCREENSHOTS.length;
+        assert.equal(await tabs.count(), total);
 
-        for (let i = 0; i < 7; i += 1) {
+        for (let i = 0; i < total; i += 1) {
           await tabs.nth(i).click();
           const selected = await tabs.nth(i).getAttribute('aria-selected');
           assert.equal(selected, 'true', `Tab ${i + 1} should become aria-selected="true"`);
@@ -336,20 +337,21 @@ describe('Tier 1 — Feature Coverage (42 Tests across F1–F7)', () => {
       }
     });
 
-    test('T1-F3-04: Previous and Next step buttons traverse all 7 steps sequentially', async () => {
+    test('T1-F3-04: Previous and Next step buttons traverse all steps sequentially', async () => {
       const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
       try {
         await page.goto(`${session.baseUrl}/`, { waitUntil: 'networkidle' });
         const nextBtn = page.getByRole('button', { name: /next/i }).first();
         const prevBtn = page.getByRole('button', { name: /prev/i }).first();
         const tabs = page.locator('[role="tablist"]').first().locator('[role="tab"]');
+        const lastIdx = WALKTHROUGH_SCREENSHOTS.length - 1;
 
-        for (let step = 0; step < 6; step += 1) {
+        for (let step = 0; step < lastIdx; step += 1) {
           await nextBtn.click();
           assert.equal(await tabs.nth(step + 1).getAttribute('aria-selected'), 'true');
         }
 
-        for (let step = 6; step > 0; step -= 1) {
+        for (let step = lastIdx; step > 0; step -= 1) {
           await prevBtn.click();
           assert.equal(await tabs.nth(step - 1).getAttribute('aria-selected'), 'true');
         }

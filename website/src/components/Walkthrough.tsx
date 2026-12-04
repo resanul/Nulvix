@@ -4,12 +4,17 @@ import {
   ChevronLeft,
   ChevronRight,
   Chrome,
+  Crosshair,
   Download,
+  DownloadCloud,
+  Ghost,
   Layers,
   Lock,
   Monitor,
   MousePointerClick,
+  Rocket,
   RotateCcw,
+  ShieldCheck,
   Zap,
 } from 'lucide-react';
 import { DOWNLOAD_URL, PRODUCT_FACTS } from '../config/site.ts';
@@ -41,6 +46,16 @@ function StepIcon({
       return <RotateCcw className={className} aria-hidden="true" />;
     case 'force-unlocker':
       return <Lock className={className} aria-hidden="true" />;
+    case 'startup-tasks':
+      return <Rocket className={className} aria-hidden="true" />;
+    case 'orphaned-traces':
+      return <Ghost className={className} aria-hidden="true" />;
+    case 'hunter-mode':
+      return <Crosshair className={className} aria-hidden="true" />;
+    case 'auto-updater':
+      return <DownloadCloud className={className} aria-hidden="true" />;
+    case 'settings-virustotal':
+      return <ShieldCheck className={className} aria-hidden="true" />;
   }
 }
 
@@ -113,7 +128,7 @@ export function Walkthrough() {
             id="interactive-tour-heading"
             className="text-2xl sm:text-3xl font-bold tracking-tight text-white"
           >
-            Interactive 7-Step Product Walkthrough
+            Interactive {totalSteps}-Step Product Walkthrough
           </h2>
           <p className="text-sm sm:text-base text-slate-300 max-w-2xl">
             Inspect every authentic Nulvix v{PRODUCT_FACTS.version} screen and click the interactive UI hotspots to explore how each control works.

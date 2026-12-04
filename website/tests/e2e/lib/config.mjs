@@ -45,6 +45,11 @@ export const WALKTHROUGH_SCREENSHOTS = [
   '05-install-monitor',
   '06-quarantine-undo',
   '07-force-unlocker',
+  '08-startup-tasks-context',
+  '09-orphaned-traces',
+  '10-hunter-mode',
+  '11-updater-progress',
+  '12-settings-virustotal',
 ];
 
 export const EXTRA_MEDIA_ASSETS = [

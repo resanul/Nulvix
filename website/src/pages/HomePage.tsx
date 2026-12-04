@@ -143,7 +143,7 @@ export function HomePage() {
               className="inline-flex items-center gap-2 rounded-xl border border-cyan-500/40 bg-[#111726] px-5 py-3.5 text-sm font-semibold text-cyan-200 hover:bg-[#172033] hover:text-white transition-colors"
             >
               <Play className="h-4 w-4" aria-hidden="true" />
-              <span>7-Step Interactive Tour</span>
+              <span>12-Step Interactive Tour</span>
             </a>
             <a
               href={REPO_URL}

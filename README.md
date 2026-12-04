@@ -127,6 +127,12 @@ Unlike bloated commercial uninstallers that spam upgrade promotions or hog syste
 
 ---
 
+### 12. Settings — Cryptographic Signature, App Binary SHA-256 & 1-Click VirusTotal *(New in v1.1.1)*
+*Computes the live SHA-256 checksum of the running `Nulvix.exe` executable inside Settings → Cryptographic Signature Fingerprint alongside Strong-Name PublicKeyToken verification, Embedded UI SHA-256, and 1-click **Verify on VirusTotal** / **Copy Binary SHA-256** actions.*
+![Settings Cryptographic Signature and VirusTotal](docs/images/12-settings-virustotal.png)
+
+---
+
 ## 🚀 Key Features
 
 ### 🖥️ 1. Separate Programs & Windows Apps Management
@@ -179,8 +185,9 @@ Unlike bloated commercial uninstallers that spam upgrade promotions or hog syste
 - Drag and drop onto any open window (`WindowFromPoint` + `GetWindowThreadProcessId`) to inspect process name, PID, publisher, executable path, and **SHA-256 hash** with a **1-click VirusTotal lookup**.
 - Immediately **Uninstall** the matched application, send its folder to **Force & Unlocker**, **Open File Location**, or safely **Terminate** non-critical processes.
 
-### 🔄 10. Built-In Auto-Updater & Adaptive Light/Dark UI *(v1.0.6 – v1.1.0)*
+### 🔄 10. Built-In Auto-Updater, Self SHA-256 VirusTotal Check & Adaptive UI *(v1.0.6 – v1.1.1)*
 - **Live Download Progress Bar:** Streams real-time `%` progress, `MB / Total MB` counter, and phase status (`Connecting → Downloading → Verifying → Launching`) over WebView2 events, verifying Windows PE `'MZ'` headers before launching the upgrade wizard.
+- **In-App Binary SHA-256 & 1-Click VirusTotal Verification (`v1.1.1`):** Computes the live SHA-256 digest of the running `Nulvix.exe` executable inside Settings → **Cryptographic Signature Fingerprint** with **Verify on VirusTotal** and **Copy Binary SHA-256** buttons.
 - **Adaptive Light & Dark Contrast:** Uses semantic `light-dark()` CSS tokens across every panel, modal, badge, and code fingerprint block for crisp WCAG AA/AAA readability in both Light and Dark themes.
 
 ---

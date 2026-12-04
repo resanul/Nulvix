@@ -60,10 +60,11 @@ describe('Tier 4 — Real-World E2E Journeys, Lighthouse 100/100 & Live Verifica
       const heroCta = page.locator(`main a[href="${DOWNLOAD_URL}"]`).first();
       await heroCta.waitFor({ state: 'visible', timeout: 5000 });
 
-      // 2. Step through all 7 walkthrough screens via tabs + hotspots
+      // 2. Step through all walkthrough screens via tabs + hotspots
       const tabs = page.locator('[role="tablist"]').first().locator('[role="tab"]');
-      assert.equal(await tabs.count(), 7);
-      for (let i = 0; i < 7; i += 1) {
+      const totalTabs = WALKTHROUGH_SCREENSHOTS.length;
+      assert.equal(await tabs.count(), totalTabs);
+      for (let i = 0; i < totalTabs; i += 1) {
         await tabs.nth(i).click();
         assert.equal(await tabs.nth(i).getAttribute('aria-selected'), 'true');
         const stem = WALKTHROUGH_SCREENSHOTS[i];
@@ -139,11 +140,12 @@ describe('Tier 4 — Real-World E2E Journeys, Lighthouse 100/100 & Live Verifica
       await checkNoOverflow('/');
       await page.locator(`main a[href="${DOWNLOAD_URL}"]`).first().waitFor({ state: 'visible', timeout: 5000 });
 
+      const lastIdx = WALKTHROUGH_SCREENSHOTS.length - 1;
       const tabs = page.locator('[role="tablist"]').first().locator('[role="tab"]');
-      await tabs.nth(6).scrollIntoViewIfNeeded();
-      await tabs.nth(6).click();
-      assert.equal(await tabs.nth(6).getAttribute('aria-selected'), 'true');
-      await checkNoOverflow('/ after step 7');
+      await tabs.nth(lastIdx).scrollIntoViewIfNeeded();
+      await tabs.nth(lastIdx).click();
+      assert.equal(await tabs.nth(lastIdx).getAttribute('aria-selected'), 'true');
+      await checkNoOverflow('/ after final step');
 
       const menuBtn = page.locator('header button[aria-expanded]').first();
       await menuBtn.scrollIntoViewIfNeeded();

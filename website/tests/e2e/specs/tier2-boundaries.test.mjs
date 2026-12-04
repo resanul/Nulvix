@@ -276,6 +276,7 @@ describe('Tier 2 — Boundary & Corner Cases (37 Tests across F1–F7)', () => {
       try {
         await page.goto(`${session.baseUrl}/`, { waitUntil: 'networkidle' });
         const tabs = page.locator('[role="tablist"]').first().locator('[role="tab"]');
+        const lastIdx = WALKTHROUGH_SCREENSHOTS.length - 1;
         await tabs.first().focus();
         await page.keyboard.press('ArrowRight');
         assert.equal(await tabs.nth(1).getAttribute('aria-selected'), 'true');
@@ -284,7 +285,7 @@ describe('Tier 2 — Boundary & Corner Cases (37 Tests across F1–F7)', () => {
         await page.keyboard.press('ArrowLeft');
         assert.equal(await tabs.nth(1).getAttribute('aria-selected'), 'true');
         await page.keyboard.press('End');
-        assert.equal(await tabs.nth(6).getAttribute('aria-selected'), 'true');
+        assert.equal(await tabs.nth(lastIdx).getAttribute('aria-selected'), 'true');
         await page.keyboard.press('Home');
         assert.equal(await tabs.nth(0).getAttribute('aria-selected'), 'true');
       } finally {
@@ -303,20 +304,21 @@ describe('Tier 2 — Boundary & Corner Cases (37 Tests across F1–F7)', () => {
       try {
         await page.goto(`${session.baseUrl}/`, { waitUntil: 'networkidle' });
         const tabs = page.locator('[role="tablist"]').first().locator('[role="tab"]');
+        const lastIdx = WALKTHROUGH_SCREENSHOTS.length - 1;
         await tabs.nth(0).focus();
         await page.keyboard.press('ArrowLeft');
         const selectedAfterLeft = await tabs.evaluateAll((els) =>
           els.findIndex((el) => el.getAttribute('aria-selected') === 'true')
         );
-        assert.ok(selectedAfterLeft === 0 || selectedAfterLeft === 6, `Invalid index after ArrowLeft on Step 1: ${selectedAfterLeft}`);
+        assert.ok(selectedAfterLeft === 0 || selectedAfterLeft === lastIdx, `Invalid index after ArrowLeft on Step 1: ${selectedAfterLeft}`);
 
-        await tabs.nth(6).click();
-        await tabs.nth(6).focus();
+        await tabs.nth(lastIdx).click();
+        await tabs.nth(lastIdx).focus();
         await page.keyboard.press('ArrowRight');
         const selectedAfterRight = await tabs.evaluateAll((els) =>
           els.findIndex((el) => el.getAttribute('aria-selected') === 'true')
         );
-        assert.ok(selectedAfterRight === 6 || selectedAfterRight === 0, `Invalid index after ArrowRight on Step 7: ${selectedAfterRight}`);
+        assert.ok(selectedAfterRight === lastIdx || selectedAfterRight === 0, `Invalid index after ArrowRight on last step: ${selectedAfterRight}`);
 
         const imgOk = await page.locator('[role="tabpanel"] img').first().evaluate((img) => img.complete && img.naturalWidth > 0);
         assert.equal(imgOk, true, 'Walkthrough image broke at boundary');
@@ -351,16 +353,17 @@ describe('Tier 2 — Boundary & Corner Cases (37 Tests across F1–F7)', () => {
       try {
         await page.goto(`${session.baseUrl}/`, { waitUntil: 'networkidle' });
         const tabs = page.locator('[role="tablist"]').first().locator('[role="tab"]');
-        for (const idx of [0, 6, 2, 4, 6]) {
+        const lastIdx = WALKTHROUGH_SCREENSHOTS.length - 1;
+        for (const idx of [0, lastIdx, 2, 4, lastIdx]) {
           await tabs.nth(idx).click();
         }
-        assert.equal(await tabs.nth(6).getAttribute('aria-selected'), 'true');
+        assert.equal(await tabs.nth(lastIdx).getAttribute('aria-selected'), 'true');
         const img = page.locator('[role="tabpanel"] img').first();
         const state = await img.evaluate((el) => ({
           src: el.currentSrc || el.getAttribute('src') || '',
           ok: el.complete && el.naturalWidth > 0,
         }));
-        assert.ok(state.src.includes('07-force-unlocker'), `Expected 07-force-unlocker after rapid clicks, got "${state.src}"`);
+        assert.ok(state.src.includes(WALKTHROUGH_SCREENSHOTS[lastIdx]), `Expected ${WALKTHROUGH_SCREENSHOTS[lastIdx]} after rapid clicks, got "${state.src}"`);
         assert.equal(state.ok, true);
         assert.deepEqual(errors, []);
       } finally {
@@ -373,9 +376,10 @@ describe('Tier 2 — Boundary & Corner Cases (37 Tests across F1–F7)', () => {
       try {
         await page.goto(`${session.baseUrl}/`, { waitUntil: 'networkidle' });
         const tabs = page.locator('[role="tablist"]').first().locator('[role="tab"]');
-        assert.equal(await tabs.count(), 7);
-        await tabs.nth(6).scrollIntoViewIfNeeded();
-        await tabs.nth(6).click();
+        const lastIdx = WALKTHROUGH_SCREENSHOTS.length - 1;
+        assert.equal(await tabs.count(), WALKTHROUGH_SCREENSHOTS.length);
+        await tabs.nth(lastIdx).scrollIntoViewIfNeeded();
+        await tabs.nth(lastIdx).click();
 
         const metrics = await page.evaluate(() => {
           const img = document.querySelector('[role="tabpanel"] img');

@@ -5,7 +5,12 @@ export type WalkthroughIconId =
   | 'residual-cleaner'
   | 'install-monitor'
   | 'quarantine-undo'
-  | 'force-unlocker';
+  | 'force-unlocker'
+  | 'startup-tasks'
+  | 'orphaned-traces'
+  | 'hunter-mode'
+  | 'auto-updater'
+  | 'settings-virustotal';
 
 export interface WalkthroughHotspot {
   id: string;
@@ -351,6 +356,236 @@ export const WALKTHROUGH_STEPS: readonly WalkthroughStep[] = [
           'Schedules kernel-locked files for clean deletion on the next Windows reboot via MoveFileExW (MOVEFILE_DELAY_UNTIL_REBOOT).',
         xPercent: 54,
         yPercent: 25,
+        tone: 'amber',
+      },
+    ],
+  },
+  {
+    id: 'startup-tasks',
+    stepNumber: 8,
+    title: '8. Startup & Tasks',
+    shortTitle: 'Startup & Tasks',
+    badge: 'System Hygiene',
+    iconId: 'startup-tasks',
+    image: '/images/08-startup-tasks-context.png',
+    webp: '/images/08-startup-tasks-context.webp',
+    alt: 'Nulvix v1.1.1 Startup Apps, Scheduled Tasks, and Explorer Context Menu Manager screen',
+    desc: 'Audit HKCU/HKLM Run startup items, Startup folder shortcuts, third-party Scheduled Tasks, and File Explorer context-menu clutter with OS safety guards.',
+    workflowSummary:
+      'Disable auto-start bloat non-destructively via Windows StartupApproved\\Run or LegacyDisable while locking core OS tasks.',
+    hotspots: [
+      {
+        id: 'startup-tabs',
+        label: '3-in-1 Hygiene Switcher',
+        controlName: 'Startup Apps / Scheduled Tasks / Context Menu Tabs',
+        description:
+          'Switch cleanly between Registry Run keys, Task Scheduler third-party updaters, and Explorer right-click shell handlers.',
+        xPercent: 38,
+        yPercent: 18,
+        tone: 'cyan',
+      },
+      {
+        id: 'startup-toggle',
+        label: 'Non-Destructive Disable & Delete',
+        controlName: 'Enable / Disable & Remove Controls',
+        description:
+          'Uses native StartupApproved\\Run and LegacyDisable so entries stay recoverable while Missing File items are flagged automatically.',
+        xPercent: 86,
+        yPercent: 34,
+        tone: 'emerald',
+      },
+      {
+        id: 'startup-guard',
+        label: 'OS Protection Boundary',
+        controlName: 'Protected Microsoft Task Safeguard',
+        description:
+          'Prevents accidental tampering with critical \\Microsoft\\Windows\\* scheduled tasks and built-in system shell verbs.',
+        xPercent: 64,
+        yPercent: 34,
+        tone: 'amber',
+      },
+    ],
+  },
+  {
+    id: 'orphaned-traces',
+    stepNumber: 9,
+    title: '9. Orphaned Traces',
+    shortTitle: 'Orphaned Traces',
+    badge: 'Ghost Cleaner',
+    iconId: 'orphaned-traces',
+    image: '/images/09-orphaned-traces.png',
+    webp: '/images/09-orphaned-traces.webp',
+    alt: 'Nulvix v1.1.1 Orphaned Leftovers and Ghost App Scanner showing broken registry entries and stale folders',
+    desc: 'Find broken Uninstall registry keys and stale AppData/ProgramData folders left behind before Nulvix was installed — always reversible via Quarantine Vault.',
+    workflowSummary:
+      'Scan offline leftovers into Safe vs Review confidence tiers and clean selected remnants with 1-click Quarantine rollback.',
+    hotspots: [
+      {
+        id: 'orphan-scan',
+        label: 'System-Wide Ghost Audit',
+        controlName: 'Scan System for Orphaned Traces',
+        description:
+          'Cross-references HKLM/HKCU Uninstall hives against on-disk folders and excludes OS, GPU, browser, and runtime directories.',
+        xPercent: 84,
+        yPercent: 13,
+        tone: 'cyan',
+      },
+      {
+        id: 'orphan-tier',
+        label: 'Confidence Tier Pre-Selection',
+        controlName: 'Safe vs Review Badges',
+        description:
+          'Pre-selects verified Safe items only; Review items require explicit opt-in and always archive into Quarantine Vault.',
+        xPercent: 45,
+        yPercent: 36,
+        tone: 'emerald',
+      },
+      {
+        id: 'orphan-clean',
+        label: 'Quarantined Cleanup Commit',
+        controlName: 'Clean Selected Traces',
+        description:
+          'Archives removed keys and directories under an atomic transaction ID so 1-click Undo remains available in Quarantine.',
+        xPercent: 84,
+        yPercent: 25,
+        tone: 'amber',
+      },
+    ],
+  },
+  {
+    id: 'hunter-mode',
+    stepNumber: 10,
+    title: '10. Hunter Mode',
+    shortTitle: 'Hunter Mode',
+    badge: 'Win32 Crosshair',
+    iconId: 'hunter-mode',
+    image: '/images/10-hunter-mode.png',
+    webp: '/images/10-hunter-mode.webp',
+    alt: 'Nulvix v1.1.1 Win32 Hunter Mode Target Inspector showing PID, binary path, SHA-256, and VirusTotal lookup',
+    desc: 'Drag a floating desktop crosshair onto any open window via WindowFromPoint to resolve its executable, publisher, SHA-256 fingerprint, and matched app.',
+    workflowSummary:
+      'Target mystery popups or overlays on desktop, verify SHA-256 on VirusTotal in 1 click, or trigger immediate uninstall/force unlock.',
+    hotspots: [
+      {
+        id: 'hunter-crosshair',
+        label: 'Floating Win32 Crosshair',
+        controlName: 'Hunter Mode Sidebar Trigger',
+        description:
+          'Summons an always-on-top crosshair overlay that resolves any window handle back to PID, process binary, and installed app.',
+        xPercent: 12,
+        yPercent: 56,
+        tone: 'cyan',
+      },
+      {
+        id: 'hunter-vt',
+        label: 'SHA-256 & 1-Click VirusTotal',
+        controlName: 'Executable SHA-256 + VirusTotal Action',
+        description:
+          'Computes the live SHA-256 hash of the captured executable and opens the VirusTotal file report with one click.',
+        xPercent: 55,
+        yPercent: 54,
+        tone: 'emerald',
+      },
+      {
+        id: 'hunter-actions',
+        label: 'Immediate Response Actions',
+        controlName: 'Uninstall / Force Unlocker / Terminate',
+        description:
+          'Uninstall the matched package, send its directory to Restart Manager unlocker, open in Explorer, or kill non-critical PIDs.',
+        xPercent: 56,
+        yPercent: 72,
+        tone: 'amber',
+      },
+    ],
+  },
+  {
+    id: 'auto-updater',
+    stepNumber: 11,
+    title: '11. Auto-Updater',
+    shortTitle: 'Auto-Updater',
+    badge: 'Live % Progress',
+    iconId: 'auto-updater',
+    image: '/images/11-updater-progress.png',
+    webp: '/images/11-updater-progress.webp',
+    alt: 'Nulvix v1.1.1 In-App Auto-Updater dialog displaying release notes and real-time 67% download progress bar',
+    desc: 'Checks official GitHub Releases automatically, displays full CHANGELOG notes before upgrading, and streams live percentage + MB progress.',
+    workflowSummary:
+      'Verify changelog notes inside the app, stream installer download progress with PE MZ validation, and launch upgrade cleanly.',
+    hotspots: [
+      {
+        id: 'updater-notes',
+        label: 'Structured Release Notes',
+        controlName: "What's New Changelog Viewer",
+        description:
+          'Fetches curated release notes automatically (with HTML fallback if GitHub REST API is rate-limited) so every change is clear.',
+        xPercent: 50,
+        yPercent: 49,
+        tone: 'cyan',
+      },
+      {
+        id: 'updater-bar',
+        label: 'Live Streaming Progress Bar',
+        controlName: 'Percentage & MB / Total MB Meter',
+        description:
+          'Tracks Connecting, Downloading, Verifying (PE MZ check), and Launching phases over WebView2 without freezing the UI.',
+        xPercent: 50,
+        yPercent: 64,
+        tone: 'emerald',
+      },
+      {
+        id: 'updater-cta',
+        label: '1-Click Verified Upgrade',
+        controlName: 'Downloading / Update Now Trigger',
+        description:
+          'Downloads the Setup installer directly from official GitHub Releases into temp and starts the upgrade wizard cleanly.',
+        xPercent: 69,
+        yPercent: 75,
+        tone: 'amber',
+      },
+    ],
+  },
+  {
+    id: 'settings-virustotal',
+    stepNumber: 12,
+    title: '12. Integrity & VirusTotal',
+    shortTitle: 'Settings & Hash',
+    badge: 'v1.1.1 Security',
+    iconId: 'settings-virustotal',
+    image: '/images/12-settings-virustotal.png',
+    webp: '/images/12-settings-virustotal.webp',
+    alt: 'Nulvix v1.1.1 Settings showing live App Binary SHA-256 fingerprint, Verify on VirusTotal button, and Strong-Name verification',
+    desc: 'Adaptive Light/Dark settings card computing the live SHA-256 digest of the running Nulvix.exe alongside Strong-Name key and 1-click VirusTotal lookup.',
+    workflowSummary:
+      'Switch between System/Light/Dark themes, configure Restore Points & silent batch defaults, and verify Nulvix.exe on VirusTotal anytime.',
+    hotspots: [
+      {
+        id: 'settings-theme',
+        label: 'Adaptive Light / Dark UI',
+        controlName: 'System Default / Light / Dark Switcher',
+        description:
+          'Uses semantic light-dark() CSS variables across all tables, fingerprint blocks, and dialogs for crisp contrast in both modes.',
+        xPercent: 34,
+        yPercent: 10,
+        tone: 'cyan',
+      },
+      {
+        id: 'settings-sha256',
+        label: 'Live Nulvix.exe SHA-256',
+        controlName: 'Cryptographic Signature Fingerprint Card',
+        description:
+          'Displays the Strong-Name PublicKeyToken (e8f92328119eb4c6), Embedded UI SHA-256, and live App Binary SHA-256 digest.',
+        xPercent: 48,
+        yPercent: 65,
+        tone: 'emerald',
+      },
+      {
+        id: 'settings-vt-btn',
+        label: '1-Click VirusTotal Self-Check',
+        controlName: 'Verify on VirusTotal & Copy Hash Buttons',
+        description:
+          'Opens the official VirusTotal report for your exact running Nulvix.exe hash or copies the 64-char SHA-256 digest in one click.',
+        xPercent: 32,
+        yPercent: 72,
         tone: 'amber',
       },
     ],
