@@ -187,9 +187,13 @@ export function buildSoftwareApplicationSchema(
       'Win32 & Windows Store (UWP/MSIX) App Separation',
       'Deep Residual Scanner with 3-tier SafetyGuard (Safe, Review, Protected)',
       'Multi-Browser Extension Manager (Chrome, Edge, Brave, Firefox)',
+      'Startup Apps, Scheduled Tasks & Explorer Context Menu Manager',
+      'Orphaned Leftovers & Ghost App Scanner with Quarantine Undo',
+      'Win32 Hunter Mode Drag-to-Inspect with SHA-256 & VirusTotal Lookup',
       'Driverless Live ETW Kernel Install Monitor',
       'Quarantine Vault & 1-Click Rollback + Optional System Restore Point',
       'Restart Manager Process Unlocker & Boot-Time MoveFileExW Cleanup',
+      'In-App Auto-Updater with Live Download Progress Bar & Release Notes',
     ],
   };
   return assertNoAggregateRating(schema);

@@ -48,6 +48,15 @@ export interface GuideLinkCard {
   ctaLabel: string;
 }
 
+export interface ReleaseHighlightCard {
+  id: string;
+  badge: string;
+  title: string;
+  description: string;
+  imageBase: string;
+  alt: string;
+}
+
 export const CAPABILITIES_GRID: readonly CapabilityItem[] = [
   {
     id: 'win32-uwp',
@@ -160,6 +169,59 @@ export const COMPARISON_ROWS: readonly ComparisonRow[] = [
     iobit: 'Separate File Shredder / Unlocker',
     revo: 'Hunter Mode / Forced Uninstall (Pro)',
     windowsDefault: 'Fails with File In Use error',
+  },
+  {
+    feature: 'Startup, Scheduled Tasks & Context Menu',
+    nulvix: 'Built-in Manager + OS Protection Guards',
+    iobit: 'Limited startup tools (Pro upsells)',
+    revo: 'Autorun Manager only (no Context Menu)',
+    windowsDefault: 'Scattered across 3 legacy tools',
+  },
+  {
+    feature: 'Orphaned Ghost App Scanner & Hunter Mode',
+    nulvix: 'Included Free (Quarantine + VirusTotal SHA-256)',
+    iobit: 'No Hunter Mode / no Quarantine undo',
+    revo: 'Hunter Mode (Free) / Forced Scan (Pro)',
+    windowsDefault: 'Not supported',
+  },
+] as const;
+
+export const TIER1_RELEASE_HIGHLIGHTS: readonly ReleaseHighlightCard[] = [
+  {
+    id: 'startup-tasks-context',
+    badge: 'v1.1.0 • System Hygiene',
+    title: 'Startup, Scheduled Tasks & Context Menu Manager',
+    description:
+      'Disable auto-start bloat, hidden third-party Scheduled Tasks, and cluttered File Explorer right-click entries while protecting core Windows services.',
+    imageBase: '08-startup-tasks-context',
+    alt: 'Nulvix v1.1.0 Startup Apps, Scheduled Tasks and Explorer Context Menu Manager interface',
+  },
+  {
+    id: 'orphaned-traces',
+    badge: 'v1.1.0 • Ghost Cleaner',
+    title: 'Orphaned Leftovers & Ghost App Scanner',
+    description:
+      'Finds broken Uninstall registry entries and stale AppData/ProgramData folders from apps uninstalled before Nulvix, backed up to Quarantine Vault.',
+    imageBase: '09-orphaned-traces',
+    alt: 'Nulvix v1.1.0 Orphaned Leftovers and Ghost App Scanner showing Safe and Review items',
+  },
+  {
+    id: 'hunter-mode',
+    badge: 'v1.1.0 • Win32 Crosshair',
+    title: 'Win32 Hunter Mode + 1-Click VirusTotal',
+    description:
+      'Drag a floating crosshair onto any open window to inspect its process, path, and SHA-256 hash, then uninstall, unlock, or terminate safely.',
+    imageBase: '10-hunter-mode',
+    alt: 'Nulvix v1.1.0 Hunter Mode target modal displaying process details, SHA-256 hash and Uninstall button',
+  },
+  {
+    id: 'updater-progress',
+    badge: 'v1.1.0 • Auto-Updater',
+    title: 'Live Download Progress Bar & Release Notes',
+    description:
+      'Streams real-time download percentage and MB counters over WebView2 with PE signature checks and full in-app release notes.',
+    imageBase: '11-updater-progress',
+    alt: 'Nulvix v1.1.0 Auto-Updater modal displaying release notes and 67% live download progress bar',
   },
 ] as const;
 

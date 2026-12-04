@@ -27,6 +27,7 @@ import {
   COMPARISON_ROWS,
   QUICKSTART_STEPS,
   SEO_GUIDE_CARDS,
+  TIER1_RELEASE_HIGHLIGHTS,
   type ArchitectureCard,
   type CapabilityIconId,
 } from '../data/pages.ts';
@@ -218,6 +219,56 @@ export function HomePage() {
                   </li>
                 ))}
               </ul>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* What's New in v1.1.0 Visual Showcase */}
+      <section aria-labelledby="whats-new-heading" className="space-y-5">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2 text-xs font-mono text-cyan-300 bg-cyan-950/60 border border-cyan-500/30 rounded-full px-3 py-1">
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>New in v{PRODUCT_FACTS.version}</span>
+          </div>
+          <h2
+            id="whats-new-heading"
+            className="text-2xl sm:text-3xl font-bold tracking-tight text-white"
+          >
+            Power-User Hygiene, Ghost Scanner &amp; Win32 Hunter Mode
+          </h2>
+          <p className="text-sm sm:text-base text-slate-300 max-w-3xl">
+            Every v{PRODUCT_FACTS.version} capability ships free under the MIT License — including Startup/Tasks/Context Menu control, Orphaned Leftover scanning, Hunter Mode, and live in-app update progress.
+          </p>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-2">
+          {TIER1_RELEASE_HIGHLIGHTS.map((item) => (
+            <article
+              key={item.id}
+              className="rounded-2xl border border-white/10 bg-[#111726] overflow-hidden flex flex-col justify-between hover:border-cyan-500/40 transition-colors"
+            >
+              <div className="border-b border-white/10 bg-[#090D16]">
+                <picture>
+                  <source srcSet={`/images/${item.imageBase}.webp`} type="image/webp" />
+                  <img
+                    src={`/images/${item.imageBase}.png`}
+                    alt={item.alt}
+                    width={1280}
+                    height={820}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-auto block"
+                  />
+                </picture>
+              </div>
+              <div className="p-5 space-y-2">
+                <span className="inline-block text-xs font-mono text-cyan-300 bg-cyan-950/60 border border-cyan-500/30 rounded-full px-2.5 py-0.5">
+                  {item.badge}
+                </span>
+                <h3 className="text-lg font-bold text-white">{item.title}</h3>
+                <p className="text-sm text-slate-300 leading-relaxed">{item.description}</p>
+              </div>
             </article>
           ))}
         </div>

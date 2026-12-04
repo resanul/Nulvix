@@ -91,6 +91,30 @@ Unlike bloated commercial uninstallers that spam upgrade promotions or hog syste
 
 ---
 
+### 8. Startup, Scheduled Tasks & Explorer Context Menu Manager *(New in v1.1.0)*
+*Disable auto-start bloat (`HKCU/HKLM Run` & Startup folders), hidden third-party Scheduled Tasks, and cluttered File Explorer right-click entries with `Missing File` and `Protected` OS safeguards.*
+![Startup, Tasks and Context Menu Manager](docs/images/08-startup-tasks-context.png)
+
+---
+
+### 9. Orphaned Leftovers & Ghost App Scanner *(New in v1.1.0)*
+*Discover broken Uninstall registry entries and stale AppData/ProgramData folders left behind by apps removed before Nulvix — with every cleanup backed up to Quarantine Vault for 1-click Undo.*
+![Orphaned Leftovers Scanner](docs/images/09-orphaned-traces.png)
+
+---
+
+### 10. Win32 Hunter Mode — Drag Crosshair to Any Window *(New in v1.1.0)*
+*Drag a floating desktop crosshair onto any running window to resolve its process, executable path, publisher, SHA-256 fingerprint + 1-click VirusTotal check, and trigger Uninstall, Force Unlock, Open Location, or Process Termination.*
+![Hunter Mode Target Inspector](docs/images/10-hunter-mode.png)
+
+---
+
+### 11. In-App Auto-Updater with Live `%` Progress Bar & Release Notes *(New in v1.1.0)*
+*Checks official GitHub Releases automatically (with HTML fallback when API is rate-limited), displays full release notes inside the app, and streams real-time download progress (`%` & `MB / Total MB`) before launching the verified Setup wizard.*
+![In-App Auto-Updater Progress Bar](docs/images/11-updater-progress.png)
+
+---
+
 ## 🚀 Key Features
 
 ### 🖥️ 1. Separate Programs & Windows Apps Management
@@ -126,7 +150,26 @@ Unlike bloated commercial uninstallers that spam upgrade promotions or hog syste
 
 ### 🔓 6. Force & Process Unlocker
 - Powered by the Windows **Restart Manager API** (`rstrtmgr.dll`).
-- Identifies and terminates stubborn locking handles, background processes, and loaded DLLs holding locks on files targeted for deletion.
+- Identifies and terminates stubborn locking handles, background processes, and loaded DLLs holding locks on files targeted for deletion, with boot-time `MoveFileExW` scheduling for kernel-locked remnants.
+
+### 🚀 7. Startup, Scheduled Tasks & Explorer Context Menu Manager *(v1.1.0)*
+- **Startup Apps:** Lists `HKCU`/`HKLM` `Run` & `RunOnce` entries plus User/All-Users Startup folder shortcuts, highlights `Missing File` dead entries, and toggles via native `StartupApproved\Run` without destroying entries.
+- **Scheduled Tasks:** Parses Windows Task Scheduler (`schtasks.exe`) to surface third-party background updaters with Enable/Disable/Delete controls while locking `\Microsoft\Windows\*` OS tasks.
+- **Explorer Context Menu:** Audits `*\shell`, `Directory\shell`, `Directory\Background\shell`, and `ContextMenuHandlers` with non-destructive `LegacyDisable` toggle or safe removal.
+
+### 👻 8. Orphaned Leftovers & Ghost App Scanner *(v1.1.0)*
+- Detects **Broken/Ghost Uninstall Registry Entries** whose install folder and uninstaller binary no longer exist on disk.
+- Scans `%LocalAppData%`, `%AppData%`, and `%ProgramData%` for stale, unmatched folders left behind by previously uninstalled software — strictly excluding Windows, browser, GPU driver, and runtime folders via `SafetyGuard`.
+- Grades items into `Safe` and `Review` tiers and archives every removed item into **Quarantine Vault** for 1-click Undo.
+
+### 🎯 9. Win32 Hunter Mode & Security Inspection *(v1.1.0)*
+- Click **Hunter Mode** in the sidebar to summon a floating desktop crosshair overlay.
+- Drag and drop onto any open window (`WindowFromPoint` + `GetWindowThreadProcessId`) to inspect process name, PID, publisher, executable path, and **SHA-256 hash** with a **1-click VirusTotal lookup**.
+- Immediately **Uninstall** the matched application, send its folder to **Force & Unlocker**, **Open File Location**, or safely **Terminate** non-critical processes.
+
+### 🔄 10. Built-In Auto-Updater & Adaptive Light/Dark UI *(v1.0.6 – v1.1.0)*
+- **Live Download Progress Bar:** Streams real-time `%` progress, `MB / Total MB` counter, and phase status (`Connecting → Downloading → Verifying → Launching`) over WebView2 events, verifying Windows PE `'MZ'` headers before launching the upgrade wizard.
+- **Adaptive Light & Dark Contrast:** Uses semantic `light-dark()` CSS tokens across every panel, modal, badge, and code fingerprint block for crisp WCAG AA/AAA readability in both Light and Dark themes.
 
 ---
 
@@ -146,11 +189,14 @@ Nulvix is engineered with a modular, decoupling pattern combining the raw power 
 ├────────────────────────────────────────────────────────┤
 │                     Nulvix.Core                     │
 │  • DiscoveryService (ARP Registry, MSI, UWP, Winget)   │
-│  • ResidualScanner (FileSystem + Registry Heuristics)  │
+│  • ResidualScanner & OrphanedTracesScanner             │
+│  • StartupManagerService (Startup, Tasks, ContextMenu) │
+│  • HunterTargetResolver (Process-to-App + SHA-256)     │
 │  • BrowserExtensionService (Chrome, Edge, Brave, FF)   │
 │  • QuarantineManager (Safe Backup & Rollback Engine)   │
 │  • InstallMonitor (Event Tracing for Windows - ETW)    │
 │  • ProcessUnlocker (Windows Restart Manager)           │
+│  • AppUpdateService (Streaming Progress & ReleaseNotes)│
 │  • IntegrityGuard (SHA-256 Attribution & Anti-Tamper)  │
 ├────────────────────────────────────────────────────────┤
 │                   Nulvix.Helper                     │
@@ -202,12 +248,15 @@ dotnet publish src/Nulvix.App/Nulvix.App.csproj -c Release -r win-x64 --self-con
 
 ## 🧪 Unit Testing
 
-Nulvix includes an automated test suite verifying:
+Nulvix includes an automated **65-test xUnit suite** verifying:
 - ARP Registry parsing & duplicate deduplication
 - UWP Package enumeration & system app boundary safety
-- Heuristic residual scoring & protected path filtering
+- Heuristic residual scoring, orphaned trace detection & protected path filtering
+- Startup, Scheduled Tasks (`schtasks` CSV parsing) & Context Menu safety guards
+- Hunter Mode process-to-app resolution & SHA-256 hashing
 - Browser extension manifest parsing & localized metadata extraction
 - Quarantine backup integrity & restoration paths
+- Auto-updater semver parsing, streaming progress reporting & HTML release-notes extraction
 
 Run the tests anytime using:
 ```bash
