@@ -43,17 +43,23 @@ public class Tier3TrustAndHygieneTests
             var missingInfo = BinaryTrustInspector.InspectApp(missingApp);
             Assert.Equal(BinaryTrustStatus.MissingBinary, missingInfo.Status);
 
-            var notepadPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "System32", "notepad.exe");
-            if (File.Exists(notepadPath))
+            var signedExe = new[]
             {
-                var notepadApp = new InstalledApp
+                Environment.ProcessPath,
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "dotnet", "dotnet.exe"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Git", "cmd", "git.exe")
+            }.FirstOrDefault(p => !string.IsNullOrWhiteSpace(p) && File.Exists(p) && p!.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && !p.Contains("testhost", StringComparison.OrdinalIgnoreCase));
+
+            if (signedExe is not null)
+            {
+                var signedApp = new InstalledApp
                 {
-                    Id = "Win32:Notepad",
-                    DisplayName = "Notepad",
+                    Id = "Win32:Dotnet",
+                    DisplayName = ".NET Runtime Host",
                     Source = AppSource.Win32Registry64,
-                    DisplayIcon = notepadPath
+                    DisplayIcon = signedExe
                 };
-                var signedInfo = BinaryTrustInspector.InspectApp(notepadApp);
+                var signedInfo = BinaryTrustInspector.InspectApp(signedApp);
                 Assert.Equal(BinaryTrustStatus.VerifiedSigned, signedInfo.Status);
                 Assert.False(string.IsNullOrWhiteSpace(signedInfo.SignerSubject));
                 Assert.NotNull(signedInfo.Sha256);
