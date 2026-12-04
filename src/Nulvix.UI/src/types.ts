@@ -306,3 +306,38 @@ export interface ExportAppListResult {
   appCount: number;
   error?: string | null;
 }
+
+export type BinaryTrustStatus = 'VerifiedSigned' | 'Unsigned' | 'MissingBinary' | 'Unknown';
+
+export interface BinaryTrustInfo {
+  appId: string;
+  appName: string;
+  executablePath?: string | null;
+  status: BinaryTrustStatus;
+  signerSubject?: string | null;
+  signerThumbprint?: string | null;
+  sha256?: string | null;
+  note?: string | null;
+}
+
+export interface ShellIntegrationStatus {
+  isEnabled: boolean;
+  executablePath: string;
+  error?: string | null;
+}
+
+export type SafeHygieneKind = 'BrokenShortcut' | 'EmptyFolder' | 'StaleTempFile';
+
+export interface SafeHygieneItem {
+  id: string;
+  kind: SafeHygieneKind;
+  displayName: string;
+  targetPath: string;
+  sizeBytes: number;
+  reason: string;
+}
+
+export interface ShellLaunchContext {
+  mode?: 'unlock' | 'uninstall' | string | null;
+  targetPath?: string | null;
+}

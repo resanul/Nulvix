@@ -32,11 +32,13 @@ import { BrowserExtensionsView } from './BrowserExtensionsView';
 import { StartupAndTasksView } from './StartupAndTasksView';
 import { OrphanedScannerView } from './OrphanedScannerView';
 import { DebloatPresetsView } from './DebloatPresetsView';
+import { SystemHygieneView } from './SystemHygieneView';
 import { HunterTargetModal } from './HunterTargetModal';
 import { UpdateModal } from './UpdateModal';
 import { NulvixLogo } from './NulvixLogo';
 import type {
   AppSettings,
+  BinaryTrustInfo,
   BrowserExtension,
   HunterTargetInfo,
   InstalledApp,
@@ -45,6 +47,7 @@ import type {
   LockingProcessInfo,
   QuarantinedEntry,
   RollbackTransaction,
+  ShellIntegrationStatus,
   UninstallManifest,
   UninstallQueueOptions,
   UpdateDownloadProgress,
@@ -68,6 +71,7 @@ type NavTab =
   | 'startup-tasks'
   | 'orphaned'
   | 'debloat'
+  | 'hygiene'
   | 'monitor'
   | 'force'
   | 'rollback'
@@ -170,6 +174,9 @@ export default function App() {
 
   const [integrityReport, setIntegrityReport] = useState<IntegrityReport | null>(null);
   const [copiedAppHash, setCopiedAppHash] = useState(false);
+  const [trustInspection, setTrustInspection] = useState<BinaryTrustInfo | null>(null);
+  const [shellStatus, setShellStatus] = useState<ShellIntegrationStatus | null>(null);
+  const [shellBusy, setShellBusy] = useState(false);
   const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
   const [updateModalOpen, setUpdateModalOpen] = useState(false);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
@@ -237,6 +244,19 @@ export default function App() {
     });
     void api.getIntegrityReport().then((rep) => {
       if (rep) setIntegrityReport(rep);
+    }).catch(() => {});
+    void api.getShellIntegrationStatus().then((st) => {
+      if (st) setShellStatus(st);
+    }).catch(() => {});
+    void api.getLaunchContext().then((ctx) => {
+      if (ctx?.targetPath) {
+        setForcePath(ctx.targetPath);
+        setTab('force');
+        setBanner({
+          kind: 'info',
+          text: `Loaded Windows context menu target (${ctx.mode ?? 'inspect'}): ${ctx.targetPath}`
+        });
+      }
     }).catch(() => {});
 
     const timer = window.setTimeout(() => {
@@ -801,6 +821,7 @@ export default function App() {
     { id: 'startup-tasks', label: 'Startup & Tasks', icon: Rocket },
     { id: 'orphaned', label: 'Orphaned Traces', icon: Ghost },
     { id: 'debloat', label: 'Win11 Debloat', icon: Sparkles },
+    { id: 'hygiene', label: 'System Hygiene', icon: RefreshCw },
     { id: 'monitor', label: 'Install Monitor', icon: Activity },
     { id: 'force', label: 'Force & Unlocker', icon: Flame },
     { id: 'rollback', label: 'Quarantine & Undo', icon: ArchiveRestore },
@@ -884,7 +905,7 @@ export default function App() {
         <div className="text-[11px] px-2 pt-4 border-t space-y-2" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
           <div className="flex items-center justify-between gap-2">
             <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-              Nulvix v{updateInfo?.currentVersion ?? '1.2.0'}
+              Nulvix v{updateInfo?.currentVersion ?? '1.3.0'}
             </span>
             <button
               type="button"
@@ -1087,7 +1108,7 @@ export default function App() {
                   <col style={{ width: colWidths.source }} />
                   <col style={{ width: colWidths.size }} />
                   <col style={{ width: colWidths.date }} />
-                  <col style={{ width: 96 }} />
+                  <col style={{ width: 132 }} />
                 </colgroup>
                 <thead>
                   <tr className="border-b text-xs select-none" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
@@ -1288,15 +1309,33 @@ export default function App() {
                           {formatDate(app.installDate)}
                         </td>
                         <td className="px-3 py-2.5 text-right">
-                          <button
-                            type="button"
-                            onClick={() => void openUninstallModal(app)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium min-h-8 border hover:opacity-85"
-                            style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)' }}
-                          >
-                            <Trash2 className="w-3.5 h-3.5 text-rose-500" aria-hidden="true" />
-                            <span>Uninstall</span>
-                          </button>
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            {tab === 'programs' && (
+                              <button
+                                type="button"
+                                title="Inspect Authenticode signature & VirusTotal SHA-256"
+                                aria-label={`Inspect trust and SHA-256 for ${app.displayName}`}
+                                onClick={() => {
+                                  void api.inspectAppTrust(app).then((info) => {
+                                    if (info) setTrustInspection(info);
+                                  }).catch((e) => setBanner({ kind: 'error', text: (e as Error).message }));
+                                }}
+                                className="inline-flex items-center justify-center w-8 h-8 rounded-md border hover:opacity-85"
+                                style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)', color: 'var(--info-text)' }}
+                              >
+                                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => void openUninstallModal(app)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium min-h-8 border hover:opacity-85"
+                              style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)' }}
+                            >
+                              <Trash2 className="w-3.5 h-3.5 text-rose-500" aria-hidden="true" />
+                              <span>Uninstall</span>
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))
@@ -1326,6 +1365,14 @@ export default function App() {
               setBanner({ kind: 'info', text: `Successfully uninstalled ${removed} of ${exts.length} browser extension(s).` });
               await refreshExtensions();
             }}
+          />
+        )}
+
+        {tab === 'hygiene' && (
+          <SystemHygieneView
+            createRestorePoint={settings.createRestorePointByDefault}
+            onStatusBanner={(kind, text) => setBanner({ kind, text })}
+            onCleaned={() => void refreshSecondaryData()}
           />
         )}
 
@@ -1624,6 +1671,14 @@ export default function App() {
           />
         )}
 
+        {tab === 'hygiene' && (
+          <SystemHygieneView
+            createRestorePoint={settings.createRestorePointByDefault}
+            onStatusBanner={(kind, text) => setBanner({ kind, text })}
+            onCleaned={() => void refreshSecondaryData()}
+          />
+        )}
+
         {tab === 'settings' && (
           <section className="space-y-5 max-w-2xl">
             <div>
@@ -1681,6 +1736,33 @@ export default function App() {
                     />
                   </label>
                 ))}
+                <label className="flex items-center justify-between gap-4 cursor-pointer">
+                  <span>
+                    Add &ldquo;Uninstall with Nulvix&rdquo; &amp; &ldquo;Unlock &amp; Delete&rdquo; to Windows right-click menu
+                  </span>
+                  <input
+                    type="checkbox"
+                    disabled={shellBusy}
+                    checked={Boolean(shellStatus?.isEnabled)}
+                    onChange={(e) => {
+                      const next = e.target.checked;
+                      setShellBusy(true);
+                      void api.setShellIntegrationEnabled(next).then((res) => {
+                        setShellStatus(res);
+                        if (res.error) {
+                          setBanner({ kind: 'error', text: res.error });
+                        } else {
+                          setBanner({
+                            kind: 'info',
+                            text: res.isEnabled
+                              ? 'Windows Explorer right-click integration enabled (Uninstall / Unlock & Delete).'
+                              : 'Windows Explorer right-click integration removed cleanly.'
+                          });
+                        }
+                      }).finally(() => setShellBusy(false));
+                    }}
+                  />
+                </label>
               </div>
             </div>
 
@@ -1695,7 +1777,7 @@ export default function App() {
                     <h2 className="text-sm font-semibold flex items-center gap-2">
                       Nulvix Uninstaller
                       <span className="badge-info text-[10px] px-2 py-0.5 rounded-full font-mono border font-semibold">
-                        v{updateInfo?.currentVersion ?? '1.2.0'} • Verified
+                        v{updateInfo?.currentVersion ?? '1.3.0'} • Verified
                       </span>
                     </h2>
                     <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
@@ -1848,7 +1930,7 @@ export default function App() {
                 <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                   {updateInfo?.updateAvailable
                     ? `A new release (v${updateInfo.latestVersion}) is ready to download & install.`
-                    : `Current installed version: v${updateInfo?.currentVersion ?? '1.2.0'}`}
+                    : `Current installed version: v${updateInfo?.currentVersion ?? '1.3.0'}`}
                 </p>
               </div>
               <button
@@ -1995,6 +2077,98 @@ export default function App() {
         }}
         onClose={() => setHunterTarget(null)}
       />
+
+      {trustInspection && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="trust-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ backgroundColor: 'rgba(5, 8, 15, 0.72)' }}
+        >
+          <div
+            className="w-full max-w-lg rounded-xl border p-5 space-y-4 shadow-2xl"
+            style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-color)' }}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 id="trust-modal-title" className="text-base font-bold flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4" style={{ color: 'var(--info-text)' }} />
+                  <span>{trustInspection.appName}</span>
+                </h2>
+                <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                  Authenticode Signature &amp; SHA-256 Binary Verification
+                </p>
+              </div>
+              <span
+                className={`text-xs px-2.5 py-0.5 rounded-full border font-semibold ${
+                  trustInspection.status === 'VerifiedSigned'
+                    ? 'badge-success'
+                    : trustInspection.status === 'Unsigned'
+                      ? 'badge-warning'
+                      : 'badge-danger'
+                }`}
+              >
+                {trustInspection.status === 'VerifiedSigned'
+                  ? 'Verified Signed'
+                  : trustInspection.status === 'Unsigned'
+                    ? 'Unsigned Binary'
+                    : trustInspection.status}
+              </span>
+            </div>
+
+            <div className="p-3 rounded-lg border text-xs space-y-1.5" style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-color)' }}>
+              {trustInspection.signerSubject && (
+                <div>
+                  <span style={{ color: 'var(--text-secondary)' }}>Signer: </span>
+                  <span className="font-semibold">{trustInspection.signerSubject}</span>
+                </div>
+              )}
+              {trustInspection.executablePath && (
+                <div className="font-mono text-[11px] break-all" style={{ color: 'var(--text-secondary)' }}>
+                  Path: {trustInspection.executablePath}
+                </div>
+              )}
+              {trustInspection.sha256 && (
+                <div
+                  className="p-2 rounded border font-mono text-[10px] break-all select-all"
+                  style={{ backgroundColor: 'var(--bg-code)', color: 'var(--text-code)', borderColor: 'var(--border-color)' }}
+                >
+                  SHA-256: {trustInspection.sha256}
+                </div>
+              )}
+              {trustInspection.note && (
+                <div className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                  {trustInspection.note}
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {trustInspection.sha256 && (
+                <a
+                  href={`https://www.virustotal.com/gui/file/${encodeURIComponent(trustInspection.sha256)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="badge-success inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold hover:opacity-90"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>Check on VirusTotal</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => setTrustInspection(null)}
+                className="px-3.5 py-1.5 rounded-lg border text-xs font-medium"
+                style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)' }}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

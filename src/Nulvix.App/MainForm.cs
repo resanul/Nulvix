@@ -9,6 +9,7 @@ using Nulvix.Core.Abstractions;
 using Nulvix.Core.Cli;
 using Nulvix.Core.Debloat;
 using Nulvix.Core.Discovery;
+using Nulvix.Core.Hygiene;
 using Nulvix.Core.Installers;
 using Nulvix.Core.Ipc;
 using Nulvix.Core.Models;
@@ -51,15 +52,21 @@ public sealed class MainForm : Form
     private readonly StartupManagerService _startupManager = new();
     private readonly OrphanedTracesScanner _orphanedScanner;
     private readonly WindowsDebloatPresetService _debloatPresets = new();
+    private readonly SafeHygieneScanner _safeHygiene;
+    private readonly ShellIntegrationService _shellIntegration = new();
     private readonly AppUpdateService _updater = new();
     private readonly bool _smokeTestMode;
+    private string? _initialShellMode;
+    private string? _initialShellTarget;
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
 
-    public MainForm(bool smokeTestMode = false)
+    public MainForm(bool smokeTestMode = false, string? initialShellMode = null, string? initialShellTarget = null)
     {
         _smokeTestMode = smokeTestMode;
+        _initialShellMode = initialShellMode;
+        _initialShellTarget = initialShellTarget;
         Text = "Nulvix Uninstaller";
         Width = 1240;
         Height = 800;
@@ -79,6 +86,7 @@ public sealed class MainForm : Form
         _browserExt = new BrowserExtensionService(_fs);
         _scanner = new LeftoverScanner(_fs, _reg, _svc, _tasks, _safety);
         _orphanedScanner = new OrphanedTracesScanner(_safety);
+        _safeHygiene = new SafeHygieneScanner(_safety);
         _rollback = new RollbackEngine(_fs, _reg, _svc, _tasks, _rp, _safety);
         _unlocker = new WindowsLockedFileUnlocker(_fs, _safety);
 
@@ -319,6 +327,12 @@ public sealed class MainForm : Form
                 "openPathInExplorer" => HandleOpenPathInExplorer(pElem),
                 "getDebloatPresets" => HandleGetDebloatPresets(pElem),
                 "exportAppList" => HandleExportAppList(pElem),
+                "inspectAppTrust" => HandleInspectAppTrust(pElem),
+                "getShellIntegrationStatus" => _shellIntegration.GetStatus(Environment.ProcessPath),
+                "setShellIntegrationEnabled" => HandleSetShellIntegrationEnabled(pElem),
+                "scanSafeHygiene" => await Task.Run(() => _safeHygiene.Scan()),
+                "cleanSafeHygiene" => await HandleCleanSafeHygieneAsync(pElem),
+                "getLaunchContext" => HandleGetLaunchContext(),
                 _ => throw new InvalidOperationException($"Unknown host method '{method}'.")
             };
 
@@ -846,6 +860,34 @@ public sealed class MainForm : Form
         var content = NulvixCliParser.FormatAppExport(apps, format);
         File.WriteAllText(dlg.FileName, content, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
         return new ExportAppListResult(Saved: true, Path: dlg.FileName, Format: format, AppCount: apps.Count);
+    }
+
+    private BinaryTrustInfo HandleInspectAppTrust(JsonElement p)
+    {
+        var app = p.GetProperty("app").Deserialize<InstalledApp>(JsonOpts)!;
+        return Nulvix.Core.Security.BinaryTrustInspector.InspectApp(app);
+    }
+
+    private ShellIntegrationStatus HandleSetShellIntegrationEnabled(JsonElement p)
+    {
+        var enabled = p.TryGetProperty("enabled", out var enEl) && enEl.GetBoolean();
+        return _shellIntegration.SetEnabled(enabled, Environment.ProcessPath);
+    }
+
+    private Task<RollbackTransaction> HandleCleanSafeHygieneAsync(JsonElement p)
+    {
+        var items = p.GetProperty("items").Deserialize<List<SafeHygieneItem>>(JsonOpts) ?? [];
+        var createRestore = p.TryGetProperty("createRestorePoint", out var rpEl) && rpEl.GetBoolean();
+
+        return Task.Run(() => _safeHygiene.Clean(items, _rollback, createRestore));
+    }
+
+    private ShellLaunchContext HandleGetLaunchContext()
+    {
+        var ctx = new ShellLaunchContext(_initialShellMode, _initialShellTarget);
+        _initialShellMode = null;
+        _initialShellTarget = null;
+        return ctx;
     }
 
     private void PostEvent(string eventName, object? data)

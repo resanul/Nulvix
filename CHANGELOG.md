@@ -2,6 +2,14 @@
 
 All notable releases and improvements to **Nulvix Uninstaller** are documented below.
 
+## v1.3.0
+### What's New
+- **Authenticode Digital Signature & 1-Click VirusTotal App Trust:** Added an embedded Trust shield inspector button on every Desktop Program row to inspect Authenticode certificate subject, missing binary status, and live SHA-256 checksum with 1-click VirusTotal lookup.
+- **Optional Windows Explorer Right-Click Integration:** Added a zero-UAC per-user (`HKCU\Software\Classes`) toggle in **Settings** to add `"Uninstall with Nulvix"` and `"Unlock & Delete with Nulvix"` directly onto `.exe`, `.lnk`, and folder right-click menus (`--shell-uninstall`, `--shell-unlock`).
+- **Safe System Hygiene Cleaner:** Added a conservative, zero-registry **System Hygiene** tab to safely clean stale `%TEMP%` files (>7 days), empty leftover AppData folders, and broken `.lnk` shortcuts backed by Quarantine Vault 1-click Undo.
+
+**Full Changelog:** https://github.com/resanul/Nulvix/compare/v1.2.0...v1.3.0
+
 ## v1.2.0
 ### What's New
 - **Unified Steam, Epic Games, Scoop, Chocolatey & Portable App Detection:** Discovers Steam `libraryfolders.vdf` / `appmanifest_*.acf` games, Epic Games `.item` installs, Scoop & Chocolatey packages, and standalone Portable apps right inside Installed Programs with a new **Games & CLI** quick filter pill.

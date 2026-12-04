@@ -44,6 +44,23 @@ internal static class Program
         }
 
         var isSmokeTest = args.Any(a => a.Equals("--smoke-test", StringComparison.OrdinalIgnoreCase));
+        string? shellMode = null;
+        string? shellTarget = null;
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (args[i].Equals("--shell-unlock", StringComparison.OrdinalIgnoreCase))
+            {
+                shellMode = "unlock";
+                shellTarget = args[i + 1];
+                break;
+            }
+            if (args[i].Equals("--shell-uninstall", StringComparison.OrdinalIgnoreCase))
+            {
+                shellMode = "uninstall";
+                shellTarget = args[i + 1];
+                break;
+            }
+        }
 
         Mutex? mutex = null;
         if (!isSmokeTest)
@@ -86,7 +103,7 @@ internal static class Program
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             };
-            Application.Run(new MainForm(isSmokeTest));
+            Application.Run(new MainForm(isSmokeTest, shellMode, shellTarget));
         }
         finally
         {

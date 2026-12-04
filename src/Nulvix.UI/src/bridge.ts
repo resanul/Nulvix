@@ -1,6 +1,7 @@
 import type {
   AppSettings,
   AppUninstallOutcome,
+  BinaryTrustInfo,
   BrowserExtension,
   ContextMenuEntry,
   DebloatPresetItem,
@@ -12,7 +13,10 @@ import type {
   LockingProcessInfo,
   OrphanedTraceItem,
   RollbackTransaction,
+  SafeHygieneItem,
   ScheduledTaskEntry,
+  ShellIntegrationStatus,
+  ShellLaunchContext,
   StartupEntry,
   SystemHygieneActionResult,
   UninstallManifest,
@@ -595,13 +599,13 @@ async function mockPreviewHandler<T>(method: string, params?: unknown): Promise<
       } as T;
     case 'checkForUpdates':
       return {
-        currentVersion: '1.2.0',
-        latestVersion: '1.2.0',
+        currentVersion: '1.3.0',
+        latestVersion: '1.3.0',
         updateAvailable: false,
-        releaseTag: 'v1.2.0',
+        releaseTag: 'v1.3.0',
         releaseUrl: 'https://github.com/resanul/Nulvix/releases/latest',
-        downloadUrl: 'https://github.com/resanul/Nulvix/releases/download/v1.2.0/Nulvix-Setup-v1.2.0.exe',
-        installerFileName: 'Nulvix-Setup-v1.2.0.exe',
+        downloadUrl: 'https://github.com/resanul/Nulvix/releases/download/v1.3.0/Nulvix-Setup-v1.3.0.exe',
+        installerFileName: 'Nulvix-Setup-v1.3.0.exe',
         installerSizeBytes: 57917575,
         releaseNotes: 'Browser Preview Mode: App is up to date.',
         publishedAt: new Date().toISOString(),
@@ -878,6 +882,85 @@ async function mockPreviewHandler<T>(method: string, params?: unknown): Promise<
         appCount: p?.apps?.length ?? 0
       } as T;
     }
+    case 'inspectAppTrust': {
+      const p = params as { app?: InstalledApp } | undefined;
+      const app = p?.app;
+      const isSigned = !(app?.displayName ?? '').toLowerCase().includes('portable');
+      return {
+        appId: app?.id ?? 'unknown',
+        appName: app?.displayName ?? 'Unknown Application',
+        executablePath: app?.installLocation
+          ? `${app.installLocation}\\app.exe`
+          : 'C:\\Program Files\\Application\\app.exe',
+        status: isSigned ? 'VerifiedSigned' : 'Unsigned',
+        signerSubject: isSigned ? (app?.publisher || 'Verified Software Publisher') : null,
+        signerThumbprint: isSigned ? '3F8B9C12A40E7761D2E9B45C0871A2F49D6C0E11' : null,
+        sha256: '062587e7b61017bea740d56acdc1e2ce8a516928804384e9db9d085bd8a3e5cc',
+        note: isSigned
+          ? 'Embedded Authenticode digital signature found.'
+          : 'No Authenticode signature embedded in executable.'
+      } as T;
+    }
+    case 'getShellIntegrationStatus':
+      return {
+        isEnabled: false,
+        executablePath: 'C:\\Program Files\\Nulvix\\Nulvix.exe'
+      } as T;
+    case 'setShellIntegrationEnabled': {
+      const p = params as { enabled?: boolean } | undefined;
+      return {
+        isEnabled: Boolean(p?.enabled),
+        executablePath: 'C:\\Program Files\\Nulvix\\Nulvix.exe'
+      } as T;
+    }
+    case 'scanSafeHygiene':
+      return [
+        {
+          id: 'Lnk:OldInstaller',
+          kind: 'BrokenShortcut',
+          displayName: 'Old App Studio Launcher',
+          targetPath: 'C:\\Users\\User\\Desktop\\Old App Studio.lnk',
+          sizeBytes: 2048,
+          reason: "Shortcut points to missing target 'C:\\Program Files\\Old App\\studio.exe'."
+        },
+        {
+          id: 'Empty:LegacyVendor',
+          kind: 'EmptyFolder',
+          displayName: 'LegacyVendorEmptyDir',
+          targetPath: 'C:\\Users\\User\\AppData\\Local\\LegacyVendorEmptyDir',
+          sizeBytes: 0,
+          reason: 'Empty leftover application folder with zero files or subdirectories.'
+        },
+        {
+          id: 'Temp:StaleSetup',
+          kind: 'StaleTempFile',
+          displayName: 'setup-cache-20261101.tmp',
+          targetPath: 'C:\\Users\\User\\AppData\\Local\\Temp\\setup-cache-20261101.tmp',
+          sizeBytes: 48_234_496,
+          reason: 'Unused temporary file older than 7 days (last modified 2026-11-01).'
+        },
+        {
+          id: 'Temp:CrashDump',
+          kind: 'StaleTempFile',
+          displayName: 'updater-installer.msi.tmp',
+          targetPath: 'C:\\Users\\User\\AppData\\Local\\Temp\\updater-installer.msi.tmp',
+          sizeBytes: 19_400_000,
+          reason: 'Unused temporary file older than 7 days (last modified 2026-11-12).'
+        }
+      ] as T;
+    case 'cleanSafeHygiene':
+      return {
+        transactionId: `hygiene-${Date.now()}`,
+        appId: 'SafeSystemHygiene',
+        appName: 'Safe System Hygiene',
+        createdAtUtc: new Date().toISOString(),
+        status: 'Completed',
+        quarantineDirectory: 'C:\\Users\\User\\AppData\\Local\\Nulvix\\Quarantine\\hygiene',
+        entries: [],
+        errors: []
+      } as T;
+    case 'getLaunchContext':
+      return { mode: null, targetPath: null } as T;
     default:
       return null as T;
   }
@@ -983,5 +1066,15 @@ export const api = {
   getDebloatPresets: (allApps: InstalledApp[]) =>
     invokeHost<DebloatPresetItem[]>('getDebloatPresets', { allApps }),
   exportAppList: (apps: InstalledApp[], format: 'json' | 'csv' | 'winget') =>
-    invokeHost<ExportAppListResult>('exportAppList', { apps, format })
+    invokeHost<ExportAppListResult>('exportAppList', { apps, format }),
+  inspectAppTrust: (app: InstalledApp) =>
+    invokeHost<BinaryTrustInfo>('inspectAppTrust', { app }),
+  getShellIntegrationStatus: () =>
+    invokeHost<ShellIntegrationStatus>('getShellIntegrationStatus'),
+  setShellIntegrationEnabled: (enabled: boolean) =>
+    invokeHost<ShellIntegrationStatus>('setShellIntegrationEnabled', { enabled }),
+  scanSafeHygiene: () => invokeHost<SafeHygieneItem[]>('scanSafeHygiene'),
+  cleanSafeHygiene: (items: SafeHygieneItem[], createRestorePoint: boolean) =>
+    invokeHost<RollbackTransaction>('cleanSafeHygiene', { items, createRestorePoint }),
+  getLaunchContext: () => invokeHost<ShellLaunchContext>('getLaunchContext')
 };
