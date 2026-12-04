@@ -1,0 +1,86 @@
+name: Build & Test Nulvix Linux
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/Nulvix.Linux.Core/**'
+      - 'src/Nulvix.Linux.Cli/**'
+      - 'tests/Nulvix.Linux.Tests/**'
+      - 'Nulvix.Linux.sln'
+      - 'packaging/linux/**'
+      - '.github/workflows/linux-ci.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'src/Nulvix.Linux.Core/**'
+      - 'src/Nulvix.Linux.Cli/**'
+      - 'tests/Nulvix.Linux.Tests/**'
+      - 'Nulvix.Linux.sln'
+      - 'packaging/linux/**'
+      - '.github/workflows/linux-ci.yml'
+  workflow_dispatch:
+
+jobs:
+  linux-build-test-package:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install RPM packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm
+
+      - name: Restore & Run Nulvix.Linux.Tests
+        run: |
+          dotnet restore Nulvix.Linux.sln
+          dotnet test Nulvix.Linux.sln --no-restore --configuration Release --verbosity normal
+
+      - name: Publish Single-File Linux CLI (linux-x64)
+        run: |
+          dotnet publish src/Nulvix.Linux.Cli/Nulvix.Linux.Cli.csproj \
+            -c Release \
+            -r linux-x64 \
+            --self-contained true \
+            -p:PublishSingleFile=true \
+            -p:PublishTrimmed=false \
+            -o publish/linux-x64
+
+      - name: Build .deb, .rpm & .tar.gz Packages
+        run: |
+          sed -i 's/\r$//' packaging/linux/build-packages.sh
+          chmod +x packaging/linux/build-packages.sh
+          bash packaging/linux/build-packages.sh "2.0.0-alpha.1" "publish/linux-x64" "publish/linux-packages"
+
+      - name: Smoke Test Generated .deb Installation & Verify .rpm Payload
+        run: |
+          DEB_PATH="$(ls publish/linux-packages/Nulvix-cli-*.deb | head -n 1)"
+          RPM_PATH="$(ls publish/linux-packages/Nulvix-cli-*.rpm | head -n 1)"
+
+          sudo dpkg -i "${DEB_PATH}"
+          command -v nulvix-cli
+          nulvix-cli --version
+          nulvix-cli --distro --json
+          nulvix-cli --list --source=apt --json | head -c 500
+          echo ""
+          nulvix-cli --startup-list --json | head -c 500
+          echo ""
+          nulvix-cli --uninstall bash --source=apt --dry-run --json
+
+          echo "Inspecting RPM payload:"
+          rpm -qpl "${RPM_PATH}"
+          rpm -qpi "${RPM_PATH}"
+
+      - name: Upload Linux Packages & Checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: nulvix-linux-packages
+          path: publish/linux-packages/*

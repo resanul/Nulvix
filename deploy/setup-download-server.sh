@@ -86,8 +86,8 @@ server {
         return 200 "Nulvix Download Mirror OK\n";
     }
 
-    # Strictly allow ONLY Nulvix .exe and .zip binary downloads (read-only GET/HEAD)
-    location ~* ^/Nulvix-[A-Za-z0-9._-]+\.(exe|zip)$ {
+    # Strictly allow ONLY Nulvix installer/package binary downloads (read-only GET/HEAD)
+    location ~* ^/Nulvix-[A-Za-z0-9._-]+\.(exe|zip|deb|rpm|tar\.gz|AppImage)$ {
         limit_except GET HEAD { deny all; }
         limit_req zone=nulvix_dl_req burst=5 nodelay;
         limit_conn nulvix_dl_conn 3;
