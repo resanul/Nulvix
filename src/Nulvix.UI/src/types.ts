@@ -149,6 +149,8 @@ export interface IntegrityReport {
   signatureHash: string;
   publicKeyToken: string;
   embeddedUiSha256: string;
+  executableSha256?: string;
+  executableFileName?: string;
   isAuthentic: boolean;
   tamperDetected: boolean;
   failureReason?: string | null;

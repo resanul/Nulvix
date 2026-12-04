@@ -74,6 +74,7 @@ public static class IntegrityGuard
 
         var isAuthentic = coreValid && appValid;
         var signatureHash = ComputeSignatureHash();
+        var (exeFileName, exeSha256) = ComputeExecutableSha256(targetApp);
 
         return new IntegrityReport(
             Creator: CreatorName,
@@ -86,7 +87,9 @@ public static class IntegrityGuard
             IsAuthentic: isAuthentic,
             TamperDetected: !isAuthentic,
             FailureReason: failureReason,
-            VerificationTimestamp: DateTime.UtcNow
+            VerificationTimestamp: DateTime.UtcNow,
+            ExecutableSha256: exeSha256,
+            ExecutableFileName: exeFileName
         );
     }
 
@@ -192,6 +195,30 @@ public static class IntegrityGuard
 
         return (true, null, digest);
     }
+
+    private static (string FileName, string Sha256Hex) ComputeExecutableSha256(Assembly? targetApp)
+    {
+        try
+        {
+            var exePath = Environment.ProcessPath;
+            if (string.IsNullOrWhiteSpace(exePath) || !File.Exists(exePath))
+            {
+                exePath = targetApp?.Location;
+            }
+            if (string.IsNullOrWhiteSpace(exePath) || !File.Exists(exePath))
+            {
+                return (string.Empty, string.Empty);
+            }
+
+            using var stream = File.OpenRead(exePath);
+            var hash = SHA256.HashData(stream);
+            return (Path.GetFileName(exePath), Convert.ToHexString(hash).ToLowerInvariant());
+        }
+        catch
+        {
+            return (string.Empty, string.Empty);
+        }
+    }
 }
 
 public sealed record IntegrityReport(
@@ -205,5 +232,7 @@ public sealed record IntegrityReport(
     bool IsAuthentic,
     bool TamperDetected,
     string? FailureReason,
-    DateTime VerificationTimestamp
+    DateTime VerificationTimestamp,
+    string ExecutableSha256 = "",
+    string ExecutableFileName = ""
 );

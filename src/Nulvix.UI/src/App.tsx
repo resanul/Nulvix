@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   ArchiveRestore,
+  Check,
   CheckCircle2,
+  Copy,
   Crosshair,
   ExternalLink,
   Flame,
@@ -156,6 +158,7 @@ export default function App() {
   });
 
   const [integrityReport, setIntegrityReport] = useState<IntegrityReport | null>(null);
+  const [copiedAppHash, setCopiedAppHash] = useState(false);
   const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
   const [updateModalOpen, setUpdateModalOpen] = useState(false);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
@@ -1643,12 +1646,59 @@ export default function App() {
                   }}
                 >
                   <div>Sig: {integrityReport?.signatureToken ?? 'NV-2026-MRK-7F9B-4D1E-8C3A-NULVIX-PROD-SIG'}</div>
+                  {integrityReport?.executableSha256 && (
+                    <div className="font-medium" style={{ color: 'var(--success-text)' }}>
+                      App Binary SHA-256 ({integrityReport.executableFileName || 'Nulvix.exe'}): {integrityReport.executableSha256}
+                    </div>
+                  )}
                   {integrityReport?.embeddedUiSha256 && (
                     <div className="font-medium" style={{ color: 'var(--info-text)' }}>
                       Embedded UI SHA-256: {integrityReport.embeddedUiSha256}
                     </div>
                   )}
                 </div>
+                {integrityReport?.executableSha256 && (
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5 font-sans">
+                    <a
+                      href={`https://www.virustotal.com/gui/file/${encodeURIComponent(integrityReport.executableSha256)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="badge-success inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-semibold hover:opacity-90 transition-opacity"
+                    >
+                      <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                      <span>Verify on VirusTotal</span>
+                      <ExternalLink className="w-3 h-3 shrink-0" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!integrityReport.executableSha256) return;
+                        void navigator.clipboard?.writeText(integrityReport.executableSha256).then(() => {
+                          setCopiedAppHash(true);
+                          window.setTimeout(() => setCopiedAppHash(false), 2000);
+                        });
+                      }}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-medium cursor-pointer transition-colors hover:opacity-90"
+                      style={{
+                        borderColor: 'var(--border-color)',
+                        backgroundColor: 'var(--bg-surface)',
+                        color: copiedAppHash ? 'var(--success-text)' : 'var(--text-primary)'
+                      }}
+                    >
+                      {copiedAppHash ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 shrink-0" />
+                          <span>Copied SHA-256</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5 shrink-0" />
+                          <span>Copy Binary SHA-256</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
                 <div className="flex justify-between items-center text-[10px] pt-1" style={{ color: 'var(--text-secondary)' }}>
                   <span>Copyright &copy; 2026 Mir Resanul Karim. All rights reserved.</span>
                   <div className="flex items-center gap-3">

@@ -483,6 +483,8 @@ async function mockPreviewHandler<T>(method: string, params?: unknown): Promise<
         signatureHash: '5C1D89A432B84FE38892A7F7C2B4B2197F9B4D1E8C3A',
         publicKeyToken: 'e8f92328119eb4c6',
         embeddedUiSha256: 'EMBEDDED-PREVIEW',
+        executableSha256: '82024d3f62cad10d24a6e7586d4f8828da4888c0d7624cdd18245830d3e2c24d',
+        executableFileName: 'Nulvix.exe',
         isAuthentic: true,
         tamperDetected: false,
         failureReason: null,

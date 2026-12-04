@@ -41,6 +41,16 @@ public class IntegrityGuardTests
     }
 
     [Fact]
+    public void VerifyIntegrity_ComputesCurrentExecutableSha256()
+    {
+        var report = IntegrityGuard.VerifyIntegrity();
+
+        Assert.False(string.IsNullOrWhiteSpace(report.ExecutableFileName));
+        Assert.Equal(64, report.ExecutableSha256.Length);
+        Assert.Matches("^[a-f0-9]{64}$", report.ExecutableSha256);
+    }
+
+    [Fact]
     public void EnforceApplicationIntegrity_BlocksForeignOrTamperedAssembly()
     {
         var ex = Assert.Throws<SecurityException>(() =>
