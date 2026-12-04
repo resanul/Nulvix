@@ -22,3 +22,11 @@ public sealed record UpdateInstallResult
     public string? InstallerPath { get; init; }
     public string? Error { get; init; }
 }
+
+public sealed record UpdateDownloadProgress
+{
+    public long BytesReceived { get; init; }
+    public long TotalBytes { get; init; }
+    public double Percent { get; init; }
+    public string Stage { get; init; } = "downloading";
+}

@@ -17,7 +17,7 @@ import {
   Trash2,
   Unlock
 } from 'lucide-react';
-import { api, hasNativeHost, mockApps } from './bridge';
+import { api, hasNativeHost, mockApps, onHostEvent } from './bridge';
 import { UninstallDialog } from './UninstallDialog';
 import { BatchUninstallDialog } from './BatchUninstallDialog';
 import { ResidualCleanedModal } from './ResidualCleanedModal';
@@ -36,6 +36,7 @@ import type {
   RollbackTransaction,
   UninstallManifest,
   UninstallQueueOptions,
+  UpdateDownloadProgress,
   UpdateInfo
 } from './types';
 
@@ -143,11 +144,13 @@ export default function App() {
   const [updateModalOpen, setUpdateModalOpen] = useState(false);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [installingUpdate, setInstallingUpdate] = useState(false);
+  const [installProgress, setInstallProgress] = useState<UpdateDownloadProgress | null>(null);
   const [installUpdateError, setInstallUpdateError] = useState<string | null>(null);
 
   const runUpdateCheck = useCallback(async (openDialog: boolean) => {
     setCheckingUpdate(true);
     setInstallUpdateError(null);
+    setInstallProgress(null);
     if (openDialog) setUpdateModalOpen(true);
     try {
       const info = await api.checkForUpdates();
@@ -176,19 +179,30 @@ export default function App() {
     if (!updateInfo?.downloadUrl) return;
     setInstallingUpdate(true);
     setInstallUpdateError(null);
+    setInstallProgress({
+      bytesReceived: 0,
+      totalBytes: updateInfo.installerSizeBytes || 0,
+      percent: 0,
+      stage: 'connecting'
+    });
     try {
       const res = await api.installUpdate(updateInfo.downloadUrl, updateInfo.installerFileName);
       if (!res.started) {
         setInstallUpdateError(res.error ?? 'Failed to start update installer.');
+        setInstallProgress(null);
       }
     } catch (e) {
       setInstallUpdateError((e as Error).message);
+      setInstallProgress(null);
     } finally {
       setInstallingUpdate(false);
     }
   }, [updateInfo]);
 
   useEffect(() => {
+    const offProgress = onHostEvent<UpdateDownloadProgress>('updateDownloadProgress', (prog) => {
+      if (prog) setInstallProgress(prog);
+    });
     void api.getIntegrityReport().then((rep) => {
       if (rep) setIntegrityReport(rep);
     }).catch(() => {});
@@ -196,7 +210,10 @@ export default function App() {
     const timer = window.setTimeout(() => {
       void runUpdateCheck(false);
     }, 1500);
-    return () => window.clearTimeout(timer);
+    return () => {
+      offProgress();
+      window.clearTimeout(timer);
+    };
   }, [runUpdateCheck]);
 
   const [theme, setTheme] = useState<ThemeChoice>(() => {
@@ -1723,6 +1740,7 @@ export default function App() {
         updateInfo={updateInfo}
         checking={checkingUpdate}
         installing={installingUpdate}
+        installProgress={installProgress}
         installError={installUpdateError}
         onCheckAgain={() => void runUpdateCheck(true)}
         onInstallUpdate={() => void handleInstallUpdate()}

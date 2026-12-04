@@ -9,6 +9,7 @@ import type {
   RollbackTransaction,
   UninstallManifest,
   UnlockAndDeleteResult,
+  UpdateDownloadProgress,
   UpdateInfo,
   UpdateInstallResult
 } from './types';
@@ -496,12 +497,25 @@ async function mockPreviewHandler<T>(method: string, params?: unknown): Promise<
         checkedAtUtc: new Date().toISOString(),
         error: null
       } as T;
-    case 'installUpdate':
+    case 'installUpdate': {
+      const total = 58154995;
+      const stages: UpdateDownloadProgress[] = [
+        { bytesReceived: 0, totalBytes: total, percent: 0, stage: 'connecting' },
+        { bytesReceived: Math.round(total * 0.28), totalBytes: total, percent: 28, stage: 'downloading' },
+        { bytesReceived: Math.round(total * 0.64), totalBytes: total, percent: 64, stage: 'downloading' },
+        { bytesReceived: total, totalBytes: total, percent: 100, stage: 'verifying' },
+        { bytesReceived: total, totalBytes: total, percent: 100, stage: 'launching' }
+      ];
+      for (const step of stages) {
+        eventListeners.get('updateDownloadProgress')?.forEach((fn) => fn(step));
+        await new Promise((r) => setTimeout(r, 180));
+      }
       return {
         started: true,
         installerPath: 'C:\\Temp\\Nulvix-Setup.exe',
         error: null
       } as T;
+    }
     default:
       return null as T;
   }

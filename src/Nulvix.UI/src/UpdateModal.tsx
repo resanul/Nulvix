@@ -8,7 +8,7 @@ import {
   Sparkles,
   X
 } from 'lucide-react';
-import type { UpdateInfo } from './types';
+import type { UpdateDownloadProgress, UpdateInfo } from './types';
 import { useDraggableDialog } from './useDraggableDialog';
 
 interface Props {
@@ -16,6 +16,7 @@ interface Props {
   updateInfo: UpdateInfo | null;
   checking: boolean;
   installing: boolean;
+  installProgress: UpdateDownloadProgress | null;
   installError: string | null;
   onCheckAgain: () => void;
   onInstallUpdate: () => void;
@@ -29,11 +30,25 @@ function formatSize(bytes: number): string {
   return `${mb.toFixed(1)} MB`;
 }
 
+function getStageLabel(progress: UpdateDownloadProgress | null): string {
+  switch (progress?.stage) {
+    case 'connecting':
+      return 'Connecting to GitHub Releases...';
+    case 'verifying':
+      return 'Verifying Setup signature & PE header...';
+    case 'launching':
+      return 'Launching upgrade wizard...';
+    default:
+      return 'Downloading Setup installer...';
+  }
+}
+
 export function UpdateModal({
   open,
   updateInfo,
   checking,
   installing,
+  installProgress,
   installError,
   onCheckAgain,
   onInstallUpdate,
@@ -63,13 +78,22 @@ export function UpdateModal({
   };
 
   const hasUpdate = Boolean(updateInfo?.updateAvailable);
+  const progressPct = Math.max(0, Math.min(100, installProgress?.percent ?? 0));
+  const showProgressBar = installing || installProgress !== null;
+  const buttonLabel = (() => {
+    if (!installing) return `Update Now (v${updateInfo?.latestVersion})`;
+    if (installProgress?.stage === 'verifying') return 'Verifying...';
+    if (installProgress?.stage === 'launching') return 'Launching...';
+    if (installProgress?.stage === 'downloading') return `Downloading (${Math.round(progressPct)}%)...`;
+    return 'Connecting...';
+  })();
 
   return (
     <dialog
       ref={dialogRef}
       aria-labelledby="update-dialog-title"
       onClose={handleClose}
-      className="p-0 transition-transform duration-75 ease-out"
+      className="p-0 max-w-lg w-full rounded-xl overflow-hidden transition-transform duration-75 ease-out"
       style={{
         transform:
           dragOffset.x !== 0 || dragOffset.y !== 0
@@ -78,10 +102,9 @@ export function UpdateModal({
       }}
     >
       <div
-        className="w-[520px] max-w-[95vw] rounded-xl border shadow-2xl overflow-hidden flex flex-col"
+        className="w-full rounded-xl flex flex-col"
         style={{
           backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-color)',
           color: 'var(--text-primary)'
         }}
       >
@@ -175,9 +198,60 @@ export function UpdateModal({
                   {updateInfo.releaseNotes}
                 </div>
               )}
-              <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                Clicking <strong>Update Now</strong> will download the verified Setup installer from official GitHub Releases and launch the upgrade wizard automatically.
-              </p>
+              {showProgressBar ? (
+                <div
+                  className="p-3.5 rounded-lg border space-y-2"
+                  style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)' }}
+                >
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                      {getStageLabel(installProgress)}
+                    </span>
+                    <span
+                      className="font-mono font-bold tabular-nums"
+                      style={{ color: progressPct >= 100 ? 'var(--success-text)' : 'var(--info-text)' }}
+                    >
+                      {Math.round(progressPct)}%
+                    </span>
+                  </div>
+                  <div
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.round(progressPct)}
+                    className="h-2.5 w-full rounded-full overflow-hidden border"
+                    style={{ backgroundColor: 'var(--bg-code)', borderColor: 'var(--border-color)' }}
+                  >
+                    <div
+                      className={`h-full rounded-full transition-[width] duration-150 ease-out ${
+                        installProgress?.stage === 'connecting' ? 'animate-pulse w-1/4' : ''
+                      }`}
+                      style={
+                        installProgress?.stage === 'connecting'
+                          ? { backgroundColor: 'var(--accent)' }
+                          : {
+                              width: `${progressPct}%`,
+                              backgroundColor: progressPct >= 100 ? 'var(--success-text)' : 'var(--accent)'
+                            }
+                      }
+                    />
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] font-mono tabular-nums" style={{ color: 'var(--text-secondary)' }}>
+                    <span>
+                      {installProgress?.totalBytes
+                        ? `${formatSize(installProgress.bytesReceived)} / ${formatSize(installProgress.totalBytes)}`
+                        : installProgress?.bytesReceived
+                        ? `${formatSize(installProgress.bytesReceived)} downloaded`
+                        : 'Preparing secure download...'}
+                    </span>
+                    <span>GitHub Releases</span>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  Clicking <strong>Update Now</strong> will download the verified Setup installer from official GitHub Releases and launch the upgrade wizard automatically.
+                </p>
+              )}
             </div>
           )}
 
@@ -230,7 +304,7 @@ export function UpdateModal({
                   style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
                 >
                   <ArrowDownToLine className={`w-3.5 h-3.5 ${installing ? 'animate-bounce' : ''}`} />
-                  {installing ? 'Downloading & Launching...' : `Update Now (v${updateInfo?.latestVersion})`}
+                  {buttonLabel}
                 </button>
               </>
             ) : (

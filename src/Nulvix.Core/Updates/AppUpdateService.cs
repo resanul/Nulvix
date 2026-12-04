@@ -258,9 +258,66 @@ public sealed class AppUpdateService
         };
     }
 
+    public static async Task CopyStreamWithProgressAsync(
+        Stream source,
+        Stream destination,
+        long totalBytes,
+        IProgress<UpdateDownloadProgress>? progress = null,
+        CancellationToken ct = default)
+    {
+        var buffer = new byte[81920];
+        long totalRead = 0;
+        var lastReportTick = Environment.TickCount64;
+        var lastReportedPercent = -1.0;
+
+        progress?.Report(new UpdateDownloadProgress
+        {
+            BytesReceived = 0,
+            TotalBytes = totalBytes,
+            Percent = 0,
+            Stage = "downloading"
+        });
+
+        while (true)
+        {
+            var bytesRead = await source.ReadAsync(buffer.AsMemory(), ct);
+            if (bytesRead <= 0) break;
+
+            await destination.WriteAsync(buffer.AsMemory(0, bytesRead), ct);
+            totalRead += bytesRead;
+
+            var now = Environment.TickCount64;
+            var pct = totalBytes > 0
+                ? Math.Round(Math.Min(100.0, totalRead * 100.0 / totalBytes), 1)
+                : 0.0;
+
+            if (now - lastReportTick >= 100 || pct - lastReportedPercent >= 1.0)
+            {
+                lastReportTick = now;
+                lastReportedPercent = pct;
+                progress?.Report(new UpdateDownloadProgress
+                {
+                    BytesReceived = totalRead,
+                    TotalBytes = totalBytes,
+                    Percent = pct,
+                    Stage = "downloading"
+                });
+            }
+        }
+
+        progress?.Report(new UpdateDownloadProgress
+        {
+            BytesReceived = totalRead,
+            TotalBytes = totalBytes > 0 ? totalBytes : totalRead,
+            Percent = 100,
+            Stage = "downloading"
+        });
+    }
+
     public async Task<UpdateInstallResult> DownloadAndLaunchInstallerAsync(
         string downloadUrl,
         string? installerFileName = null,
+        IProgress<UpdateDownloadProgress>? progress = null,
         CancellationToken ct = default)
     {
         if (!IsTrustedDownloadUrl(downloadUrl))
@@ -287,6 +344,15 @@ public sealed class AppUpdateService
 
             var targetPath = Path.Combine(updateDir, fileName);
             var tempPart = targetPath + ".downloading";
+            long reportedTotal = 0;
+
+            progress?.Report(new UpdateDownloadProgress
+            {
+                BytesReceived = 0,
+                TotalBytes = 0,
+                Percent = 0,
+                Stage = "connecting"
+            });
 
             using (var dlClient = new HttpClient(new HttpClientHandler { AllowAutoRedirect = true })
             {
@@ -297,10 +363,20 @@ public sealed class AppUpdateService
                 using var resp = await dlClient.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead, ct);
                 resp.EnsureSuccessStatusCode();
 
+                reportedTotal = resp.Content.Headers.ContentLength ?? 0;
+
                 await using var netStream = await resp.Content.ReadAsStreamAsync(ct);
                 await using var fileStream = new FileStream(tempPart, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true);
-                await netStream.CopyToAsync(fileStream, ct);
+                await CopyStreamWithProgressAsync(netStream, fileStream, reportedTotal, progress, ct);
             }
+
+            progress?.Report(new UpdateDownloadProgress
+            {
+                BytesReceived = reportedTotal,
+                TotalBytes = reportedTotal,
+                Percent = 100,
+                Stage = "verifying"
+            });
 
             var info = new FileInfo(tempPart);
             if (!info.Exists || info.Length < 1024 * 1024)
@@ -331,6 +407,14 @@ public sealed class AppUpdateService
             }
 
             File.Move(tempPart, targetPath, overwrite: true);
+
+            progress?.Report(new UpdateDownloadProgress
+            {
+                BytesReceived = info.Length,
+                TotalBytes = info.Length,
+                Percent = 100,
+                Stage = "launching"
+            });
 
             Process.Start(new ProcessStartInfo
             {

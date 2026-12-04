@@ -99,4 +99,31 @@ public class AppUpdateServiceTests
             "https://github.com/resanul/Nulvix/releases/tag/v1.0.4");
         Assert.Equal("v1.0.4", tag);
     }
+
+    [Fact]
+    public async Task CopyStreamWithProgressAsync_ReportsProgressFromZeroToHundred()
+    {
+        var payload = new byte[256 * 1024];
+        Random.Shared.NextBytes(payload);
+        using var src = new MemoryStream(payload);
+        using var dst = new MemoryStream();
+
+        var updates = new List<Nulvix.Core.Models.UpdateDownloadProgress>();
+        IProgress<Nulvix.Core.Models.UpdateDownloadProgress> syncProgress =
+            new SynchronousProgress<Nulvix.Core.Models.UpdateDownloadProgress>(u => updates.Add(u));
+
+        await AppUpdateService.CopyStreamWithProgressAsync(src, dst, payload.Length, syncProgress);
+
+        Assert.Equal(payload.Length, dst.Length);
+        Assert.True(updates.Count >= 2);
+        Assert.Equal(0, updates[0].Percent);
+        Assert.Equal(100, updates[^1].Percent);
+        Assert.Equal(payload.Length, updates[^1].BytesReceived);
+        Assert.Equal(payload.Length, updates[^1].TotalBytes);
+    }
+
+    private sealed class SynchronousProgress<T>(Action<T> handler) : IProgress<T>
+    {
+        public void Report(T value) => handler(value);
+    }
 }

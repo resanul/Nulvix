@@ -176,6 +176,13 @@ export interface UpdateInstallResult {
   error?: string | null;
 }
 
+export interface UpdateDownloadProgress {
+  bytesReceived: number;
+  totalBytes: number;
+  percent: number;
+  stage: 'connecting' | 'downloading' | 'verifying' | 'launching' | string;
+}
+
 
 export interface BrowserExtension {
   id: string;

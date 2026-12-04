@@ -593,7 +593,10 @@ public sealed class MainForm : Form
         var downloadUrl = p.TryGetProperty("downloadUrl", out var urlEl) ? urlEl.GetString() ?? string.Empty : string.Empty;
         var fileName = p.TryGetProperty("installerFileName", out var nameEl) ? nameEl.GetString() : null;
 
-        var result = await _updater.DownloadAndLaunchInstallerAsync(downloadUrl, fileName);
+        var progress = new Progress<UpdateDownloadProgress>(prog =>
+            PostEvent("updateDownloadProgress", prog));
+
+        var result = await _updater.DownloadAndLaunchInstallerAsync(downloadUrl, fileName, progress);
         if (result.Started)
         {
             _ = Task.Delay(600).ContinueWith(_ =>
@@ -602,6 +605,24 @@ public sealed class MainForm : Form
             });
         }
         return result;
+    }
+
+    private void PostEvent(string eventName, object? data)
+    {
+        var envelope = new Dictionary<string, object?>
+        {
+            ["event"] = eventName,
+            ["data"] = data
+        };
+        var payload = JsonSerializer.Serialize(envelope, JsonOpts);
+        if (InvokeRequired)
+        {
+            BeginInvoke(() => _webView.CoreWebView2.PostWebMessageAsJson(payload));
+        }
+        else
+        {
+            _webView.CoreWebView2.PostWebMessageAsJson(payload);
+        }
     }
 
     private void PostReply(string? id, bool ok, object? result, string? error)
