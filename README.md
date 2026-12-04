@@ -52,35 +52,37 @@ Verify the integrity of your download locally with PowerShell (`Get-FileHash .\N
 
 ---
 
-## 🐧 Linux Edition (Debian / Ubuntu / Mint & Rocky / RHEL / Fedora)
+## 🚧 Upcoming Cross-Platform Editions (Preview — In Active Development)
 
-Nulvix provides a native cross-distro Linux **Desktop GUI** (`Photino.NET` / WebKitGTK sharing `src/Nulvix.UI` + Polkit `pkexec` elevation) alongside a fast standalone **CLI** (`nulvix-cli`). Both `.deb` and `.rpm` packages are built automatically by [`.github/workflows/linux-ci.yml`](.github/workflows/linux-ci.yml).
+### 🐧 Linux Edition *(Upcoming — Debian / Ubuntu / Mint & Rocky / RHEL / Fedora)*
 
-- **Supported Distributions:** Debian 12+, Ubuntu 22.04/24.04+, Linux Mint 21/22+, Rocky Linux 8/9, RHEL 8/9, AlmaLinux, Fedora
+Nulvix for Linux is in active development as a native cross-distro **Desktop GUI** (`Photino.NET` / WebKitGTK with a 100% Linux-native sidebar + Polkit `pkexec` elevation) alongside a standalone **CLI** (`nulvix-cli`) verified continuously on [`.github/workflows/linux-ci.yml`](.github/workflows/linux-ci.yml).
+
+- **Target Distributions:** Debian 12+, Ubuntu 22.04/24.04+, Linux Mint 21/22+, Rocky Linux 8/9, RHEL 8/9, AlmaLinux, Fedora
 - **Package Sources:** `apt` / `dpkg`, `dnf` / `yum` / `rpm`, `flatpak`, `snap`, and portable `.AppImage`
-- **Core Capabilities:** Surgical package purge, XDG residual scanning with protected-path guards (`~/.ssh`, `~/.gnupg`, `/etc`, `/usr`), SHA-256 quarantine rollback (`~/.local/share/nulvix/quarantine`), `.desktop` + `systemd` startup manager, Chrome/Chromium/Brave/Edge/Firefox extension cleanup, and `/proc/<pid>/fd` lock detection.
+- **Linux-Native Modules:** `Packages`, `Browser Extensions`, `Systemd & Autostart`, `XDG Residuals` (`/` / `/etc` / `/usr` / `~/.ssh` / `~/.gnupg` protected), `System Hygiene`, `/proc Unlocker`, and `Quarantine & Undo` (`~/.local/share/nulvix/quarantine`).
 
 ![Nulvix Linux Edition — Debian, Ubuntu, Mint, Rocky & RHEL](docs/images/15-linux-edition.png)
 
-### Install on Debian / Ubuntu / Linux Mint (`.deb`)
 ```bash
-sudo apt install ./Nulvix-2.0.0-alpha.1-amd64.deb
-```
-
-### Install on Rocky Linux / RHEL / AlmaLinux / Fedora (`.rpm`)
-```bash
-sudo dnf install ./Nulvix-2.0.0-alpha.1-1.x86_64.rpm
-```
-
-### Quick Usage (GUI & CLI)
-```bash
+# Planned CLI & package workflow (public release downloads coming soon)
 nulvix                                   # Launch native Linux Desktop GUI (or from App Menu)
 nulvix-cli --distro --json               # Detect distro family & available package managers
 nulvix-cli --list --source=apt --json    # List APT/RPM/Flatpak/Snap/AppImage packages
 nulvix-cli --scan-leftovers vlc          # Safely scan ~/.config, ~/.local/share, ~/.cache residuals
-nulvix-cli --uninstall vlc --purge-leftovers --dry-run
 nulvix-cli --quarantine-list             # Inspect & restore quarantined batches (--quarantine-restore)
 ```
+
+---
+
+### 📱 Android Mobile Edition *(Upcoming Concept)*
+
+Nulvix Mobile for Android is designed from scratch for Android storage, APK management, and rootless debloating (no Windows concepts):
+- **User Apps & Storage Breakdown:** Per-app APK size, User App Data, and Cache breakdown with batch uninstall & 1-tap APK Backup before removal.
+- **Rootless System Debloater (ADB / Shizuku):** Safe `pm uninstall --user 0` toggles for OEM & carrier preloads with critical OS protection (`WebView`, `Play Services`).
+- **Android Leftovers & APK Integrity:** Clean orphaned `/Android/data` and `/Android/obb` folders, stale `/Download/*.apk` files, and verify APK SHA-256 on VirusTotal.
+
+![Nulvix Mobile for Android — Upcoming Concept Preview](docs/images/16-android-edition.png)
 
 ---
 
@@ -178,9 +180,15 @@ Unlike bloated commercial uninstallers that spam upgrade promotions or hog syste
 
 ---
 
-### 15. Linux Edition — Debian / Ubuntu / Mint & Rocky / RHEL / Fedora *(New in v2.0 Alpha)*
-*Native `Photino.NET` (WebKitGTK) desktop UI sharing our React frontend alongside `nulvix-cli` — managing `APT/dpkg`, `DNF/RPM`, `Flatpak`, `Snap`, and portable `.AppImage` packages with Polkit `pkexec` elevation, safe XDG residual quarantine, `systemd`/`.desktop` startup control, and `/proc` file lock inspection.*
+### 15. Linux Edition — Debian / Ubuntu / Mint & Rocky / RHEL / Fedora *(Upcoming Preview)*
+*100% Linux-native `Photino.NET` (WebKitGTK) desktop UI + `nulvix-cli` managing `APT/dpkg`, `DNF/RPM`, `Flatpak`, `Snap`, and `.AppImage` packages with Polkit `pkexec` elevation, `systemd`/`.desktop` startup control, `/proc` unlocker, and XDG residual quarantine.*
 ![Linux Edition Desktop UI](docs/images/15-linux-edition.png)
+
+---
+
+### 16. Android Mobile Edition — App Purge, Shizuku Debloat & APK Vault *(Upcoming Concept)*
+*Android-native mobile UI for per-app APK/Data/Cache cleanup, rootless ADB/Shizuku OEM bloatware removal, `/Android/data` & `/Android/obb` orphan cleaning, and APK SHA-256 verification.*
+![Android Mobile Edition UI Concept](docs/images/16-android-edition.png)
 
 ---
 

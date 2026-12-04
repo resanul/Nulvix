@@ -101,6 +101,10 @@ export function hasNativeHost(): boolean {
   return Boolean(window.chrome?.webview || window.external?.sendMessage);
 }
 
+export function isLinuxHost(): boolean {
+  return Boolean(typeof window !== 'undefined' && !window.chrome?.webview && window.external?.sendMessage);
+}
+
 async function invokeHost<T>(method: string, params?: unknown): Promise<T> {
   if (window.chrome?.webview || window.external?.sendMessage) {
     ensureListener();

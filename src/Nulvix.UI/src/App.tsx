@@ -23,7 +23,7 @@ import {
   Trash2,
   Unlock
 } from 'lucide-react';
-import { api, hasNativeHost, mockApps, onHostEvent } from './bridge';
+import { api, hasNativeHost, isLinuxHost, mockApps, onHostEvent } from './bridge';
 import { UninstallDialog } from './UninstallDialog';
 import { BatchUninstallDialog } from './BatchUninstallDialog';
 import { ResidualCleanedModal } from './ResidualCleanedModal';
@@ -64,6 +64,14 @@ const defaultColWidths: Record<ColKey, number> = {
   date: 110
 };
 
+const linuxDefaultColWidths: Record<ColKey, number> = {
+  name: 295,
+  publisher: 185,
+  source: 100,
+  size: 88,
+  date: 100
+};
+
 type NavTab =
   | 'programs'
   | 'windows-apps'
@@ -83,6 +91,10 @@ type QuickFilter =
   | 'rarely'
   | 'monitored'
   | 'games-cli'
+  | 'apt'
+  | 'rpm'
+  | 'flatpak'
+  | 'snap-appimage'
   | 'third-party'
   | 'system';
 type SortColumn = 'name' | 'publisher' | 'size' | 'date';
@@ -127,13 +139,16 @@ export default function App() {
   const [loadingExtensions, setLoadingExtensions] = useState(false);
   const [banner, setBanner] = useState<{ kind: 'info' | 'error'; text: string } | null>(null);
 
+  const linuxMode = isLinuxHost();
+  const activeDefaultColWidths = linuxMode ? linuxDefaultColWidths : defaultColWidths;
+
   // Resizable column widths with localStorage persistence
   const [colWidths, setColWidths] = useState<Record<ColKey, number>>(() => {
     try {
       const saved = localStorage.getItem('nulvix_col_widths');
-      if (saved) return { ...defaultColWidths, ...JSON.parse(saved) };
+      if (saved) return { ...activeDefaultColWidths, ...JSON.parse(saved) };
     } catch { }
-    return defaultColWidths;
+    return activeDefaultColWidths;
   });
 
   const resizingCol = useRef<{ col: ColKey; startX: number; startWidth: number } | null>(null);
@@ -469,7 +484,13 @@ export default function App() {
       }
 
       if (tab === 'programs') {
-        if (filter === 'large') return a.estimatedSizeBytes >= 500 * 1024 * 1024;
+        if (filter === 'large') {
+          return a.estimatedSizeBytes >= (linuxMode ? 250 : 500) * 1024 * 1024;
+        }
+        if (filter === 'apt') return a.source === 'Apt';
+        if (filter === 'rpm') return a.source === 'Rpm';
+        if (filter === 'flatpak') return a.source === 'Flatpak';
+        if (filter === 'snap-appimage') return a.source === 'Snap' || a.source === 'AppImage';
         if (filter === 'recent') {
           if (!a.installDate) return false;
           return now - new Date(a.installDate).getTime() <= 30 * 86400_000;
@@ -512,7 +533,7 @@ export default function App() {
         }
       }
     });
-  }, [apps, tab, query, filter, sortCol, sortDir]);
+  }, [apps, tab, query, filter, sortCol, sortDir, linuxMode]);
 
   const handleSort = (col: SortColumn, label: string) => {
     const nextDir: SortDir =
@@ -814,19 +835,30 @@ export default function App() {
     }
   };
 
-  const navItems: { id: NavTab; label: string; icon: typeof Package; count?: number }[] = [
-    { id: 'programs', label: 'Programs', icon: Package, count: programsCount },
-    { id: 'windows-apps', label: 'Windows Apps', icon: Grid2X2, count: windowsAppsCount },
-    { id: 'extensions', label: 'Browser Extensions', icon: Puzzle, count: extensions.length },
-    { id: 'startup-tasks', label: 'Startup & Tasks', icon: Rocket },
-    { id: 'orphaned', label: 'Orphaned Traces', icon: Ghost },
-    { id: 'debloat', label: 'Win11 Debloat', icon: Sparkles },
-    { id: 'hygiene', label: 'System Hygiene', icon: RefreshCw },
-    { id: 'monitor', label: 'Install Monitor', icon: Activity },
-    { id: 'force', label: 'Force & Unlocker', icon: Flame },
-    { id: 'rollback', label: 'Quarantine & Undo', icon: ArchiveRestore },
-    { id: 'settings', label: 'Settings', icon: SettingsIcon }
-  ];
+  const navItems: { id: NavTab; label: string; icon: typeof Package; count?: number }[] = linuxMode
+    ? [
+        { id: 'programs', label: 'Packages', icon: Package, count: programsCount },
+        { id: 'extensions', label: 'Browser Extensions', icon: Puzzle, count: extensions.length },
+        { id: 'startup-tasks', label: 'Systemd & Autostart', icon: Rocket },
+        { id: 'orphaned', label: 'XDG Residuals', icon: Ghost },
+        { id: 'hygiene', label: 'System Hygiene', icon: RefreshCw },
+        { id: 'force', label: '/proc Unlocker', icon: Flame },
+        { id: 'rollback', label: 'Quarantine & Undo', icon: ArchiveRestore },
+        { id: 'settings', label: 'Settings', icon: SettingsIcon }
+      ]
+    : [
+        { id: 'programs', label: 'Programs', icon: Package, count: programsCount },
+        { id: 'windows-apps', label: 'Windows Apps', icon: Grid2X2, count: windowsAppsCount },
+        { id: 'extensions', label: 'Browser Extensions', icon: Puzzle, count: extensions.length },
+        { id: 'startup-tasks', label: 'Startup & Tasks', icon: Rocket },
+        { id: 'orphaned', label: 'Orphaned Traces', icon: Ghost },
+        { id: 'debloat', label: 'Win11 Debloat', icon: Sparkles },
+        { id: 'hygiene', label: 'System Hygiene', icon: RefreshCw },
+        { id: 'monitor', label: 'Install Monitor', icon: Activity },
+        { id: 'force', label: 'Force & Unlocker', icon: Flame },
+        { id: 'rollback', label: 'Quarantine & Undo', icon: ArchiveRestore },
+        { id: 'settings', label: 'Settings', icon: SettingsIcon }
+      ];
 
   return (
     <div className="h-screen w-screen flex overflow-hidden" style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}>
@@ -840,7 +872,7 @@ export default function App() {
             <div>
               <div className="text-base font-bold tracking-tight leading-tight">Nulvix</div>
               <div className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>
-                Clean Windows Uninstaller
+                {linuxMode ? 'Clean Linux Uninstaller' : 'Clean Windows Uninstaller'}
               </div>
             </div>
           </div>
@@ -888,18 +920,20 @@ export default function App() {
             })}
           </nav>
 
-          <div className="mt-3 pt-3 border-t" style={{ borderColor: 'var(--border-color)' }}>
-            <button
-              type="button"
-              disabled={hunterBusy}
-              onClick={() => void handleLaunchHunterMode()}
-              className="badge-info w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border text-xs font-semibold min-h-9 hover:opacity-90 disabled:opacity-50 transition-opacity"
-              title="Drag target crosshair onto any open desktop window to inspect or uninstall it"
-            >
-              <Crosshair className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{hunterBusy ? 'Hunting Window...' : 'Hunter Mode'}</span>
-            </button>
-          </div>
+          {!linuxMode && (
+            <div className="mt-3 pt-3 border-t" style={{ borderColor: 'var(--border-color)' }}>
+              <button
+                type="button"
+                disabled={hunterBusy}
+                onClick={() => void handleLaunchHunterMode()}
+                className="badge-info w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border text-xs font-semibold min-h-9 hover:opacity-90 disabled:opacity-50 transition-opacity"
+                title="Drag target crosshair onto any open desktop window to inspect or uninstall it"
+              >
+                <Crosshair className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{hunterBusy ? 'Hunting Window...' : 'Hunter Mode'}</span>
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="text-[11px] px-2 pt-4 border-t space-y-2" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
@@ -938,7 +972,13 @@ export default function App() {
               )}
             </button>
           </div>
-          <div>{hasNativeHost() ? 'Native Win32 Host Active' : 'Browser Preview Mode'}</div>
+          <div>
+            {linuxMode
+              ? 'Native Photino GTK Host Active'
+              : hasNativeHost()
+                ? 'Native Win32 Host Active'
+                : 'Browser Preview Mode'}
+          </div>
           <div>No ads • No telemetry</div>
           <div
             className="pt-2 text-[10px] border-t flex items-center justify-between"
@@ -972,12 +1012,18 @@ export default function App() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h1 className="text-xl font-semibold">
-                  {tab === 'programs' ? 'Installed Programs' : 'Windows Apps'}
+                  {linuxMode
+                    ? 'Installed Linux Packages'
+                    : tab === 'programs'
+                      ? 'Installed Programs'
+                      : 'Windows Apps'}
                 </h1>
                 <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
-                  {tab === 'programs'
-                    ? 'Win32 Registry, MSI, Steam, Epic, Scoop, Chocolatey & Portable software'
-                    : 'Microsoft Store, Universal Windows Platform (UWP), and MSIX packages'}
+                  {linuxMode
+                    ? 'APT / dpkg, DNF / RPM, Flatpak, Snap & AppImage packages (Debian, Ubuntu, Mint, Rocky & RHEL)'
+                    : tab === 'programs'
+                      ? 'Win32 Registry, MSI, Steam, Epic, Scoop, Chocolatey & Portable software'
+                      : 'Microsoft Store, Universal Windows Platform (UWP), and MSIX packages'}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -1006,7 +1052,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => {
-                    setColWidths(defaultColWidths);
+                    setColWidths(activeDefaultColWidths);
                     try { localStorage.removeItem('nulvix_col_widths'); } catch { }
                   }}
                   title="Reset column widths to fit screen"
@@ -1038,32 +1084,49 @@ export default function App() {
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder={tab === 'programs' ? "Search desktop programs by name, publisher..." : "Search Windows Store & UWP apps..."}
+                  placeholder={
+                    linuxMode
+                      ? 'Search Linux packages by name, repo, or maintainer...'
+                      : tab === 'programs'
+                        ? 'Search desktop programs by name, publisher...'
+                        : 'Search Windows Store & UWP apps...'
+                  }
                   className="w-full pl-9 pr-3 py-2 rounded-lg border text-sm"
                   style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}
                 />
               </div>
 
               <div className="flex flex-wrap gap-1.5">
-                {(tab === 'programs'
+                {(linuxMode
                   ? (
                       [
                         ['all', `All (${programsCount})`],
-                        ['large', 'Large (>500 MB)'],
-                        ['recent', 'Recent (30d)'],
-                        ['rarely', 'Rarely Used'],
-                        ['monitored', 'Monitored'],
-                        ['games-cli', 'Games & CLI']
+                        ['large', 'Large (>250 MB)'],
+                        ['apt', 'APT / DEB'],
+                        ['rpm', 'DNF / RPM'],
+                        ['flatpak', 'Flatpak'],
+                        ['snap-appimage', 'Snap & AppImage']
                       ] as const
                     )
-                  : (
-                      [
-                        ['all', `All (${windowsAppsCount})`],
-                        ['third-party', 'Store Apps'],
-                        ['system', 'System Components'],
-                        ['large', 'Large (>100 MB)']
-                      ] as const
-                    )
+                  : tab === 'programs'
+                    ? (
+                        [
+                          ['all', `All (${programsCount})`],
+                          ['large', 'Large (>500 MB)'],
+                          ['recent', 'Recent (30d)'],
+                          ['rarely', 'Rarely Used'],
+                          ['monitored', 'Monitored'],
+                          ['games-cli', 'Games & CLI']
+                        ] as const
+                      )
+                    : (
+                        [
+                          ['all', `All (${windowsAppsCount})`],
+                          ['third-party', 'Store Apps'],
+                          ['system', 'System Components'],
+                          ['large', 'Large (>100 MB)']
+                        ] as const
+                      )
                 ).map(([id, label]) => {
                   const active = filter === id;
                   return (
@@ -1165,7 +1228,7 @@ export default function App() {
                     </th>
 
                     <th scope="col" className="px-3 py-2.5 font-semibold relative group">
-                      <span>{tab === 'programs' ? 'Framework' : 'Package Type'}</span>
+                      <span>{linuxMode || tab !== 'programs' ? 'Package Type' : 'Framework'}</span>
                       <div
                         onMouseDown={(e) => startResize('source', e)}
                         className="absolute right-0 top-0 bottom-0 w-2.5 cursor-col-resize hover:bg-sky-500/50 active:bg-sky-500 transition-colors z-20 flex items-center justify-center"

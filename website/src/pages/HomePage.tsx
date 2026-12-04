@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Shield,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   Terminal,
 } from 'lucide-react';
@@ -282,86 +283,126 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Linux Edition Showcase (Debian / Ubuntu / Mint + Rocky / RHEL / Fedora) */}
+      {/* Upcoming Cross-Platform Editions: Linux & Android (Coming Soon — No Downloads Yet) */}
       <section
-        id="linux-edition"
-        aria-labelledby="linux-edition-heading"
-        className="rounded-3xl border border-cyan-500/25 bg-[#0D1424] p-5 sm:p-8 space-y-6"
+        id="upcoming-platforms"
+        aria-labelledby="upcoming-platforms-heading"
+        className="rounded-3xl border border-amber-500/25 bg-[#0D1424] p-5 sm:p-8 space-y-6"
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2 max-w-3xl">
-            <div className="inline-flex items-center gap-2 text-xs font-mono text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 rounded-full px-3 py-1">
-              <Terminal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Linux Edition (v2.0 Alpha — Debian, Ubuntu, Mint, Rocky &amp; RHEL)</span>
+            <div className="inline-flex items-center gap-2 text-xs font-mono text-amber-200 bg-amber-950/60 border border-amber-500/35 rounded-full px-3 py-1">
+              <Sparkles className="w-3.5 h-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+              <span>Upcoming Roadmap • Linux &amp; Android (Coming Soon)</span>
             </div>
             <h2
-              id="linux-edition-heading"
+              id="upcoming-platforms-heading"
               className="text-2xl sm:text-3xl font-bold tracking-tight text-white"
             >
-              Same Clean Nulvix UI &amp; CLI for Debian &amp; Rocky Linux
+              Coming Next: Native Nulvix for Linux &amp; Android Mobile
             </h2>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Native <strong className="text-white">Photino.NET (WebKitGTK)</strong> desktop UI sharing our React frontend alongside a fast <code className="font-mono text-cyan-300">nulvix-cli</code> automation binary. Supports <strong className="text-white">APT / dpkg</strong>, <strong className="text-white">DNF / RPM</strong>, <strong className="text-white">Flatpak</strong>, <strong className="text-white">Snap</strong>, and portable <strong className="text-white">AppImage</strong> with Polkit <code className="font-mono text-cyan-300">pkexec</code> elevation, protected XDG residual scanning, SHA-256 quarantine rollback, systemd/autostart control, and <code className="font-mono text-cyan-300">/proc</code> file lock inspection.
+              Public downloads on this page are currently <strong className="text-white">Windows v{PRODUCT_FACTS.version} only</strong>. Our Linux Desktop + CLI edition and Android Mobile edition are built cleanly around each platform&apos;s native architecture — never forcing Windows workflows onto Linux or Android.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <a
-              href="https://github.com/resanul/Nulvix/actions/workflows/linux-ci.yml"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-4 py-2.5 text-xs sm:text-sm font-bold text-[#090D16] hover:bg-cyan-400 transition-colors"
-            >
-              <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Get Linux .deb &amp; .rpm Builds</span>
-              <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            </a>
-          </div>
+          <span className="inline-flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/15 px-4 py-2 text-xs sm:text-sm font-bold text-amber-200">
+            <span>Downloads Coming Soon</span>
+          </span>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-5 items-start min-w-0">
-          <div className="lg:col-span-3 rounded-2xl border border-white/10 bg-[#090D16] overflow-hidden min-w-0">
-            <picture>
-              <source srcSet="/images/15-linux-edition.webp" type="image/webp" />
-              <img
-                src="/images/15-linux-edition.png"
-                alt="Nulvix Linux Edition desktop interface managing Apt, Rpm, Flatpak, Snap, and AppImage packages"
-                width={1280}
-                height={820}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-auto block"
-              />
-            </picture>
-          </div>
-
-          <div className="lg:col-span-2 space-y-4 min-w-0">
-            <div className="rounded-xl border border-white/10 bg-[#090D16] p-4 space-y-2 min-w-0">
-              <div className="text-xs font-mono uppercase tracking-wider text-cyan-300">
-                Debian / Ubuntu / Linux Mint (.deb)
+        <div className="grid gap-6 lg:grid-cols-2 min-w-0">
+          {/* Card 1: Upcoming Linux Edition */}
+          <article className="rounded-2xl border border-white/10 bg-[#090D16] overflow-hidden flex flex-col justify-between min-w-0">
+            <div>
+              <div className="border-b border-white/10 bg-[#070B12]">
+                <picture>
+                  <source srcSet="/images/15-linux-edition.webp" type="image/webp" />
+                  <img
+                    src="/images/15-linux-edition.png"
+                    alt="Upcoming Nulvix Linux Edition desktop interface managing Apt, Rpm, Flatpak, Snap, and AppImage packages"
+                    width={1280}
+                    height={820}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-auto block"
+                  />
+                </picture>
               </div>
-              <pre className="font-mono text-xs text-slate-200 overflow-x-auto whitespace-pre-wrap break-all">
-                <code>sudo apt install ./Nulvix-2.0.0-alpha.1-amd64.deb</code>
-              </pre>
-            </div>
-
-            <div className="rounded-xl border border-white/10 bg-[#090D16] p-4 space-y-2 min-w-0">
-              <div className="text-xs font-mono uppercase tracking-wider text-emerald-300">
-                Rocky Linux / RHEL / Alma / Fedora (.rpm)
+              <div className="p-5 sm:p-6 space-y-3 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-mono text-cyan-300 bg-cyan-950/60 border border-cyan-500/30 rounded-full px-2.5 py-0.5">
+                    <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Linux (.deb &amp; .rpm + CLI)</span>
+                  </span>
+                  <span className="text-xs font-mono text-amber-200 bg-amber-950/60 border border-amber-500/35 rounded-full px-2.5 py-0.5">
+                    Coming Soon
+                  </span>
+                </div>
+                <h3 className="text-lg font-bold text-white">
+                  Nulvix for Debian, Ubuntu, Mint, Rocky &amp; RHEL
+                </h3>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  Native <strong className="text-white">Photino.NET (WebKitGTK)</strong> GUI + <code className="font-mono text-cyan-300">nulvix-cli</code> for <strong className="text-white">APT/dpkg</strong>, <strong className="text-white">DNF/RPM</strong>, <strong className="text-white">Flatpak</strong>, <strong className="text-white">Snap</strong>, and <strong className="text-white">AppImage</strong> packages with Polkit <code className="font-mono text-cyan-300">pkexec</code> elevation, <code className="font-mono text-cyan-300">systemd</code> / autostart control, <code className="font-mono text-cyan-300">/proc</code> lock inspection, and XDG residual quarantine.
+                </p>
+                <div className="rounded-xl border border-white/10 bg-[#111726] p-3 min-w-0">
+                  <pre className="font-mono text-xs text-cyan-200 overflow-x-auto whitespace-pre-wrap break-all leading-relaxed">
+                    <code>{`nulvix-cli --distro --json\nnulvix-cli --list --source=apt --json\nnulvix-cli --scan-leftovers vlc`}</code>
+                  </pre>
+                </div>
               </div>
-              <pre className="font-mono text-xs text-slate-200 overflow-x-auto whitespace-pre-wrap break-all">
-                <code>sudo dnf install ./Nulvix-2.0.0-alpha.1-1.x86_64.rpm</code>
-              </pre>
             </div>
+          </article>
 
-            <div className="rounded-xl border border-white/10 bg-[#090D16] p-4 space-y-2 min-w-0">
-              <div className="text-xs font-mono uppercase tracking-wider text-slate-300">
-                GUI &amp; Headless CLI Examples
+          {/* Card 2: Upcoming Android Mobile Edition */}
+          <article className="rounded-2xl border border-white/10 bg-[#090D16] overflow-hidden flex flex-col justify-between min-w-0">
+            <div>
+              <div className="border-b border-white/10 bg-[#070B12]">
+                <picture>
+                  <source srcSet="/images/16-android-edition.webp" type="image/webp" />
+                  <img
+                    src="/images/16-android-edition.png"
+                    alt="Upcoming Nulvix Mobile for Android concept UI showing User App Storage Purge, Rootless Shizuku OEM Debloater, and /Android/data Orphan Cleaner"
+                    width={1280}
+                    height={820}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-auto block"
+                  />
+                </picture>
               </div>
-              <pre className="font-mono text-xs text-cyan-200 overflow-x-auto whitespace-pre-wrap break-all leading-relaxed">
-                <code>{`nulvix\nnulvix-cli --distro --json\nnulvix-cli --list --source=apt --json\nnulvix-cli --scan-leftovers vlc\nnulvix-cli --quarantine-list`}</code>
-              </pre>
+              <div className="p-5 sm:p-6 space-y-3 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 rounded-full px-2.5 py-0.5">
+                    <Smartphone className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Android Mobile (APK)</span>
+                  </span>
+                  <span className="text-xs font-mono text-amber-200 bg-amber-950/60 border border-amber-500/35 rounded-full px-2.5 py-0.5">
+                    Upcoming Preview
+                  </span>
+                </div>
+                <h3 className="text-lg font-bold text-white">
+                  Nulvix Mobile for Android — Rootless Debloat &amp; APK Vault
+                </h3>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  Purpose-built for Android storage and privacy: APK + Data + Cache breakdown per package, <strong className="text-white">rootless ADB / Shizuku</strong> OEM &amp; carrier bloatware removal (<code className="font-mono text-emerald-300">pm uninstall --user 0</code>) guarded against bootloops, <code className="font-mono text-emerald-300">/Android/data</code> &amp; <code className="font-mono text-emerald-300">/Android/obb</code> orphan cleanup, and 1-tap APK backup + SHA-256 verification before removal.
+                </p>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs text-slate-300">
+                  <li className="rounded-lg border border-white/10 bg-[#111726] px-3 py-2">
+                    Batch User App + APK Backup
+                  </li>
+                  <li className="rounded-lg border border-white/10 bg-[#111726] px-3 py-2">
+                    Rootless Shizuku / ADB Debloater
+                  </li>
+                  <li className="rounded-lg border border-white/10 bg-[#111726] px-3 py-2">
+                    /Android/data &amp; /Android/obb Purge
+                  </li>
+                  <li className="rounded-lg border border-white/10 bg-[#111726] px-3 py-2">
+                    APK SHA-256 &amp; VirusTotal Check
+                  </li>
+                </ul>
+              </div>
             </div>
-          </div>
+          </article>
         </div>
       </section>
 
