@@ -105,7 +105,7 @@ export function ResidualCleanedModal({
             Residual files have been cleaned successfully
           </h2>
 
-          <div className="mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 font-medium text-sm">
+          <div className="badge-success mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-full border font-medium text-sm">
             <span>{totalBytes > 0 ? formatBytes(totalBytes) : `${items.length} residual items`}</span>
             <span>•</span>
             <span>{items.length} residual traces removed</span>
@@ -115,7 +115,7 @@ export function ResidualCleanedModal({
             {appIcon ? (
               <img src={appIcon} alt="" className="w-5 h-5 rounded object-contain shrink-0" />
             ) : (
-              <HardDrive className="w-4 h-4 text-gray-400" />
+              <HardDrive className="w-4 h-4 shrink-0" style={{ color: 'var(--text-secondary)' }} />
             )}
             <span className="font-semibold truncate">{appName}</span>
             <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
@@ -145,9 +145,9 @@ export function ResidualCleanedModal({
                   style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)' }}
                 >
                   {item.kind === 'RegistryKey' || item.kind === 'RegistryValue' ? (
-                    <FileText className="w-3.5 h-3.5 text-blue-400 shrink-0 mt-0.5" />
+                    <FileText className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: 'var(--info-text)' }} />
                   ) : (
-                    <Folder className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+                    <Folder className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: 'var(--warning-text)' }} />
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="font-mono">{item.originalPath}</div>

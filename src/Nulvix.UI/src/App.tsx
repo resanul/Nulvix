@@ -700,7 +700,7 @@ export default function App() {
   return (
     <div className="h-screen w-screen flex overflow-hidden" style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}>
       <aside
-        className="w-60 shrink-0 border-r flex flex-col justify-between p-4 h-full select-none"
+        className="w-64 shrink-0 border-r flex flex-col justify-between p-4 h-full select-none"
         style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}
       >
         <div>
@@ -760,7 +760,7 @@ export default function App() {
 
         <div className="text-[11px] px-2 pt-4 border-t space-y-2" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
           <div className="flex items-center justify-between gap-2">
-            <span className="font-semibold text-zinc-300">
+            <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
               Nulvix v{updateInfo?.currentVersion ?? '1.0.5'}
             </span>
             <button
@@ -768,10 +768,17 @@ export default function App() {
               onClick={() => void runUpdateCheck(true)}
               disabled={checkingUpdate}
               className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border transition-colors inline-flex items-center gap-1 ${
-                updateInfo?.updateAvailable
-                  ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40 hover:bg-cyan-500/30 animate-pulse'
-                  : 'bg-white/5 text-zinc-300 border-white/10 hover:bg-white/10'
+                updateInfo?.updateAvailable ? 'badge-info animate-pulse' : 'surface-hover'
               }`}
+              style={
+                updateInfo?.updateAvailable
+                  ? undefined
+                  : {
+                      backgroundColor: 'var(--bg-subtle)',
+                      color: 'var(--text-primary)',
+                      borderColor: 'var(--border-color)'
+                    }
+              }
               title="Check for software updates"
             >
               {updateInfo?.updateAvailable ? (
@@ -789,9 +796,14 @@ export default function App() {
           </div>
           <div>{hasNativeHost() ? 'Native Win32 Host Active' : 'Browser Preview Mode'}</div>
           <div>No ads • No telemetry</div>
-          <div className="pt-2 text-[10px] text-zinc-400 border-t border-white/5 flex items-center justify-between">
+          <div
+            className="pt-2 text-[10px] border-t flex items-center justify-between"
+            style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}
+          >
             <span>Author</span>
-            <span className="font-semibold text-cyan-400">Mir Resanul Karim</span>
+            <span className="font-semibold" style={{ color: 'var(--info-text)' }}>
+              Mir Resanul Karim
+            </span>
           </div>
         </div>
       </aside>
@@ -801,7 +813,7 @@ export default function App() {
           <div
             role={banner.kind === 'error' ? 'alert' : 'status'}
             className={`mb-4 px-4 py-3 rounded-lg border text-sm flex items-center justify-between ${
-              banner.kind === 'error' ? 'border-rose-500/40 bg-rose-500/10 text-rose-400' : 'border-emerald-500/40 bg-emerald-500/10'
+              banner.kind === 'error' ? 'badge-danger' : 'badge-success'
             }`}
           >
             <span>{banner.text}</span>
@@ -1109,11 +1121,11 @@ export default function App() {
                         <td className="px-3 py-2.5 truncate overflow-hidden">
                           {tab === 'windows-apps' ? (
                             app.isSystemComponent ? (
-                              <span className="text-xs px-2 py-0.5 rounded border inline-block max-w-full truncate border-amber-500/30 text-amber-500 bg-amber-500/10 font-medium">
+                              <span className="badge-warning text-xs px-2 py-0.5 rounded border inline-block max-w-full truncate font-medium">
                                 System App
                               </span>
                             ) : (
-                              <span className="text-xs px-2 py-0.5 rounded border inline-block max-w-full truncate border-sky-500/30 text-sky-400 bg-sky-500/10 font-medium">
+                              <span className="badge-info text-xs px-2 py-0.5 rounded border inline-block max-w-full truncate font-medium">
                                 Store / UWP
                               </span>
                             )
@@ -1344,7 +1356,10 @@ export default function App() {
                         <span>
                           <strong>{l.processName}</strong> (PID {l.processId}) — {l.appTitle}
                         </span>
-                        <span className={l.isCriticalSystemProcess ? 'text-rose-500 font-medium' : 'text-emerald-500'}>
+                        <span
+                          className="font-medium"
+                          style={{ color: l.isCriticalSystemProcess ? 'var(--danger-text)' : 'var(--success-text)' }}
+                        >
                           {l.isCriticalSystemProcess ? 'Critical OS Process (Protected)' : 'Safe to terminate'}
                         </span>
                       </li>
@@ -1482,13 +1497,13 @@ export default function App() {
             <div className="p-5 rounded-xl border space-y-4" style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}>
               <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: 'var(--border-color)' }}>
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                  <div className="badge-info w-8 h-8 rounded-lg flex items-center justify-center border">
                     <ShieldCheck className="w-4 h-4" />
                   </div>
                   <div>
                     <h2 className="text-sm font-semibold flex items-center gap-2">
                       Nulvix Uninstaller
-                      <span className="text-[10px] px-2 py-0.5 rounded-full font-mono bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                      <span className="badge-info text-[10px] px-2 py-0.5 rounded-full font-mono border font-semibold">
                         v{updateInfo?.currentVersion ?? '1.0.5'} • Verified
                       </span>
                     </h2>
@@ -1497,8 +1512,11 @@ export default function App() {
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5 text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full font-medium">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <div className="badge-success flex items-center gap-1.5 text-xs border px-2.5 py-1 rounded-full font-semibold">
+                  <span
+                    className="w-1.5 h-1.5 rounded-full animate-pulse"
+                    style={{ backgroundColor: 'var(--success-text)' }}
+                  />
                   Genuine Signature
                 </div>
               </div>
@@ -1506,45 +1524,61 @@ export default function App() {
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div className="p-3 rounded-lg border space-y-1" style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)' }}>
                   <div className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>Architect &amp; Creator</div>
-                  <div className="text-sm font-bold text-white flex items-center gap-1.5">
+                  <div className="text-sm font-bold flex items-center gap-1.5" style={{ color: 'var(--text-primary)' }}>
                     {integrityReport?.creator ?? 'Mir Resanul Karim'}
                   </div>
-                  <div className="text-[10px] text-zinc-400">Lead Systems Engineer &amp; Author</div>
+                  <div className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                    Lead Systems Engineer &amp; Author
+                  </div>
                 </div>
 
                 <div className="p-3 rounded-lg border space-y-1" style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)' }}>
                   <div className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>Security &amp; Tamper Protection</div>
-                  <div className="text-sm font-semibold text-emerald-400 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                  <div className="text-sm font-semibold flex items-center gap-1.5" style={{ color: 'var(--success-text)' }}>
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                     Strict Anti-Tamper + Strong-Name
                   </div>
-                  <div className="text-[10px] text-zinc-400">
-                    PublicKeyToken: <span className="font-mono text-zinc-200">{integrityReport?.publicKeyToken || 'e8f92328119eb4c6'}</span> • Obfuscated IL
+                  <div className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                    PublicKeyToken:{' '}
+                    <span className="font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      {integrityReport?.publicKeyToken || 'e8f92328119eb4c6'}
+                    </span>{' '}
+                    • Obfuscated IL
                   </div>
                 </div>
               </div>
 
               <div className="p-3 rounded-lg border text-[11px] font-mono space-y-1.5" style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)' }}>
-                <div className="flex justify-between text-zinc-400">
+                <div className="flex justify-between" style={{ color: 'var(--text-secondary)' }}>
                   <span>Cryptographic Signature Fingerprint:</span>
-                  <span className="text-emerald-400 font-semibold">
+                  <span className="font-semibold" style={{ color: integrityReport?.tamperDetected ? 'var(--danger-text)' : 'var(--success-text)' }}>
                     {integrityReport?.tamperDetected ? 'TAMPER DETECTED' : 'AUTHENTIC & UNTAMPERED'}
                   </span>
                 </div>
-                <div className="text-[10px] text-zinc-300 break-all select-all bg-black/40 p-2 rounded border border-white/5 space-y-1">
+                <div
+                  className="text-[10px] break-all select-all p-2.5 rounded border space-y-1"
+                  style={{
+                    backgroundColor: 'var(--bg-code)',
+                    color: 'var(--text-code)',
+                    borderColor: 'var(--border-color)'
+                  }}
+                >
                   <div>Sig: {integrityReport?.signatureToken ?? 'NV-2026-MRK-7F9B-4D1E-8C3A-NULVIX-PROD-SIG'}</div>
                   {integrityReport?.embeddedUiSha256 && (
-                    <div className="text-cyan-400/90">Embedded UI SHA-256: {integrityReport.embeddedUiSha256}</div>
+                    <div className="font-medium" style={{ color: 'var(--info-text)' }}>
+                      Embedded UI SHA-256: {integrityReport.embeddedUiSha256}
+                    </div>
                   )}
                 </div>
-                <div className="flex justify-between items-center text-[10px] text-zinc-400 pt-1">
+                <div className="flex justify-between items-center text-[10px] pt-1" style={{ color: 'var(--text-secondary)' }}>
                   <span>Copyright &copy; 2026 Mir Resanul Karim. All rights reserved.</span>
                   <div className="flex items-center gap-3">
                     <a
                       href="https://www.linkedin.com/in/resanul/"
                       target="_blank"
                       rel="noreferrer"
-                      className="text-cyan-400 hover:underline flex items-center gap-1"
+                      className="font-semibold hover:underline flex items-center gap-1"
+                      style={{ color: 'var(--info-text)' }}
                     >
                       LinkedIn <ExternalLink className="w-2.5 h-2.5" />
                     </a>
@@ -1552,7 +1586,8 @@ export default function App() {
                       href="https://github.com/resanul/Nulvix"
                       target="_blank"
                       rel="noreferrer"
-                      className="text-cyan-400 hover:underline flex items-center gap-1"
+                      className="font-semibold hover:underline flex items-center gap-1"
+                      style={{ color: 'var(--info-text)' }}
                     >
                       GitHub <ExternalLink className="w-2.5 h-2.5" />
                     </a>
@@ -1567,7 +1602,7 @@ export default function App() {
                 <h2 className="text-sm font-semibold flex items-center gap-2">
                   Software Updates
                   {updateInfo?.updateAvailable && (
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-semibold">
+                    <span className="badge-info text-[10px] px-2 py-0.5 rounded-full border font-semibold">
                       v{updateInfo.latestVersion} Available
                     </span>
                   )}
@@ -1583,14 +1618,12 @@ export default function App() {
                 onClick={() => void runUpdateCheck(true)}
                 disabled={checkingUpdate}
                 className={`px-4 py-2 rounded-lg text-xs font-semibold min-h-9 inline-flex items-center gap-2 transition-colors ${
-                  updateInfo?.updateAvailable
-                    ? 'bg-cyan-500 text-slate-950 hover:bg-cyan-400'
-                    : 'border hover:bg-white/5'
+                  updateInfo?.updateAvailable ? 'hover:opacity-90' : 'border surface-hover'
                 }`}
                 style={
                   updateInfo?.updateAvailable
-                    ? undefined
-                    : { borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)' }
+                    ? { backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }
+                    : { borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)', color: 'var(--text-primary)' }
                 }
               >
                 {updateInfo?.updateAvailable ? (
@@ -1612,7 +1645,7 @@ export default function App() {
 
       {selectedAppIds.size > 0 && isAppTab && (
         <div
-          className="fixed bottom-4 left-64 right-6 px-5 py-3 rounded-xl border shadow-xl flex items-center justify-between"
+          className="fixed bottom-4 left-68 right-6 px-5 py-3 rounded-xl border shadow-xl flex items-center justify-between"
           style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}
         >
           <span className="text-sm font-medium">

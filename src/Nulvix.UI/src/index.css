@@ -13,12 +13,54 @@
   --border-dark: #2c313f;
   --text-primary-light: #14171f;
   --text-primary-dark: #f2f4f8;
-  --text-secondary-light: #525a6a;
+  --text-secondary-light: #4a5262;
   --text-secondary-dark: #9ca5b8;
   --accent-light: #0067c0;
   --accent-dark: #4cc2ff;
   --accent-text-light: #ffffff;
   --accent-text-dark: #071926;
+
+  --bg-code-light: #e9edf4;
+  --bg-code-dark: #0b0e14;
+  --text-code-light: #1a202c;
+  --text-code-dark: #d8dee9;
+  --hover-surface-light: rgba(15, 23, 42, 0.055);
+  --hover-surface-dark: rgba(255, 255, 255, 0.06);
+
+  --info-text-light: #0369a1;
+  --info-text-dark: #38bdf8;
+  --info-bg-light: rgba(2, 132, 199, 0.1);
+  --info-bg-dark: rgba(56, 189, 248, 0.14);
+  --info-border-light: rgba(2, 132, 199, 0.28);
+  --info-border-dark: rgba(56, 189, 248, 0.3);
+
+  --success-text-light: #047857;
+  --success-text-dark: #34d399;
+  --success-bg-light: rgba(5, 150, 105, 0.1);
+  --success-bg-dark: rgba(52, 211, 153, 0.14);
+  --success-border-light: rgba(5, 150, 105, 0.28);
+  --success-border-dark: rgba(52, 211, 153, 0.28);
+
+  --warning-text-light: #b45309;
+  --warning-text-dark: #fbbf24;
+  --warning-bg-light: rgba(217, 119, 6, 0.1);
+  --warning-bg-dark: rgba(251, 191, 36, 0.14);
+  --warning-border-light: rgba(217, 119, 6, 0.3);
+  --warning-border-dark: rgba(251, 191, 36, 0.3);
+
+  --danger-text-light: #be123c;
+  --danger-text-dark: #fb7185;
+  --danger-bg-light: rgba(225, 29, 72, 0.1);
+  --danger-bg-dark: rgba(251, 113, 133, 0.14);
+  --danger-border-light: rgba(225, 29, 72, 0.28);
+  --danger-border-dark: rgba(251, 113, 133, 0.3);
+
+  --purple-text-light: #6d28d9;
+  --purple-text-dark: #c084fc;
+  --purple-bg-light: rgba(109, 40, 217, 0.1);
+  --purple-bg-dark: rgba(192, 132, 252, 0.14);
+  --purple-border-light: rgba(109, 40, 217, 0.28);
+  --purple-border-dark: rgba(192, 132, 252, 0.3);
 
   --bg-canvas: var(--bg-canvas-light);
   --bg-surface: var(--bg-surface-light);
@@ -28,6 +70,24 @@
   --text-secondary: var(--text-secondary-light);
   --accent: var(--accent-light);
   --accent-text: var(--accent-text-light);
+  --bg-code: var(--bg-code-light);
+  --text-code: var(--text-code-light);
+  --hover-surface: var(--hover-surface-light);
+  --info-text: var(--info-text-light);
+  --info-bg: var(--info-bg-light);
+  --info-border: var(--info-border-light);
+  --success-text: var(--success-text-light);
+  --success-bg: var(--success-bg-light);
+  --success-border: var(--success-border-light);
+  --warning-text: var(--warning-text-light);
+  --warning-bg: var(--warning-bg-light);
+  --warning-border: var(--warning-border-light);
+  --danger-text: var(--danger-text-light);
+  --danger-bg: var(--danger-bg-light);
+  --danger-border: var(--danger-border-light);
+  --purple-text: var(--purple-text-light);
+  --purple-bg: var(--purple-bg-light);
+  --purple-border: var(--purple-border-light);
 
   @media (prefers-color-scheme: dark) {
     --bg-canvas: var(--bg-canvas-dark);
@@ -38,6 +98,24 @@
     --text-secondary: var(--text-secondary-dark);
     --accent: var(--accent-dark);
     --accent-text: var(--accent-text-dark);
+    --bg-code: var(--bg-code-dark);
+    --text-code: var(--text-code-dark);
+    --hover-surface: var(--hover-surface-dark);
+    --info-text: var(--info-text-dark);
+    --info-bg: var(--info-bg-dark);
+    --info-border: var(--info-border-dark);
+    --success-text: var(--success-text-dark);
+    --success-bg: var(--success-bg-dark);
+    --success-border: var(--success-border-dark);
+    --warning-text: var(--warning-text-dark);
+    --warning-bg: var(--warning-bg-dark);
+    --warning-border: var(--warning-border-dark);
+    --danger-text: var(--danger-text-dark);
+    --danger-bg: var(--danger-bg-dark);
+    --danger-border: var(--danger-border-dark);
+    --purple-text: var(--purple-text-dark);
+    --purple-bg: var(--purple-bg-dark);
+    --purple-border: var(--purple-border-dark);
   }
 
   @supports (color: light-dark(white, black)) {
@@ -49,6 +127,24 @@
     --text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
     --accent: light-dark(var(--accent-light), var(--accent-dark));
     --accent-text: light-dark(var(--accent-text-light), var(--accent-text-dark));
+    --bg-code: light-dark(var(--bg-code-light), var(--bg-code-dark));
+    --text-code: light-dark(var(--text-code-light), var(--text-code-dark));
+    --hover-surface: light-dark(var(--hover-surface-light), var(--hover-surface-dark));
+    --info-text: light-dark(var(--info-text-light), var(--info-text-dark));
+    --info-bg: light-dark(var(--info-bg-light), var(--info-bg-dark));
+    --info-border: light-dark(var(--info-border-light), var(--info-border-dark));
+    --success-text: light-dark(var(--success-text-light), var(--success-text-dark));
+    --success-bg: light-dark(var(--success-bg-light), var(--success-bg-dark));
+    --success-border: light-dark(var(--success-border-light), var(--success-border-dark));
+    --warning-text: light-dark(var(--warning-text-light), var(--warning-text-dark));
+    --warning-bg: light-dark(var(--warning-bg-light), var(--warning-bg-dark));
+    --warning-border: light-dark(var(--warning-border-light), var(--warning-border-dark));
+    --danger-text: light-dark(var(--danger-text-light), var(--danger-text-dark));
+    --danger-bg: light-dark(var(--danger-bg-light), var(--danger-bg-dark));
+    --danger-border: light-dark(var(--danger-border-light), var(--danger-border-dark));
+    --purple-text: light-dark(var(--purple-text-light), var(--purple-text-dark));
+    --purple-bg: light-dark(var(--purple-bg-light), var(--purple-bg-dark));
+    --purple-border: light-dark(var(--purple-border-light), var(--purple-border-dark));
   }
 
   accent-color: var(--accent);
@@ -112,4 +208,41 @@ dialog::backdrop {
   overscroll-behavior: contain;
   background: rgba(10, 12, 18, 0.58);
   backdrop-filter: blur(4px);
+}
+
+.surface-hover {
+  transition: background-color 140ms ease;
+}
+.surface-hover:hover {
+  background-color: var(--hover-surface);
+}
+
+.badge-info {
+  background-color: var(--info-bg);
+  color: var(--info-text);
+  border-color: var(--info-border);
+}
+
+.badge-success {
+  background-color: var(--success-bg);
+  color: var(--success-text);
+  border-color: var(--success-border);
+}
+
+.badge-warning {
+  background-color: var(--warning-bg);
+  color: var(--warning-text);
+  border-color: var(--warning-border);
+}
+
+.badge-danger {
+  background-color: var(--danger-bg);
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+}
+
+.badge-purple {
+  background-color: var(--purple-bg);
+  color: var(--purple-text);
+  border-color: var(--purple-border);
 }

@@ -195,7 +195,7 @@ export function UninstallDialog({
                 <button
                   type="button"
                   onClick={toggleSelectAll}
-                  className="px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors min-h-8 flex items-center gap-1.5 hover:bg-slate-800/40"
+                  className="surface-hover px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors min-h-8 flex items-center gap-1.5"
                   style={{
                     borderColor: 'var(--border-color)',
                     color: allSelectableChecked ? 'var(--accent)' : 'var(--text-secondary)'

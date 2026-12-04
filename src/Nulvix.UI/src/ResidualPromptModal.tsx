@@ -121,7 +121,7 @@ export function ResidualPromptModal({
                 {app.publisher || 'Unknown publisher'} • {app.version || 'N/A'}
               </div>
             </div>
-            <div className="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-400 font-semibold text-xs shrink-0">
+            <div className="badge-warning px-2.5 py-1 rounded-full border font-semibold text-xs shrink-0">
               {totalBytes > 0 ? formatBytes(totalBytes) : `${items.length} items`} left behind
             </div>
           </div>
@@ -156,9 +156,9 @@ export function ResidualPromptModal({
                     style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)' }}
                   >
                     {item.kind === 'RegistryKey' || item.kind === 'RegistryValue' ? (
-                      <FileText className="w-3.5 h-3.5 text-blue-400 shrink-0 mt-0.5" />
+                      <FileText className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: 'var(--info-text)' }} />
                     ) : (
-                      <Folder className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+                      <Folder className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: 'var(--warning-text)' }} />
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="font-mono">{item.targetPath}</div>

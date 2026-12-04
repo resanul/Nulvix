@@ -116,31 +116,34 @@ export function BrowserExtensionsView({
     switch (key) {
       case 'chrome':
         return (
-          <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold border border-amber-500/30 text-amber-400 bg-amber-500/10">
+          <span className="badge-warning text-[11px] px-2 py-0.5 rounded-full font-semibold border">
             Chrome
           </span>
         );
       case 'edge':
         return (
-          <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold border border-cyan-500/30 text-cyan-400 bg-cyan-500/10">
+          <span className="badge-info text-[11px] px-2 py-0.5 rounded-full font-semibold border">
             Edge
           </span>
         );
       case 'brave':
         return (
-          <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold border border-orange-500/30 text-orange-400 bg-orange-500/10">
+          <span className="badge-danger text-[11px] px-2 py-0.5 rounded-full font-semibold border">
             Brave
           </span>
         );
       case 'firefox':
         return (
-          <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold border border-purple-500/30 text-purple-400 bg-purple-500/10">
+          <span className="badge-purple text-[11px] px-2 py-0.5 rounded-full font-semibold border">
             Firefox
           </span>
         );
       default:
         return (
-          <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold border border-gray-500/30 text-gray-300 bg-gray-500/10">
+          <span
+            className="text-[11px] px-2 py-0.5 rounded-full font-semibold border"
+            style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}
+          >
             {name}
           </span>
         );
@@ -156,7 +159,7 @@ export function BrowserExtensionsView({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold flex items-center gap-2">
-            <Puzzle className="w-5 h-5 text-emerald-400" />
+            <Puzzle className="w-5 h-5" style={{ color: 'var(--success-text)' }} />
             Browser Extensions
           </h1>
           <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
@@ -276,8 +279,8 @@ export function BrowserExtensionsView({
                 return (
                   <tr
                     key={ext.id}
-                    className="hover:bg-slate-800/30 transition-colors"
-                    style={{ backgroundColor: checked ? 'rgba(76, 194, 255, 0.05)' : undefined }}
+                    className="surface-hover transition-colors"
+                    style={{ backgroundColor: checked ? 'var(--info-bg)' : undefined }}
                   >
                     <td className="px-3 py-2.5">
                       <input
@@ -298,21 +301,21 @@ export function BrowserExtensionsView({
                         ) : (
                           <div
                             className="w-6 h-6 rounded flex items-center justify-center shrink-0 text-xs font-bold"
-                            style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}
+                            style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--success-text)' }}
                           >
-                            <Puzzle className="w-3.5 h-3.5 text-emerald-400" />
+                            <Puzzle className="w-3.5 h-3.5" />
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
                           <div className="font-medium flex items-center gap-1.5 truncate">
                             <span className="truncate" title={ext.name}>{ext.name}</span>
                             {ext.isSystemOrBuiltin && (
-                              <span className="text-[9px] px-1.5 py-0.5 rounded font-semibold shrink-0 border border-amber-500/30 text-amber-500 bg-amber-500/10">
+                              <span className="badge-warning text-[9px] px-1.5 py-0.5 rounded font-semibold shrink-0 border">
                                 System
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] truncate font-mono text-slate-400">
+                          <div className="text-[11px] truncate font-mono" style={{ color: 'var(--text-secondary)' }}>
                             {ext.extensionId}
                           </div>
                         </div>
@@ -334,11 +337,15 @@ export function BrowserExtensionsView({
                       <button
                         type="button"
                         onClick={() => setTargetExt(ext)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium min-h-8 border hover:bg-rose-500/10 hover:border-rose-500/40 text-rose-400"
-                        style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-subtle)' }}
+                        className="surface-hover inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium min-h-8 border"
+                        style={{
+                          borderColor: 'var(--border-color)',
+                          backgroundColor: 'var(--bg-subtle)',
+                          color: 'var(--danger-text)'
+                        }}
                         title="Uninstall extension"
                       >
-                        <Trash2 className="w-3.5 h-3.5 text-rose-500" />
+                        <Trash2 className="w-3.5 h-3.5" />
                         <span>Uninstall</span>
                       </button>
                     </td>
@@ -435,8 +442,15 @@ export function BrowserExtensionsView({
                 {targetExt.iconBase64 ? (
                   <img src={targetExt.iconBase64} alt="" className="w-9 h-9 rounded object-contain shrink-0" />
                 ) : (
-                  <div className="w-9 h-9 rounded flex items-center justify-center bg-slate-800 text-slate-300 shrink-0 font-bold">
-                    <Puzzle className="w-5 h-5 text-emerald-400" />
+                  <div
+                    className="w-9 h-9 rounded flex items-center justify-center shrink-0 font-bold border"
+                    style={{
+                      backgroundColor: 'var(--bg-surface)',
+                      borderColor: 'var(--border-color)',
+                      color: 'var(--success-text)'
+                    }}
+                  >
+                    <Puzzle className="w-5 h-5" />
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
@@ -449,11 +463,18 @@ export function BrowserExtensionsView({
 
               <div className="text-xs space-y-1.5" style={{ color: 'var(--text-secondary)' }}>
                 <p>Are you sure you want to completely uninstall this browser extension?</p>
-                <div className="p-2.5 rounded-lg border text-[11px] font-mono break-all bg-black/20" style={{ borderColor: 'var(--border-color)' }}>
+                <div
+                  className="p-2.5 rounded-lg border text-[11px] font-mono break-all"
+                  style={{
+                    borderColor: 'var(--border-color)',
+                    backgroundColor: 'var(--bg-code)',
+                    color: 'var(--text-code)'
+                  }}
+                >
                   {targetExt.installPath}
                 </div>
-                <p className="text-emerald-400 text-[11px] flex items-center gap-1.5 mt-2">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
+                <p className="text-[11px] flex items-center gap-1.5 mt-2 font-medium" style={{ color: 'var(--success-text)' }}>
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                   All extension files & settings will be backed up to quarantine with one-click undo.
                 </p>
               </div>
@@ -544,7 +565,7 @@ export function BrowserExtensionsView({
                 {extensions.filter((e) => selectedIds.has(e.id)).map((e) => (
                   <div key={e.id} className="text-xs flex items-center justify-between py-1 border-b last:border-b-0" style={{ borderColor: 'var(--border-color)' }}>
                     <span className="font-medium truncate mr-2">{e.name}</span>
-                    <span className="text-[10px] text-slate-400 shrink-0">{e.browser}</span>
+                    <span className="text-[10px] shrink-0" style={{ color: 'var(--text-secondary)' }}>{e.browser}</span>
                   </div>
                 ))}
               </div>

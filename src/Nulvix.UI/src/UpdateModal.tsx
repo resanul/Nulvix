@@ -93,9 +93,7 @@ export function UpdateModal({
           <div className="flex items-center gap-2.5">
             <div
               className={`w-8 h-8 rounded-lg flex items-center justify-center border ${
-                hasUpdate
-                  ? 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30'
-                  : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                hasUpdate ? 'badge-info' : 'badge-success'
               }`}
             >
               {hasUpdate ? <Sparkles className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
@@ -122,7 +120,7 @@ export function UpdateModal({
               onClick={handleClose}
               disabled={installing}
               aria-label="Close update modal"
-              className="p-1.5 rounded-lg hover:bg-white/10 disabled:opacity-40"
+              className="surface-hover p-1.5 rounded-lg disabled:opacity-40"
             >
               <X className="w-4 h-4" />
             </button>
@@ -143,9 +141,8 @@ export function UpdateModal({
             <div>
               <div style={{ color: 'var(--text-secondary)' }}>Latest Release</div>
               <div
-                className={`text-sm font-mono font-semibold mt-0.5 ${
-                  hasUpdate ? 'text-cyan-400' : 'text-emerald-400'
-                }`}
+                className="text-sm font-mono font-semibold mt-0.5"
+                style={{ color: hasUpdate ? 'var(--info-text)' : 'var(--success-text)' }}
               >
                 {updateInfo ? `v${updateInfo.latestVersion}` : '—'}
               </div>
@@ -153,13 +150,13 @@ export function UpdateModal({
           </div>
 
           {updateInfo?.error && (
-            <div className="p-3 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-300 text-xs">
+            <div className="badge-danger p-3 rounded-lg border text-xs">
               {updateInfo.error}
             </div>
           )}
 
           {installError && (
-            <div className="p-3 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-300 text-xs">
+            <div className="badge-danger p-3 rounded-lg border text-xs">
               {installError}
             </div>
           )}
@@ -185,7 +182,7 @@ export function UpdateModal({
           )}
 
           {!hasUpdate && !updateInfo?.error && !checking && (
-            <div className="flex items-center gap-2.5 text-xs p-3 rounded-lg border border-emerald-500/25 bg-emerald-500/10 text-emerald-300">
+            <div className="badge-success flex items-center gap-2.5 text-xs p-3 rounded-lg border font-medium">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>Nulvix Uninstaller is completely up to date with all latest security &amp; feature updates.</span>
             </div>
@@ -202,7 +199,8 @@ export function UpdateModal({
                 href={updateInfo.releaseUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="text-xs text-cyan-400 hover:underline inline-flex items-center gap-1"
+                className="text-xs font-medium hover:underline inline-flex items-center gap-1"
+                style={{ color: 'var(--info-text)' }}
               >
                 Release Notes <ExternalLink className="w-3 h-3" />
               </a>
@@ -228,7 +226,8 @@ export function UpdateModal({
                   type="button"
                   disabled={installing || !updateInfo?.downloadUrl}
                   onClick={onInstallUpdate}
-                  className="px-4 py-1.5 rounded-lg text-xs font-semibold min-h-8 bg-cyan-500 text-slate-950 hover:bg-cyan-400 disabled:opacity-50 inline-flex items-center gap-1.5"
+                  className="px-4 py-1.5 rounded-lg text-xs font-semibold min-h-8 hover:opacity-90 disabled:opacity-50 inline-flex items-center gap-1.5"
+                  style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
                 >
                   <ArrowDownToLine className={`w-3.5 h-3.5 ${installing ? 'animate-bounce' : ''}`} />
                   {installing ? 'Downloading & Launching...' : `Update Now (v${updateInfo?.latestVersion})`}
@@ -249,7 +248,8 @@ export function UpdateModal({
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="px-4 py-1.5 rounded-lg text-xs font-medium min-h-8 bg-cyan-500 text-slate-950 hover:bg-cyan-400"
+                  className="px-4 py-1.5 rounded-lg text-xs font-medium min-h-8 hover:opacity-90"
+                  style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
                 >
                   OK
                 </button>
