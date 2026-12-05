@@ -21,6 +21,27 @@ object ApkVaultManager {
     fun virusTotalUrl(sha256: String): String =
         "https://www.virustotal.com/gui/file/${sha256.trim().lowercase()}"
 
+    fun totalVaultBytes(entries: List<ApkVaultEntry>): Long =
+        entries.sumOf { it.sizeBytes.coerceAtLeast(0L) }
+
+    fun writeDebloatScript(scriptDir: File, fileName: String, content: String): File {
+        scriptDir.mkdirs()
+        val rawName = fileName.trim().ifBlank { "nulvix-debloat.sh" }
+        val baseOnly = rawName.substringAfterLast('/').substringAfterLast('\\')
+        val sanitized = baseOnly.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+            .let { if (it.endsWith(".sh", ignoreCase = true)) it else "$it.sh" }
+        require(sanitized.isNotBlank() && sanitized != ".sh" && !sanitized.startsWith(".")) {
+            "Invalid debloat script file name: '$fileName'"
+        }
+        val rootCanonical = scriptDir.canonicalPath
+        val target = File(scriptDir, sanitized)
+        require(target.canonicalPath.startsWith(rootCanonical + File.separator)) {
+            "Blocked path traversal for debloat script: '$fileName'"
+        }
+        target.writeText(content)
+        return target
+    }
+
     fun backupApk(
         sourceApk: File,
         packageName: String,
@@ -41,7 +62,9 @@ object ApkVaultManager {
         val sha256 = computeFileSha256(targetApk)
         val sizeBytes = targetApk.length()
         val metaFile = File(vaultDir, "${safePkg}-${safeVer}.meta")
-        metaFile.writeText("$packageName\n$versionName\n$sha256\n$sizeBytes\n$nowMs")
+        val sanitizedPackageName = escapeMetaField(packageName)
+        val sanitizedVersionName = escapeMetaField(versionName)
+        metaFile.writeText("$sanitizedPackageName\n$sanitizedVersionName\n$sha256\n$sizeBytes\n$nowMs")
 
         return ApkVaultEntry(
             id = targetApk.name,
@@ -65,8 +88,8 @@ object ApkVaultManager {
                 if (lines.size >= 5) {
                     return@map ApkVaultEntry(
                         id = apk.name,
-                        packageName = lines[0],
-                        versionName = lines[1],
+                        packageName = unescapeMetaField(lines[0]),
+                        versionName = unescapeMetaField(lines[1]),
                         apkPath = apk.absolutePath,
                         sha256 = lines[2],
                         sizeBytes = lines[3].toLongOrNull() ?: apk.length(),
@@ -85,6 +108,47 @@ object ApkVaultManager {
                 backedUpAtMs = apk.lastModified()
             )
         }.sortedByDescending { it.backedUpAtMs }
+    }
+
+    private fun escapeMetaField(value: String): String = value
+        .replace("\\", "\\\\")
+        .replace("\t", "\\t")
+        .replace("\r", "\\r")
+        .replace("\n", "\\n")
+
+    private fun unescapeMetaField(value: String): String {
+        val sb = StringBuilder(value.length)
+        var i = 0
+        while (i < value.length) {
+            val ch = value[i]
+            if (ch == '\\' && i + 1 < value.length) {
+                when (value[i + 1]) {
+                    '\\' -> {
+                        sb.append('\\')
+                        i += 2
+                        continue
+                    }
+                    't' -> {
+                        sb.append('\t')
+                        i += 2
+                        continue
+                    }
+                    'r' -> {
+                        sb.append('\r')
+                        i += 2
+                        continue
+                    }
+                    'n' -> {
+                        sb.append('\n')
+                        i += 2
+                        continue
+                    }
+                }
+            }
+            sb.append(ch)
+            i++
+        }
+        return sb.toString()
     }
 
     fun deleteVaultEntry(entry: ApkVaultEntry, vaultDir: File): Boolean {

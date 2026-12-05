@@ -361,7 +361,7 @@ export function HomePage() {
                   <source srcSet="/images/16-android-edition.webp" type="image/webp" />
                   <img
                     src="/images/16-android-edition.png"
-                    alt="Upcoming Nulvix Mobile for Android concept UI showing User App Storage Purge, Rootless Shizuku OEM Debloater, and /Android/data Orphan Cleaner"
+                    alt="Upcoming Nulvix Mobile for Android UI showing Apps storage breakdown with Unused 30d+ filter, Rootless Shizuku OEM Debloater, and SHA-256 Verified APK Vault"
                     width={1280}
                     height={820}
                     loading="lazy"
@@ -384,20 +384,20 @@ export function HomePage() {
                   Nulvix Mobile for Android — Rootless Debloat &amp; APK Vault
                 </h3>
                 <p className="text-sm text-slate-300 leading-relaxed">
-                  Purpose-built for Android storage and privacy: APK + Data + Cache breakdown per package, <strong className="text-white">rootless ADB / Shizuku</strong> OEM &amp; carrier bloatware removal (<code className="font-mono text-emerald-300">pm uninstall --user 0</code>) guarded against bootloops, <code className="font-mono text-emerald-300">/Android/data</code> &amp; <code className="font-mono text-emerald-300">/Android/obb</code> orphan cleanup, and 1-tap APK backup + SHA-256 verification before removal.
+                  Material 3 Dark Cyber OLED app engineered for Android storage and privacy: <code className="font-mono text-emerald-300">StorageStatsManager</code> APK + Data + Cache breakdown, <strong className="text-white">Unused 30d+</strong> &amp; App Inspector auditing, <strong className="text-white">rootless ADB / Shizuku</strong> OEM debloating with batch <code className="font-mono text-emerald-300">.sh</code> export &amp; restore history, scoped-storage-aware duplicate APK / residual cleanup, and searchable <strong className="text-white">APK Vault</strong> rollback.
                 </p>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs text-slate-300">
                   <li className="rounded-lg border border-white/10 bg-[#111726] px-3 py-2">
-                    Batch User App + APK Backup
+                    Unused 30d+ &amp; App Inspector
                   </li>
                   <li className="rounded-lg border border-white/10 bg-[#111726] px-3 py-2">
-                    Rootless Shizuku / ADB Debloater
+                    Shizuku Debloat &amp; .sh Export
                   </li>
                   <li className="rounded-lg border border-white/10 bg-[#111726] px-3 py-2">
-                    /Android/data &amp; /Android/obb Purge
+                    Duplicate APK &amp; Residual Purge
                   </li>
                   <li className="rounded-lg border border-white/10 bg-[#111726] px-3 py-2">
-                    APK SHA-256 &amp; VirusTotal Check
+                    APK Vault, Share &amp; VirusTotal
                   </li>
                 </ul>
               </div>

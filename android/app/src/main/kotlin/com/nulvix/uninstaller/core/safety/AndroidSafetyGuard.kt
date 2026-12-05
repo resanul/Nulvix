@@ -20,6 +20,11 @@ object AndroidSafetyGuard {
         "com.android.packageinstaller",
         "com.android.permissioncontroller",
         "com.google.android.permissioncontroller",
+        "com.android.launcher",
+        "com.android.launcher3",
+        "com.android.keychain",
+        "com.android.nfc",
+        "com.android.bluetooth",
         "com.nulvix.uninstaller"
     )
 
@@ -27,6 +32,21 @@ object AndroidSafetyGuard {
         "com.android.providers.",
         "com.android.inputmethod.",
         "com.android.internal."
+    )
+
+    private val PROTECTED_EMPTY_SUBTREES = setOf(
+        "android",
+        "dcim",
+        "pictures",
+        "documents",
+        "movies",
+        "music",
+        "ringtones",
+        "notifications",
+        "alarms",
+        "podcasts",
+        "audiobooks",
+        "nulvixapkvault"
     )
 
     fun isValidAndroidPackageName(pkg: String?): Boolean {
@@ -68,6 +88,11 @@ object AndroidSafetyGuard {
             "Downloads",
             "Movies",
             "Music",
+            "Ringtones",
+            "Notifications",
+            "Alarms",
+            "Podcasts",
+            "Audiobooks",
             "Android",
             "Android/data",
             "Android/obb",
@@ -87,13 +112,25 @@ object AndroidSafetyGuard {
             }
         }
 
-        if (normalized in fixedProtected) return true
+        val fixedProtectedLower = fixedProtected.map { it.lowercase() }.toSet()
+        if (normalized.lowercase() in fixedProtectedLower) return true
 
         val segments = normalized.split('/').filter { it.isNotEmpty() }
-        if (segments.contains("NulvixApkVault")) return true
+        if (segments.any { it.equals("NulvixApkVault", ignoreCase = true) }) return true
 
         // Protect media roots and their sub-contents from generic leftover scanners
-        val mediaDirs = listOf("/DCIM", "/Pictures", "/Documents", "/Movies", "/Music")
+        val mediaDirs = listOf(
+            "/DCIM",
+            "/Pictures",
+            "/Documents",
+            "/Movies",
+            "/Music",
+            "/Ringtones",
+            "/Notifications",
+            "/Alarms",
+            "/Podcasts",
+            "/Audiobooks"
+        )
         if (mediaDirs.any { dir ->
                 normalized.endsWith(dir, ignoreCase = true) ||
                     normalized.contains("$dir/", ignoreCase = true)
@@ -103,6 +140,33 @@ object AndroidSafetyGuard {
         }
 
         return false
+    }
+
+    fun isSafeEmptyDirCandidate(dir: File, storageRoot: File? = null): Boolean {
+        if (!dir.exists() || !dir.isDirectory) return false
+        if (isProtectedStoragePath(dir.absolutePath, storageRoot)) return false
+
+        val normDir = normalizePath(dir.absolutePath)
+        val relativeSegments: List<String> = if (storageRoot != null) {
+            val normRoot = normalizePath(storageRoot.absolutePath)
+            if (!normDir.startsWith("$normRoot/")) return false
+            normDir.removePrefix("$normRoot/").split('/').filter { it.isNotEmpty() }
+        } else {
+            val prefix = when {
+                normDir.startsWith("/storage/emulated/0/") -> "/storage/emulated/0/"
+                normDir.startsWith("/sdcard/") -> "/sdcard/"
+                else -> return false
+            }
+            normDir.removePrefix(prefix).split('/').filter { it.isNotEmpty() }
+        }
+
+        if (relativeSegments.isEmpty()) return false
+        if (relativeSegments.any { it.startsWith(".") }) return false
+
+        val topSegment = relativeSegments.first().lowercase()
+        if (topSegment in PROTECTED_EMPTY_SUBTREES) return false
+
+        return true
     }
 
     internal fun normalizePath(path: String): String {

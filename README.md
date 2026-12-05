@@ -75,15 +75,15 @@ nulvix-cli --quarantine-list             # Inspect & restore quarantined batches
 
 ---
 
-### 📱 Android Mobile Edition *(Upcoming — Kotlin + Jetpack Compose Phase 1 Active)*
+### 📱 Android Mobile Edition *(Upcoming — Kotlin + Jetpack Compose Preview)*
 
-Nulvix Mobile for Android (`com.nulvix.uninstaller` under [`android/`](android/), architecture in [`docs/PRD-Android.md`](docs/PRD-Android.md)) is engineered natively for Android storage, APK management, and rootless debloating (no Windows concepts), built & tested continuously by [`.github/workflows/android-ci.yml`](.github/workflows/android-ci.yml):
-- **Apps — User Apps & Storage Breakdown:** Enumerates installed packages via `PackageManager` + `StorageStatsManager` (APK + User Data + Cache bars), batch uninstall (`ACTION_DELETE`), and 1-tap APK Backup before removal.
-- **Debloat — Rootless ADB / Shizuku System Debloater:** Generates reversible `pm uninstall --user 0` / `cmd package install-existing` commands for OEM & carrier preloads with `AndroidSafetyGuard` blocking critical OS packages (`SystemUI`, `Play Services`, `WebView`).
-- **Leftovers — `/Android/data`, `/Android/obb` & Stale APK Cleaner:** Detects orphaned app directories and `/Download/*.apk` installers (>7 days) while protecting `/DCIM`, `/Pictures`, `/Documents`, and `NulvixApkVault`.
-- **Vault — APK Rollback & Signing Integrity:** Archives `.apk` backups with `FileProvider` 1-tap reinstall, base APK + signing certificate SHA-256 inspection, and 1-click VirusTotal check.
+Nulvix Mobile for Android (`com.nulvix.uninstaller` under [`android/`](android/), architecture & Play Store research in [`docs/PRD-Android.md`](docs/PRD-Android.md)) is engineered natively for Android storage, APK management, and rootless debloating (no Windows concepts), built & tested continuously by [`.github/workflows/android-ci.yml`](.github/workflows/android-ci.yml):
+- **Apps — StorageStats, Unused 30d+ & App Inspector:** Enumerates installed packages via `PackageManager` + `StorageStatsManager` (APK + User Data + Cache bars) and `UsageStatsManager` (`Unused 30d+`, sorting), with an **App Inspector** bottom sheet (Install Source, SDK targets, readable dangerous permission badges, Split APK indicator, signing + APK SHA-256, VirusTotal) and sequential backup-first **Batch Uninstall** (`ACTION_DELETE`).
+- **Debloat — Rootless ADB / Shizuku System Debloater:** Features a 22-entry OEM & carrier catalog (`Samsung`, `Xiaomi / HyperOS`, `OPPO / OnePlus / Realme`, `Motorola`, `Carrier`), guided **Shizuku & ADB Setup Sheet**, batch `.sh` script export via `FileProvider`, and persistent **Debloat History** with 1-tap `cmd package install-existing` restore — while `AndroidSafetyGuard` permanently locks critical OS packages (`SystemUI`, `Play Services`, `WebView`).
+- **Leftovers — Scoped-Storage-Aware Residual Cleaner:** Guided `MANAGE_EXTERNAL_STORAGE` / `All Files Access` onboarding with honest Android 11+ `/Android/data` & `/Android/obb` status, scanning orphaned package folders, **Duplicate & Stale APKs** (`Download/*.apk`), and safe top-most **Empty Folders** with confirmation dialogs and `/DCIM`, `/Pictures`, `/Documents`, and `NulvixApkVault` protection.
+- **Vault — APK Rollback, Sharing & Integrity:** Archives `base.apk` backups with live SHA-256 checksums, searchable entries, `FileProvider` **Reinstall** & **Share APK**, Copy SHA-256, and 1-click **Verify on VirusTotal**.
 
-![Nulvix Mobile for Android — Upcoming Concept Preview](docs/images/16-android-edition.png)
+![Nulvix Mobile for Android — Upcoming Preview](docs/images/16-android-edition.png)
 
 ---
 
@@ -187,9 +187,9 @@ Unlike bloated commercial uninstallers that spam upgrade promotions or hog syste
 
 ---
 
-### 16. Android Mobile Edition — App Purge, Shizuku Debloat & APK Vault *(Upcoming Concept)*
-*Android-native mobile UI for per-app APK/Data/Cache cleanup, rootless ADB/Shizuku OEM bloatware removal, `/Android/data` & `/Android/obb` orphan cleaning, and APK SHA-256 verification.*
-![Android Mobile Edition UI Concept](docs/images/16-android-edition.png)
+### 16. Android Mobile Edition — App Purge, Shizuku Debloat & APK Vault *(Upcoming Preview)*
+*Material 3 Dark Cyber OLED mobile UI for APK/Data/Cache breakdown, Unused 30d+ & App Inspector auditing, rootless ADB/Shizuku OEM bloatware removal with `.sh` export & restore history, scoped-storage-aware leftover cleanup, and APK Vault rollback + SHA-256 VirusTotal verification.*
+![Android Mobile Edition Emulator Screenshots](docs/images/16-android-edition.png)
 
 ---
 

@@ -3,4 +3,7 @@
     <files-path
         name="nulvix_apk_vault"
         path="NulvixApkVault/" />
+    <files-path
+        name="nulvix_debloat_scripts"
+        path="NulvixDebloatScripts/" />
 </paths>
