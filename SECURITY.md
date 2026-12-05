@@ -5,9 +5,9 @@
 Only download **Nulvix Uninstaller** from these official sources:
 
 - **GitHub Releases:** https://github.com/resanul/Nulvix/releases/latest
-- **Official Website:** https://nulvix.vercel.app
+- **Official Website:** https://nulvix.tech
 
-Every official release publishes SHA-256 cryptographic checksums alongside direct **VirusTotal** links in both the release notes and on `https://nulvix.vercel.app/#virustotal-verify`.
+Every official release publishes SHA-256 cryptographic checksums alongside direct **VirusTotal** links in both the release notes and on `https://nulvix.tech/#virustotal-verify`.
 
 ---
 
@@ -19,7 +19,7 @@ Before running any downloaded installer or portable archive, verify its SHA-256 
 Get-FileHash .\Nulvix-Setup-v1.3.2.exe -Algorithm SHA256
 ```
 
-Compare the output against the checksum table in [README.md](README.md) or paste the hash directly into [nulvix.vercel.app/#virustotal-verify](https://nulvix.vercel.app/#virustotal-verify). Inside the application, you can also open **Settings → Cryptographic Signature Fingerprint** to verify the live SHA-256 of the running `Nulvix.exe` binary.
+Compare the output against the checksum table in [README.md](README.md) or paste the hash directly into [nulvix.tech/#virustotal-verify](https://nulvix.tech/#virustotal-verify). Inside the application, you can also open **Settings → Cryptographic Signature Fingerprint** to verify the live SHA-256 of the running `Nulvix.exe` binary.
 
 ---
 

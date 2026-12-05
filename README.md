@@ -7,7 +7,7 @@
 **The Next-Gen, Bloat-Free, Ultra-Fast Windows Uninstaller & System Cleaner**
 
 [![Release](https://img.shields.io/badge/Download-Nulvix%20Setup%20EXE-00c853?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/resanul/Nulvix/releases/latest)
-[![Website](https://img.shields.io/badge/Official%20Website-nulvix.vercel.app-06b6d4?style=for-the-badge&logo=vercel&logoColor=white)](https://nulvix.vercel.app)
+[![Website](https://img.shields.io/badge/Official%20Website-nulvix.tech-06b6d4?style=for-the-badge&logo=vercel&logoColor=white)](https://nulvix.tech)
 [![VirusTotal](https://img.shields.io/badge/VirusTotal-Verify%20SHA--256-394EFF?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/5c9b464e3962db829d2c8831893ffb80c38eab3c644806b3cfdae8edc0c61a37)
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?logo=windows&logoColor=white)](#)
@@ -45,7 +45,7 @@ Verify the integrity of your download locally with PowerShell (`Get-FileHash .\N
 | **`Nulvix-win-x64.zip`** *(Portable ZIP)* | `a6866a48bedb31ba70624df558fb17f2d03cb154aa7439b9c3bd71a430b69a94` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/a6866a48bedb31ba70624df558fb17f2d03cb154aa7439b9c3bd71a430b69a94) |
 | **`Nulvix.exe`** *(Installed App Binary)* | `d42c1f85b169b41465179b011ef99b9e13fe13955f9390cc461f983f5d098ac0` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/d42c1f85b169b41465179b011ef99b9e13fe13955f9390cc461f983f5d098ac0) |
 
-> You can also verify any SHA-256 hash directly on the web at **[nulvix.vercel.app/#virustotal-verify](https://nulvix.vercel.app/#virustotal-verify)** or inside Nulvix using **Hunter Mode** (`1-Click VirusTotal` lookup on any running Windows executable). See [SECURITY.md](SECURITY.md) for verification instructions and vulnerability reporting.
+> You can also verify any SHA-256 hash directly on the web at **[nulvix.tech/#virustotal-verify](https://nulvix.tech/#virustotal-verify)** or inside Nulvix using **Hunter Mode** (`1-Click VirusTotal` lookup on any running Windows executable). See [SECURITY.md](SECURITY.md) for verification instructions and vulnerability reporting.
 
 ---
 
@@ -245,7 +245,7 @@ Unlike bloated commercial uninstallers that spam upgrade promotions or hog syste
         Designed and engineered from the ground up as a fast, privacy-first, bloat-free Windows uninstaller and system sanitizer—without telemetry, ads, or background bloatware.
       </p>
       <ul>
-        <li><b>Official Website:</b> <a href="https://nulvix.vercel.app">nulvix.vercel.app</a></li>
+        <li><b>Official Website:</b> <a href="https://nulvix.tech">nulvix.tech</a></li>
         <li><b>LinkedIn:</b> <a href="https://www.linkedin.com/in/resanul/">linkedin.com/in/resanul</a></li>
         <li><b>GitHub:</b> <a href="https://github.com/resanul">@resanul</a></li>
         <li><b>Project Releases:</b> <a href="https://github.com/resanul/Nulvix/releases">github.com/resanul/Nulvix/releases</a></li>
