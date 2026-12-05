@@ -81,7 +81,9 @@ export function HunterTargetModal({
                   Hunter Mode Target Captured
                 </h2>
                 <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                  {target.processName}.exe (PID {target.processId})
+                  {target.processId > 0
+                    ? `${target.processName}.exe (PID ${target.processId})`
+                    : 'Desktop Shortcut Target'}
                 </p>
               </div>
             </div>
@@ -188,27 +190,29 @@ export function HunterTargetModal({
                 </button>
               )}
 
-              <button
-                type="button"
-                disabled={target.isCriticalProcess}
-                onClick={() => {
-                  onTerminateProcess(target.processId, target.processName);
-                  handleClose();
-                }}
-                className="col-span-2 surface-hover inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border font-medium disabled:opacity-40"
-                style={{
-                  borderColor: 'var(--border-color)',
-                  backgroundColor: 'var(--bg-subtle)',
-                  color: 'var(--danger-text)'
-                }}
-              >
-                <Skull className="w-3.5 h-3.5" />
-                <span>
-                  {target.isCriticalProcess
-                    ? 'Cannot Terminate Critical OS Process'
-                    : `Terminate Process (${target.processName}.exe)`}
-                </span>
-              </button>
+              {target.processId > 0 && (
+                <button
+                  type="button"
+                  disabled={target.isCriticalProcess}
+                  onClick={() => {
+                    onTerminateProcess(target.processId, target.processName);
+                    handleClose();
+                  }}
+                  className="col-span-2 surface-hover inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border font-medium disabled:opacity-40"
+                  style={{
+                    borderColor: 'var(--border-color)',
+                    backgroundColor: 'var(--bg-subtle)',
+                    color: 'var(--danger-text)'
+                  }}
+                >
+                  <Skull className="w-3.5 h-3.5" />
+                  <span>
+                    {target.isCriticalProcess
+                      ? 'Cannot Terminate Critical OS Process'
+                      : `Terminate Process (${target.processName}.exe)`}
+                  </span>
+                </button>
+              )}
             </div>
           </div>
         </div>

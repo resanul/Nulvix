@@ -2,6 +2,14 @@
 
 All notable releases and improvements to **Nulvix Uninstaller** are documented below.
 
+## v1.3.2
+### What's New
+- **Hunter Mode Desktop Shortcut Resolution (`.lnk` / `.url`):** Dropping the Hunter Mode crosshair directly onto a Desktop shortcut icon now resolves its target executable, SHA-256 checksum, publisher, and matching installed app cleanly instead of capturing `explorer.exe`.
+- **Hunter Mode System Directory Safeguard:** Fixed false app matches (such as `explorer.exe` via `C:\Windows`) by guarding OS shell processes and generic system directories (`C:\Windows`, `Program Files`) in `HunterTargetResolver`.
+- **Cleaner Shortcut Modal:** When capturing a non-running Desktop shortcut target, the modal shows `Desktop Shortcut Target` and omits the inapplicable Terminate Process action.
+
+**Full Changelog:** https://github.com/resanul/Nulvix/compare/v1.3.1...v1.3.2
+
 ## v1.3.1
 ### What's New
 - **System Hygiene View Polish:** Fixed duplicate view mount when navigating directly to the **System Hygiene** tab so scan results render in a single clean panel.

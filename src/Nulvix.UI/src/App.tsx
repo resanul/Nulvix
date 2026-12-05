@@ -939,7 +939,7 @@ export default function App() {
         <div className="text-[11px] px-2 pt-4 border-t space-y-2" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
           <div className="flex items-center justify-between gap-2">
             <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-              Nulvix v{updateInfo?.currentVersion ?? '1.3.1'}
+              Nulvix v{updateInfo?.currentVersion ?? '1.3.2'}
             </span>
             <button
               type="button"
@@ -1832,7 +1832,7 @@ export default function App() {
                     <h2 className="text-sm font-semibold flex items-center gap-2">
                       Nulvix Uninstaller
                       <span className="badge-info text-[10px] px-2 py-0.5 rounded-full font-mono border font-semibold">
-                        v{updateInfo?.currentVersion ?? '1.3.1'} • Verified
+                        v{updateInfo?.currentVersion ?? '1.3.2'} • Verified
                       </span>
                     </h2>
                     <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
@@ -1985,7 +1985,7 @@ export default function App() {
                 <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                   {updateInfo?.updateAvailable
                     ? `A new release (v${updateInfo.latestVersion}) is ready to download & install.`
-                    : `Current installed version: v${updateInfo?.currentVersion ?? '1.3.1'}`}
+                    : `Current installed version: v${updateInfo?.currentVersion ?? '1.3.2'}`}
                 </p>
               </div>
               <button
