@@ -30,3 +30,10 @@ EBWebView/
 
 *.tsbuildinfo
 
+# Android build & local SDK config
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/.kotlin/
+

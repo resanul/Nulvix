@@ -75,12 +75,13 @@ nulvix-cli --quarantine-list             # Inspect & restore quarantined batches
 
 ---
 
-### 📱 Android Mobile Edition *(Upcoming Concept)*
+### 📱 Android Mobile Edition *(Upcoming — Kotlin + Jetpack Compose Phase 1 Active)*
 
-Nulvix Mobile for Android is designed from scratch for Android storage, APK management, and rootless debloating (no Windows concepts):
-- **User Apps & Storage Breakdown:** Per-app APK size, User App Data, and Cache breakdown with batch uninstall & 1-tap APK Backup before removal.
-- **Rootless System Debloater (ADB / Shizuku):** Safe `pm uninstall --user 0` toggles for OEM & carrier preloads with critical OS protection (`WebView`, `Play Services`).
-- **Android Leftovers & APK Integrity:** Clean orphaned `/Android/data` and `/Android/obb` folders, stale `/Download/*.apk` files, and verify APK SHA-256 on VirusTotal.
+Nulvix Mobile for Android (`com.nulvix.uninstaller` under [`android/`](android/), architecture in [`docs/PRD-Android.md`](docs/PRD-Android.md)) is engineered natively for Android storage, APK management, and rootless debloating (no Windows concepts), built & tested continuously by [`.github/workflows/android-ci.yml`](.github/workflows/android-ci.yml):
+- **Apps — User Apps & Storage Breakdown:** Enumerates installed packages via `PackageManager` + `StorageStatsManager` (APK + User Data + Cache bars), batch uninstall (`ACTION_DELETE`), and 1-tap APK Backup before removal.
+- **Debloat — Rootless ADB / Shizuku System Debloater:** Generates reversible `pm uninstall --user 0` / `cmd package install-existing` commands for OEM & carrier preloads with `AndroidSafetyGuard` blocking critical OS packages (`SystemUI`, `Play Services`, `WebView`).
+- **Leftovers — `/Android/data`, `/Android/obb` & Stale APK Cleaner:** Detects orphaned app directories and `/Download/*.apk` installers (>7 days) while protecting `/DCIM`, `/Pictures`, `/Documents`, and `NulvixApkVault`.
+- **Vault — APK Rollback & Signing Integrity:** Archives `.apk` backups with `FileProvider` 1-tap reinstall, base APK + signing certificate SHA-256 inspection, and 1-click VirusTotal check.
 
 ![Nulvix Mobile for Android — Upcoming Concept Preview](docs/images/16-android-edition.png)
 
