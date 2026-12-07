@@ -2,6 +2,12 @@
 
 All notable releases and improvements to **Nulvix Uninstaller** are documented below.
 
+## v1.3.4
+### What's New
+- **Full-Width Layout Consistency:** Removed narrow container width caps (`max-w-2xl` / `max-w-4xl`) on **Settings**, **Install Monitor**, **Force & Unlocker**, and **Quarantine & Undo** so every view fills the desktop window cleanly with zero unused right-hand margin.
+
+**Full Changelog:** https://github.com/resanul/Nulvix/compare/v1.3.3...v1.3.4
+
 ## v1.3.3
 ### What's New
 - **Browser Extensions Table Polish:** Added draggable column resize bars (`|`), persistent column widths, and an `Auto-Fit Columns` reset button matching the Programs table layout 1:1.
