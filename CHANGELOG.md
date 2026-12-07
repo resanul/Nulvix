@@ -2,6 +2,13 @@
 
 All notable releases and improvements to **Nulvix Uninstaller** are documented below.
 
+## v1.3.3
+### What's New
+- **Browser Extensions Table Polish:** Added draggable column resize bars (`|`), persistent column widths, and an `Auto-Fit Columns` reset button matching the Programs table layout 1:1.
+- **Zero Right-Edge Clipping:** Consolidated `Browser & Profile` cleanly into a two-line cell so the right-hand `Uninstall` action button always renders in full across default and resized windows.
+
+**Full Changelog:** https://github.com/resanul/Nulvix/compare/v1.3.2...v1.3.3
+
 ## v1.3.2
 ### What's New
 - **Hunter Mode Desktop Shortcut Resolution (`.lnk` / `.url`):** Dropping the Hunter Mode crosshair directly onto a Desktop shortcut icon now resolves its target executable, SHA-256 checksum, publisher, and matching installed app cleanly instead of capturing `explorer.exe`.
