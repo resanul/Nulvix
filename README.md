@@ -226,6 +226,20 @@ Unlike bloated commercial uninstallers that spam upgrade promotions or hog syste
 
 ---
 
+### ✨ 13. Resizable Auto-Fit Tables, Browser Profile Badges & Full-Width Views *(v1.3.3 – v1.3.4)*
+- Drag-to-resize column dividers (|) with Auto-Fit Columns, inline Browser & Profile badges, and full-width adaptive layouts across Settings, Install Monitor, Force & Unlocker, and Quarantine & Undo.
+
+---
+
+## 🔍 Comparisons & Windows Cleanup Guides
+
+- **[Best Free Windows Uninstaller (2026 Comparison Hub)](https://nulvix.tech/best-free-windows-uninstaller)** — Nulvix vs Revo, IObit, Geek, CCleaner, Wise, Ashampoo & Total Uninstall
+- **[Revo Uninstaller Alternative](https://nulvix.tech/revo-uninstaller-alternative)** | **[IObit Alternative](https://nulvix.tech/iobit-uninstaller-alternative)** | **[CCleaner Alternative](https://nulvix.tech/ccleaner-uninstaller-alternative)** | **[Geek Alternative](https://nulvix.tech/geek-uninstaller-alternative)**
+- **[Uninstall Adobe Creative Cloud](https://nulvix.tech/uninstall-adobe-creative-cloud-completely)** | **[Uninstall OneDrive](https://nulvix.tech/uninstall-onedrive-windows-11)** | **[Remove Riot Vanguard](https://nulvix.tech/uninstall-riot-vanguard-valorant)** | **[Debloat Windows 11](https://nulvix.tech/uninstall-bloatware-windows-11)**
+- **[Fix File In Use Errors](https://nulvix.tech/fix-file-in-use-uninstall-windows)** | **[Full Release Changelog](https://nulvix.tech/changelog)**
+
+---
+
 ## 🛡️ Feedback, Bug Reports & Security
 
 - **Report a Bug or Feature Request:** Open an issue on [GitHub Issues](https://github.com/resanul/Nulvix/issues).
