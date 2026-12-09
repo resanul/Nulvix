@@ -8,7 +8,7 @@
 
 [![Release](https://img.shields.io/badge/Download-Nulvix%20Setup%20EXE-00c853?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/resanul/Nulvix/releases/latest)
 [![Website](https://img.shields.io/badge/Official%20Website-nulvix.tech-06b6d4?style=for-the-badge&logo=vercel&logoColor=white)](https://nulvix.tech)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-Verify%20SHA--256-394EFF?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/5c9b464e3962db829d2c8831893ffb80c38eab3c644806b3cfdae8edc0c61a37)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal-Verify%20SHA--256-394EFF?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/1b014079bd2ee02b56659bf75f9ab28c43f789a5bcde039a7442f2773c88d24d)
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?logo=windows&logoColor=white)](#)
 [![Creator](https://img.shields.io/badge/Creator-Mir%20Resanul%20Karim-06b6d4?logo=github&logoColor=white)](https://github.com/resanul)
@@ -27,7 +27,7 @@
 **For Windows users:** You do **NOT** need to install Node.js, npm, or any .NET SDKs. Nulvix is packaged as a ready-to-run, standalone Windows application.
 
 ### Option 1: One-Click Windows Setup Installer (Recommended)
-1. **[👉 Download Nulvix Setup Installer (.exe)](https://github.com/resanul/Nulvix/releases/latest)** — grab **`Nulvix-Setup-v1.3.2.exe`** (~56 MB).
+1. **[👉 Download Nulvix Setup Installer (.exe)](https://github.com/resanul/Nulvix/releases/latest)** — grab **`Nulvix-Setup-v1.3.4.exe`** (~56 MB).
 2. Double-click the installer and follow the setup wizard.
 3. Automatically creates Desktop and Start Menu shortcuts and registers a clean Windows uninstaller.
 
@@ -37,13 +37,13 @@
 
 ### 🔐 SHA-256 Checksums & VirusTotal Verification (`v1.3.2`)
 
-Verify the integrity of your download locally with PowerShell (`Get-FileHash .\Nulvix-Setup-v1.3.2.exe -Algorithm SHA256`) or inspect the official binary report directly on **VirusTotal**:
+Verify the integrity of your download locally with PowerShell (`Get-FileHash .\Nulvix-Setup-v1.3.4.exe -Algorithm SHA256`) or inspect the official binary report directly on **VirusTotal**:
 
 | Release Asset | SHA-256 Checksum | VirusTotal Report |
 | :--- | :--- | :--- |
-| **`Nulvix-Setup-v1.3.2.exe`** *(Setup Installer)* | `5c9b464e3962db829d2c8831893ffb80c38eab3c644806b3cfdae8edc0c61a37` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/5c9b464e3962db829d2c8831893ffb80c38eab3c644806b3cfdae8edc0c61a37) |
-| **`Nulvix-win-x64.zip`** *(Portable ZIP)* | `a6866a48bedb31ba70624df558fb17f2d03cb154aa7439b9c3bd71a430b69a94` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/a6866a48bedb31ba70624df558fb17f2d03cb154aa7439b9c3bd71a430b69a94) |
-| **`Nulvix.exe`** *(Installed App Binary)* | `d42c1f85b169b41465179b011ef99b9e13fe13955f9390cc461f983f5d098ac0` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/d42c1f85b169b41465179b011ef99b9e13fe13955f9390cc461f983f5d098ac0) |
+| **`Nulvix-Setup-v1.3.4.exe`** *(Setup Installer)* | `1b014079bd2ee02b56659bf75f9ab28c43f789a5bcde039a7442f2773c88d24d` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/1b014079bd2ee02b56659bf75f9ab28c43f789a5bcde039a7442f2773c88d24d) |
+| **`Nulvix-win-x64.zip`** *(Portable ZIP)* | `38e61a1a79cffbc95afe4c1cc9c97e11ad3b949f767d1f0d6ba26cb7af7d6de6` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/38e61a1a79cffbc95afe4c1cc9c97e11ad3b949f767d1f0d6ba26cb7af7d6de6) |
+| **`Nulvix.exe`** *(Installed App Binary)* | `9fc0d524ee37e1a062ab704586b64aef49ef846ddc3c468091184b26dd8e7464` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/9fc0d524ee37e1a062ab704586b64aef49ef846ddc3c468091184b26dd8e7464) |
 
 > You can also verify any SHA-256 hash directly on the web at **[nulvix.tech/#virustotal-verify](https://nulvix.tech/#virustotal-verify)** or inside Nulvix using **Hunter Mode** (`1-Click VirusTotal` lookup on any running Windows executable). See [SECURITY.md](SECURITY.md) for verification instructions and vulnerability reporting.
 
