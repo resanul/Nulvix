@@ -2,6 +2,13 @@
 
 All notable releases and improvements to **Nulvix Uninstaller** are documented below.
 
+## v1.3.5
+### What's New
+- **Official Microsoft Store Release (`9N4D899Q816C`):** Now officially published and Microsoft-signed on the **Microsoft Store** (`https://apps.microsoft.com/detail/9N4D899Q816C`), featuring Policy 10.2.2 Store-managed updates (`kernel32` `GetCurrentPackageFullName` detection) and `asInvoker` Desktop Bridge launch compatibility alongside zero-SmartScreen installation.
+- **Synchronized Release & MSIX Build Guards:** Unified `v1.3.5` version metadata across `Nulvix.App`, `Nulvix.Core`, `Nulvix.Helper`, Setup EXE, Portable ZIP, Microsoft Store MSIX, and automated MSIX manifest/version verification guards in `build-msix.ps1`.
+
+**Full Changelog:** https://github.com/resanul/Nulvix/compare/v1.3.4...v1.3.5
+
 ## v1.3.4
 ### What's New
 - **Full-Width Layout Consistency:** Removed narrow container width caps (`max-w-2xl` / `max-w-4xl`) on **Settings**, **Install Monitor**, **Force & Unlocker**, and **Quarantine & Undo** so every view fills the desktop window cleanly with zero unused right-hand margin.
