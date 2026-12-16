@@ -6,9 +6,10 @@
 
 **The Next-Gen, Bloat-Free, Ultra-Fast Windows Uninstaller & System Cleaner**
 
-[![Release](https://img.shields.io/badge/Download-Nulvix%20Setup%20EXE-00c853?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/resanul/Nulvix/releases/latest)
+[![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-Get%20Nulvix%20Uninstaller-0078D4?style=for-the-badge&logo=microsoft&logoColor=white)](https://apps.microsoft.com/detail/9N4D899Q816C)
+[![Release](https://img.shields.io/badge/Download-Setup%20EXE%20v1.3.5-00c853?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/resanul/Nulvix/releases/latest)
 [![Website](https://img.shields.io/badge/Official%20Website-nulvix.tech-06b6d4?style=for-the-badge&logo=vercel&logoColor=white)](https://nulvix.tech)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-Verify%20SHA--256-394EFF?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/5c9b464e3962db829d2c8831893ffb80c38eab3c644806b3cfdae8edc0c61a37)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal-Verify%20SHA--256-394EFF?style=for-the-badge&logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/4842e00fd81c2009fc8534f892273135290dabd9866adfe3fd45357ded5494cf)
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?logo=windows&logoColor=white)](#)
 [![Creator](https://img.shields.io/badge/Creator-Mir%20Resanul%20Karim-06b6d4?logo=github&logoColor=white)](https://github.com/resanul)
@@ -26,24 +27,31 @@
 
 **For Windows users:** You do **NOT** need to install Node.js, npm, or any .NET SDKs. Nulvix is packaged as a ready-to-run, standalone Windows application.
 
-### Option 1: One-Click Windows Setup Installer (Recommended)
-1. **[👉 Download Nulvix Setup Installer (.exe)](https://github.com/resanul/Nulvix/releases/latest)** — grab **`Nulvix-Setup-v1.3.2.exe`** (~56 MB).
+### Option 1: Microsoft Store (Official & Microsoft-Signed — Recommended)
+1. **[👉 Get Nulvix Uninstaller from Microsoft Store](https://apps.microsoft.com/detail/9N4D899Q816C)** — Microsoft-signed MSIX package with zero SmartScreen prompts and automatic updates.
+2. Or install directly from Windows Terminal / PowerShell:
+   ```powershell
+   winget install 9N4D899Q816C
+   ```
+
+### Option 2: One-Click Windows Setup Installer (.exe)
+1. **[👉 Download Nulvix Setup Installer (`Nulvix-Setup-v1.3.5.exe`)](https://github.com/resanul/Nulvix/releases/latest)** (~55.5 MB).
 2. Double-click the installer and follow the setup wizard.
 3. Automatically creates Desktop and Start Menu shortcuts and registers a clean Windows uninstaller.
 
-### Option 2: Standalone Portable ZIP
+### Option 3: Standalone Portable ZIP
 1. **[👉 Download Nulvix Portable ZIP](https://github.com/resanul/Nulvix/releases/latest)** — grab **`Nulvix-win-x64.zip`**.
 2. Extract the folder anywhere and double-click **`Nulvix.exe`** (ideal for USB drives).
 
-### 🔐 SHA-256 Checksums & VirusTotal Verification (`v1.3.2`)
+### 🔐 SHA-256 Checksums & VirusTotal Verification (`v1.3.5`)
 
-Verify the integrity of your download locally with PowerShell (`Get-FileHash .\Nulvix-Setup-v1.3.2.exe -Algorithm SHA256`) or inspect the official binary report directly on **VirusTotal**:
+Verify the integrity of your download locally with PowerShell (`Get-FileHash .\Nulvix-Setup-v1.3.5.exe -Algorithm SHA256`) or inspect the official binary report directly on **VirusTotal**:
 
 | Release Asset | SHA-256 Checksum | VirusTotal Report |
 | :--- | :--- | :--- |
-| **`Nulvix-Setup-v1.3.2.exe`** *(Setup Installer)* | `5c9b464e3962db829d2c8831893ffb80c38eab3c644806b3cfdae8edc0c61a37` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/5c9b464e3962db829d2c8831893ffb80c38eab3c644806b3cfdae8edc0c61a37) |
-| **`Nulvix-win-x64.zip`** *(Portable ZIP)* | `a6866a48bedb31ba70624df558fb17f2d03cb154aa7439b9c3bd71a430b69a94` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/a6866a48bedb31ba70624df558fb17f2d03cb154aa7439b9c3bd71a430b69a94) |
-| **`Nulvix.exe`** *(Installed App Binary)* | `d42c1f85b169b41465179b011ef99b9e13fe13955f9390cc461f983f5d098ac0` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/d42c1f85b169b41465179b011ef99b9e13fe13955f9390cc461f983f5d098ac0) |
+| **`Nulvix-Setup-v1.3.5.exe`** *(Setup Installer)* | `4842e00fd81c2009fc8534f892273135290dabd9866adfe3fd45357ded5494cf` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/4842e00fd81c2009fc8534f892273135290dabd9866adfe3fd45357ded5494cf) |
+| **`Nulvix-win-x64.zip`** *(Portable ZIP)* | `27633e0b60d549234f81f5ca69a416be177c745c964521b625f8cb06f1bbad71` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/27633e0b60d549234f81f5ca69a416be177c745c964521b625f8cb06f1bbad71) |
+| **`Nulvix.exe`** *(Installed App Binary)* | `f3f1b37b9855cae58cf733be9cc99d0ff6d27e8406546202fbc9719f058ba5fc` | [🛡️ Check on VirusTotal](https://www.virustotal.com/gui/file/f3f1b37b9855cae58cf733be9cc99d0ff6d27e8406546202fbc9719f058ba5fc) |
 
 > You can also verify any SHA-256 hash directly on the web at **[nulvix.tech/#virustotal-verify](https://nulvix.tech/#virustotal-verify)** or inside Nulvix using **Hunter Mode** (`1-Click VirusTotal` lookup on any running Windows executable). See [SECURITY.md](SECURITY.md) for verification instructions and vulnerability reporting.
 
