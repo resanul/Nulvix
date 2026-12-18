@@ -1,0 +1,52 @@
+name: Feature request
+description: Suggest an improvement to Nulvix Uninstaller
+title: "[Feature]: "
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: "Explain the user problem first. Feature requests are reviewed for safety, compatibility and maintenance cost."
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem should this solve?
+      placeholder: "I often need to..."
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Related area
+      options:
+        - App discovery and uninstall
+        - Leftover scanning and cleanup
+        - Quarantine and restore
+        - Browser extensions
+        - Installation monitoring
+        - Startup / scheduled tasks / context menu
+        - Accessibility and localization
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and discussions.
+          required: true
+        - label: This request does not require collecting private user data.
+          required: true
